@@ -39,7 +39,7 @@ export function ageFromHatch(hatch: string | null | undefined, fallback?: string
   if (months < 1) return "Under 1 month";
   const y = Math.floor(months / 12);
   const m = months % 12;
-  const parts = [];
+  const parts: string[] = [];
   if (y) parts.push(`${y} year${y > 1 ? "s" : ""}`);
   if (m) parts.push(`${m} month${m > 1 ? "s" : ""}`);
   return parts.join(" ");

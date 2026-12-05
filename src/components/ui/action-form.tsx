@@ -16,7 +16,7 @@ export function ActionForm({
   confirm,
 }: {
   action: (state: ActionState, formData: FormData) => Promise<ActionState>;
-  children: React.ReactNode;
+  children?: React.ReactNode;
   submitLabel?: string;
   pendingText?: string;
   className?: string;
