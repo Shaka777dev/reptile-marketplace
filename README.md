@@ -1,4 +1,4 @@
-# Reptile Marketplace (working name: "Siam Scales")
+# Reptara
 
 A multi-vendor marketplace for captive-bred reptiles in Thailand. It's built with Next.js, Supabase
 and Vercel, and launches with one breeder (Australian pythons), with room for many more.

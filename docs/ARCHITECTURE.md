@@ -32,7 +32,7 @@ src/
     promptpay.ts         PromptPay QR payload (EMVCo + CRC16), no dependency
     queries.ts           storefront data access
     validation.ts        zod schemas for every form
-  config/site.ts         temporary brand name, WhatsApp, contact settings
+  config/site.ts         brand name (Reptara), WhatsApp, contact settings
   content/legal.tsx      policy templates
 ```
 
