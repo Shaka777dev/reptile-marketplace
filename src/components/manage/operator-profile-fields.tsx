@@ -1,0 +1,38 @@
+import type { Operator } from "@/lib/types";
+
+export function OperatorProfileFields({ op }: { op?: Operator }) {
+  const f = (name: keyof Operator, label: string, props: React.InputHTMLAttributes<HTMLInputElement> = {}) => (
+    <div>
+      <label className="label" htmlFor={name}>{label}</label>
+      <input className="input" id={name} name={name} defaultValue={(op?.[name] as string | null) ?? ""} {...props} />
+    </div>
+  );
+  return (
+    <div className="space-y-5">
+      <div className="grid gap-5 sm:grid-cols-2">
+        {f("name", "Business name", { required: true })}
+        {f("tagline", "Tagline", { placeholder: "Small-group diving around Koh Phi Phi" })}
+        {f("location", "Location", { placeholder: "Phuket, Thailand" })}
+        <div>
+          <label className="label" htmlFor="brand_color">Brand colour</label>
+          <input className="h-11 w-full cursor-pointer rounded-xl border border-ink-300 bg-white p-1" type="color" id="brand_color" name="brand_color" defaultValue={op?.brand_color ?? "#0f766e"} />
+        </div>
+        {f("contact_phone", "Phone", { type: "tel" })}
+        {f("whatsapp", "WhatsApp number", { type: "tel", placeholder: "+66…" })}
+        {f("line_id", "LINE ID")}
+        {f("public_email", "Public email", { type: "email" })}
+        {f("website", "Website", { type: "url", placeholder: "https://" })}
+        {f("license_number", "Tour licence number (shown publicly)", { placeholder: "TAT 00/00000" })}
+      </div>
+      <div>
+        <label className="label" htmlFor="description">About the business</label>
+        <textarea className="input min-h-28" id="description" name="description" defaultValue={op?.description ?? ""} />
+      </div>
+      <div>
+        <label className="label" htmlFor="cancellation_policy">Cancellation policy (shown at checkout)</label>
+        <textarea className="input min-h-20" id="cancellation_policy" name="cancellation_policy" defaultValue={op?.cancellation_policy ?? ""}
+          placeholder="Free cancellation up to 48 hours before. Weather cancellations are fully refunded." />
+      </div>
+    </div>
+  );
+}

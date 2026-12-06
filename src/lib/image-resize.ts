@@ -1,7 +1,6 @@
 "use client";
 
-/** Resize + convert an image to WebP in the browser before upload.
- *  Keeps uploads small for mobile data and fast page loads. */
+/** Resize + convert to WebP in the browser before upload (fast on mobile data). */
 export async function resizeImage(file: File, maxSize = 1800, quality = 0.84) {
   const bitmap = await createImageBitmap(file);
   const scale = Math.min(1, maxSize / Math.max(bitmap.width, bitmap.height));

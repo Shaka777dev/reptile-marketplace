@@ -1,0 +1,178 @@
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import {
+  inviteOperatorUserAction, removeStripeKeyAction, reviewDocumentAction, saveOperatorAdminAction,
+  saveOperatorProfileAction, savePaymentSettingsAction, saveStripeKeyAction,
+} from "@/app/actions/manage";
+import { DOC_TYPES } from "@/components/manage/doc-types";
+import { DocumentUploader } from "@/components/manage/documents";
+import { OperatorImageUploader } from "@/components/manage/operator-image-uploader";
+import { OperatorProfileFields } from "@/components/manage/operator-profile-fields";
+import { PrivateLink } from "@/components/manage/private-link";
+import { Notice, PageHeader } from "@/components/manage/ui";
+import { OperatorLogo } from "@/components/site/operator-logo";
+import { ActionForm } from "@/components/ui/action-form";
+import { Badge } from "@/components/ui/badge";
+import { SubmitButton } from "@/components/ui/submit-button";
+import { siteConfig } from "@/config/site";
+import { requireManager } from "@/lib/auth";
+import { documentStatusLabel, formatDay, operatorStatusLabel } from "@/lib/format";
+import { createClient } from "@/lib/supabase/server";
+import type { DocumentStatus, Operator, OperatorPrivate } from "@/lib/types";
+
+type Doc = { id: string; doc_type: string; title: string; storage_path: string; status: DocumentStatus; expires_on: string | null; reviewer_notes: string | null; created_at: string };
+
+export default async function OperatorPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ created?: string }> }) {
+  const m = await requireManager();
+  const { id } = await params;
+  const { created } = await searchParams;
+  if (!m.isAdmin && m.operatorId !== id) notFound();
+  const supabase = await createClient();
+  const [{ data: op }, { data: priv }, { data: docs }, { data: users }] = await Promise.all([
+    supabase.from("operators").select("*").eq("id", id).maybeSingle(),
+    supabase.from("operator_private").select("*").eq("operator_id", id).maybeSingle(),
+    supabase.from("documents").select("*").eq("operator_id", id).order("created_at", { ascending: false }),
+    m.isAdmin ? supabase.from("profiles").select("id").eq("operator_id", id) : Promise.resolve({ data: [] }),
+  ]);
+  if (!op) notFound();
+  const o = op as Operator;
+  const p = (priv ?? {}) as Partial<OperatorPrivate>;
+  const pageUrl = `${siteConfig.url}/${o.slug}`;
+  const webhookUrl = `${siteConfig.url}/api/stripe/webhook/${o.id}`;
+  const typeLabel = Object.fromEntries(DOC_TYPES);
+
+  return (
+    <div className="max-w-4xl space-y-6" style={{ ["--brand" as string]: o.brand_color }}>
+      <div>
+        {m.isAdmin && <Link href="/manage/operators" className="text-sm text-ink-500 hover:text-ink-950">← Operators</Link>}
+        <PageHeader title={m.isAdmin ? o.name : "Settings & payments"} description={m.isAdmin ? `/${o.slug}` : o.name}>
+          <Badge tone={o.status === "active" ? "green" : o.status === "pending" ? "amber" : "red"}>{operatorStatusLabel[o.status]}</Badge>
+          {o.status === "active" && <Link href={`/${o.slug}`} target="_blank" className="btn btn-secondary btn-sm">View booking page ↗</Link>}
+        </PageHeader>
+        {created && <Notice>Operator created. Next: upload licence & insurance, add payment details, then set Active.</Notice>}
+        {o.status !== "active" && <Notice tone="amber">This booking page is not live yet. {m.isAdmin ? "Set the status to Active below when checks are done." : "We'll switch it on once your documents are checked."}</Notice>}
+      </div>
+
+      <section className="card p-6">
+        <h2 className="mb-1 text-xl">Your booking link</h2>
+        <p className="mb-3 text-sm text-ink-500">Share this on Facebook, Google Maps, Klook, TripAdvisor or your own website.</p>
+        <p className="rounded-xl bg-sand-100 px-4 py-3 font-mono text-sm break-all">{pageUrl}</p>
+      </section>
+
+      <section className="card p-6">
+        <h2 className="mb-4 text-xl">Card payments (Stripe)</h2>
+        {p.stripe_key_hint ? (
+          <div className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-xl bg-emerald-50 p-4 text-sm text-emerald-900">
+            <span>Connected · <span className="font-mono">{p.stripe_key_hint}</span> · {p.stripe_mode === "live" ? "Live mode" : "Test mode (no real money)"}{p.stripe_webhook_secret_encrypted ? " · webhook on" : ""}</span>
+            <form action={removeStripeKeyAction.bind(null, o.id)}><SubmitButton className="btn btn-danger btn-sm" confirm="Disconnect Stripe? Card payments will stop." pendingText="…">Disconnect</SubmitButton></form>
+          </div>
+        ) : <p className="mb-5 rounded-xl bg-amber-50 p-4 text-sm text-amber-800">Not connected — customers can&apos;t pay by card yet.</p>}
+        <details className="mb-5 rounded-xl border border-ink-100 p-4 text-sm text-ink-700" open={!p.stripe_key_hint}>
+          <summary className="cursor-pointer font-medium text-ink-950">How to connect (5 minutes)</summary>
+          <ol className="mt-3 list-decimal space-y-1.5 pl-5">
+            <li>Create or log in to your <strong>Stripe Thailand</strong> account at stripe.com and finish verification.</li>
+            <li>Go to <strong>Developers → API keys → Create restricted key</strong>. Name it &quot;Booking page&quot;.</li>
+            <li>Set <strong>Checkout Sessions</strong> to <strong>Write</strong>. Leave everything else as None. Create the key.</li>
+            <li>Copy the key (starts with <code>rk_live_</code>) and paste it below.</li>
+            <li>Recommended: in <strong>Settings → Payment methods</strong> turn on Apple Pay, Google Pay, Alipay and WeChat Pay, and in <strong>Settings → Checkout</strong> turn on <strong>Adaptive Pricing</strong> so tourists pay in their own currency.</li>
+          </ol>
+          <p className="mt-3">Optional, for instant confirmations even if the customer closes their browser: <strong>Developers → Webhooks → Add endpoint</strong> with URL <code className="break-all">{webhookUrl}</code> and events <code>checkout.session.completed</code> and <code>checkout.session.async_payment_succeeded</code>, then paste the signing secret below.</p>
+        </details>
+        <ActionForm action={saveStripeKeyAction.bind(null, o.id)} submitLabel={p.stripe_key_hint ? "Replace key" : "Connect Stripe"} className="grid gap-4 sm:grid-cols-2">
+          <div><label className="label" htmlFor="stripe_key">Restricted key</label><input className="input font-mono" id="stripe_key" name="stripe_key" type="password" autoComplete="off" placeholder="rk_live_…" /></div>
+          <div><label className="label" htmlFor="webhook_secret">Webhook signing secret (optional)</label><input className="input font-mono" id="webhook_secret" name="webhook_secret" type="password" autoComplete="off" placeholder="whsec_…" /></div>
+          <p className="hint sm:col-span-2">Keys are encrypted before they&apos;re stored and can only create payment pages — they can&apos;t move money out of your account.</p>
+        </ActionForm>
+      </section>
+
+      <section className="card p-6">
+        <h2 className="mb-1 text-xl">PromptPay (for Thai customers)</h2>
+        <p className="mb-4 text-sm text-ink-500">Shown as a QR code. You confirm each payment yourself after checking your account.</p>
+        <ActionForm action={savePaymentSettingsAction.bind(null, o.id)} submitLabel="Save PromptPay">
+          <div className="grid gap-4 sm:grid-cols-2">
+            <div>
+              <label className="label" htmlFor="promptpay_id_type">PromptPay type</label>
+              <select className="input" id="promptpay_id_type" name="promptpay_id_type" defaultValue={p.promptpay_id_type ?? ""}>
+                <option value="">Not set (PromptPay off)</option><option value="phone">Mobile number</option><option value="national_id">National ID</option><option value="tax_id">Tax ID</option><option value="ewallet">e-Wallet ID</option>
+              </select>
+            </div>
+            <div><label className="label" htmlFor="promptpay_id">PromptPay number</label><input className="input font-mono" id="promptpay_id" name="promptpay_id" defaultValue={p.promptpay_id ?? ""} /></div>
+            <div><label className="label" htmlFor="payment_account_name">Account name (as banks show it)</label><input className="input" id="payment_account_name" name="payment_account_name" defaultValue={p.payment_account_name ?? ""} /></div>
+            <div><label className="label" htmlFor="bank_name">Bank</label><input className="input" id="bank_name" name="bank_name" defaultValue={p.bank_name ?? ""} /></div>
+            <div className="sm:col-span-2"><label className="label" htmlFor="private_email">Email for booking notifications</label><input className="input" id="private_email" name="private_email" type="email" defaultValue={p.private_email ?? ""} /></div>
+          </div>
+        </ActionForm>
+      </section>
+
+      <section className="card p-6">
+        <h2 className="mb-4 text-xl">Booking page profile</h2>
+        <div className="mb-6 flex flex-wrap items-center gap-4">
+          <OperatorLogo operator={o} size={64} />
+          <OperatorImageUploader operatorId={o.id} field="logo_path" label="Change logo" />
+          <OperatorImageUploader operatorId={o.id} field="cover_path" label={o.cover_path ? "Change cover photo" : "Add cover photo"} />
+        </div>
+        <ActionForm action={saveOperatorProfileAction.bind(null, o.id)} submitLabel="Save profile"><OperatorProfileFields op={o} /></ActionForm>
+      </section>
+
+      <section className="card p-6">
+        <h2 className="mb-1 text-xl">Licence & insurance</h2>
+        <p className="mb-4 text-sm text-ink-500">Private — only you and the platform admin can see these.</p>
+        {(docs ?? []).length === 0 ? <p className="text-sm text-ink-500">No documents uploaded yet.</p> : (
+          <ul className="divide-y divide-ink-100">
+            {((docs ?? []) as Doc[]).map((d) => (
+              <li key={d.id} className="flex flex-wrap items-start justify-between gap-3 py-3 text-sm">
+                <div>
+                  <p className="font-medium">{d.title}<PrivateLink kind="document" path={d.storage_path} /></p>
+                  <p className="text-xs text-ink-500">{typeLabel[d.doc_type] ?? d.doc_type}{d.expires_on && ` · expires ${formatDay(d.expires_on)}`}</p>
+                  {d.reviewer_notes && <p className="text-xs text-ink-700">Note: {d.reviewer_notes}</p>}
+                </div>
+                <div className="flex flex-wrap items-center gap-2">
+                  <Badge tone={d.status === "verified" ? "green" : d.status === "rejected" ? "red" : "amber"}>{documentStatusLabel[d.status]}</Badge>
+                  {m.isAdmin && d.status === "submitted" && (
+                    <form className="flex items-center gap-2">
+                      <input name="reviewer_notes" className="input h-8 w-36 py-1 text-xs" placeholder="Note" />
+                      <button formAction={reviewDocumentAction.bind(null, d.id, "verified")} className="btn btn-primary btn-sm">Verify</button>
+                      <button formAction={reviewDocumentAction.bind(null, d.id, "rejected")} className="btn btn-danger btn-sm">Reject</button>
+                    </form>
+                  )}
+                </div>
+              </li>
+            ))}
+          </ul>
+        )}
+        <div className="mt-5 border-t border-ink-100 pt-5"><DocumentUploader operatorId={o.id} /></div>
+      </section>
+
+      {m.isAdmin && (
+        <>
+          <section className="card p-6">
+            <h2 className="mb-4 text-xl">Admin</h2>
+            <ActionForm action={saveOperatorAdminAction.bind(null, o.id)} submitLabel="Save admin settings">
+              <div className="grid gap-4 sm:grid-cols-2">
+                <div><label className="label" htmlFor="slug">Page address</label><input className="input" id="slug" name="slug" defaultValue={o.slug} pattern="[a-z0-9]+(-[a-z0-9]+)*" required /></div>
+                <div><label className="label" htmlFor="commission_rate">Commission (%)</label><input className="input" id="commission_rate" name="commission_rate" type="number" step="0.01" min="0" max="100" defaultValue={p.commission_rate ?? 15} required /></div>
+                <div>
+                  <label className="label" htmlFor="status">Status</label>
+                  <select className="input" id="status" name="status" defaultValue={o.status}><option value="pending">Pending (page hidden)</option><option value="active">Active (page live)</option><option value="suspended">Suspended</option></select>
+                </div>
+                <div>
+                  <label className="label" htmlFor="verification_status">Verification</label>
+                  <select className="input" id="verification_status" name="verification_status" defaultValue={o.verification_status}><option value="unverified">Unverified</option><option value="pending">Pending</option><option value="verified">Verified (licence & insurance checked)</option><option value="rejected">Rejected</option></select>
+                </div>
+                <label className="flex items-center gap-2 text-sm"><input type="checkbox" className="checkbox" name="is_featured" defaultChecked={o.is_featured} /> Show on the platform homepage</label>
+              </div>
+              <div><label className="label" htmlFor="admin_notes">Admin notes (private)</label><textarea className="input min-h-20" id="admin_notes" name="admin_notes" defaultValue={p.admin_notes ?? ""} /></div>
+            </ActionForm>
+          </section>
+          <section className="card p-6">
+            <h2 className="mb-1 text-xl">Operator login</h2>
+            <p className="mb-4 text-sm text-ink-500">{users?.length ? `${users.length} login(s) linked.` : "No login yet."} The operator gets an email to set a password, then sees only their own bookings and settings.</p>
+            <ActionForm action={inviteOperatorUserAction.bind(null, o.id)} submitLabel="Send invitation" className="flex flex-wrap items-end gap-3">
+              <div className="min-w-64 flex-1"><label className="label" htmlFor="invite">Email</label><input className="input" id="invite" name="email" type="email" required /></div>
+            </ActionForm>
+          </section>
+        </>
+      )}
+    </div>
+  );
+}

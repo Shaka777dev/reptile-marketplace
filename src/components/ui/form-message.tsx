@@ -6,7 +6,7 @@ export function FormMessage({ state }: { state: ActionState }) {
     <p
       role={state.ok ? "status" : "alert"}
       className={`rounded-xl border px-4 py-3 text-sm ${
-        state.ok ? "border-forest-500/40 bg-forest-900/40 text-forest-300" : "border-danger/40 bg-danger/10 text-danger"
+        state.ok ? "border-emerald-200 bg-emerald-50 text-emerald-800" : "border-red-200 bg-red-50 text-red-700"
       }`}
     >
       {state.message}

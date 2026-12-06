@@ -1,0 +1,49 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { ManageNav } from "@/components/manage/nav";
+import { siteConfig } from "@/config/site";
+import { requireManager } from "@/lib/auth";
+import { createClient } from "@/lib/supabase/server";
+
+export const metadata: Metadata = { title: `Dashboard · ${siteConfig.name}`, robots: { index: false, follow: false } };
+export const dynamic = "force-dynamic";
+
+export default async function ManageLayout({ children }: { children: React.ReactNode }) {
+  const m = await requireManager();
+  const supabase = await createClient();
+  const [{ count: toConfirm }, { count: newEnquiries }, { data: op }] = await Promise.all([
+    supabase.from("bookings").select("id", { count: "exact", head: true }).eq("status", "payment_reported"),
+    supabase.from("enquiries").select("id", { count: "exact", head: true }).eq("status", "new"),
+    m.operatorId ? supabase.from("operators").select("name, slug").eq("id", m.operatorId).single() : Promise.resolve({ data: null }),
+  ]);
+
+  const items = [
+    { href: "/manage", label: "Overview" },
+    { href: "/manage/bookings", label: "Bookings", badge: toConfirm ?? 0 },
+    { href: "/manage/calendar", label: "Calendar" },
+    { href: "/manage/tours", label: "Tours" },
+    ...(m.isAdmin
+      ? [{ href: "/manage/operators", label: "Operators" }]
+      : [{ href: `/manage/operators/${m.operatorId}`, label: "Settings & payments" }]),
+    { href: "/manage/commission", label: m.isAdmin ? "Commission" : "Statements" },
+    { href: "/manage/enquiries", label: "Enquiries", badge: newEnquiries ?? 0 },
+  ];
+
+  return (
+    <div className="min-h-dvh lg:grid lg:grid-cols-[240px_1fr]">
+      <aside className="border-b border-ink-100 bg-white p-4 lg:sticky lg:top-0 lg:h-dvh lg:border-b-0 lg:border-r">
+        <div className="mb-4 lg:mb-8">
+          <p className="font-display text-xl leading-tight">{op?.name ?? siteConfig.name}</p>
+          <p className="text-xs uppercase tracking-widest text-ink-500">{m.isAdmin ? "Administrator" : "Operator dashboard"}</p>
+        </div>
+        <ManageNav items={items} />
+        <div className="mt-6 hidden space-y-2 border-t border-ink-100 pt-6 text-xs text-ink-500 lg:block">
+          <p className="truncate">{m.email}</p>
+          {op?.slug && <Link href={`/${op.slug}`} target="_blank" className="block hover:text-ink-950">View my booking page ↗</Link>}
+          <form action="/auth/signout" method="post"><button className="hover:text-ink-950">Sign out</button></form>
+        </div>
+      </aside>
+      <main className="min-w-0 p-4 sm:p-8">{children}</main>
+    </div>
+  );
+}

@@ -28,7 +28,7 @@ export async function updateSession(request: NextRequest) {
   } = await supabase.auth.getUser();
 
   const path = request.nextUrl.pathname;
-  const isPrivate = path.startsWith("/admin") || path.startsWith("/breeder");
+  const isPrivate = path.startsWith("/manage");
   if (isPrivate && !user) {
     const url = request.nextUrl.clone();
     url.pathname = "/login";

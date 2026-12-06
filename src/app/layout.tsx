@@ -1,23 +1,22 @@
 import type { Metadata, Viewport } from "next";
-import { Fraunces, Inter } from "next/font/google";
+import { DM_Serif_Display, Inter } from "next/font/google";
 import { siteConfig } from "@/config/site";
 import "./globals.css";
 
-const fraunces = Fraunces({ subsets: ["latin"], variable: "--font-fraunces", display: "swap" });
-const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "swap" });
+const display = DM_Serif_Display({ subsets: ["latin"], weight: "400", variable: "--font-display-face", display: "swap" });
+const sans = Inter({ subsets: ["latin"], variable: "--font-sans-face", display: "swap" });
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteConfig.url),
-  title: { default: `${siteConfig.name} — ${siteConfig.tagline}`, template: `%s · ${siteConfig.name}` },
+  title: { default: `${siteConfig.name} — ${siteConfig.tagline}`, template: "%s" },
   description: siteConfig.description,
-  openGraph: { siteName: siteConfig.name, type: "website", locale: "en_TH" },
 };
 
-export const viewport: Viewport = { themeColor: "#141714", width: "device-width", initialScale: 1 };
+export const viewport: Viewport = { themeColor: "#fbfaf7", width: "device-width", initialScale: 1 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${fraunces.variable} ${inter.variable}`}>
+    <html lang="en" className={`${display.variable} ${sans.variable}`}>
       <body className="min-h-dvh">{children}</body>
     </html>
   );

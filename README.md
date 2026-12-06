@@ -1,79 +1,43 @@
-# Reptara
+# BeyondStride Booking
 
-A multi-vendor marketplace for captive-bred reptiles in Thailand. It's built with Next.js, Supabase
-and Vercel, and launches with one breeder (Australian pythons), with room for many more.
+Online booking and payment pages for tour operators in Thailand. One app serves many operators. Each operator gets
+their **own branded booking page** (`/{operator}`) with a live calendar, and customers pay the operator **directly**:
 
-- **Public site:** homepage, marketplace with search/filters, animal pages, breeder profiles, contact, policies
-- **Ordering:** no customer account needed, order reference, 24h hold, PromptPay QR with the amount embedded, "I have paid" with optional slip
-- **Admin:** dashboard, animals (photos, documents, approval), breeders (payment details, commission %), orders (manual payment verification), commissions (record payments, CSV export), catalogue (species legal eligibility), enquiries
-- **Breeder area:** sees their own orders/listings/commission and can report "payment received"
+- **Card / Apple Pay / Google Pay / Alipay / WeChat Pay**, in the tourist's own currency, through the operator's own **Stripe** account
+- **PromptPay QR** for Thai customers, confirmed by the operator
 
-See [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) for how it fits together and why.
+The platform never holds customer money. It records its commission (default 15%, set per operator) on every paid
+booking and produces **monthly commission statements** to invoice each operator.
 
----
+> The previous Reptara reptile-marketplace version is kept at git tag `reptara-v1`.
 
-## Setup (about 30 minutes)
+See [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) for how it works.
 
-### 1. Create the Supabase project
-1. Go to [supabase.com](https://supabase.com) → **New project**. Region: **Southeast Asia (Singapore)**.
-2. Save the database password somewhere safe.
-3. In **Project Settings → API**, copy the **Project URL**, the **anon public** key and the **service_role** key.
+## What's in it
+- **Customer side:** operator page, tour pages with a live availability calendar (capacity, closed days, notice period, seasons), checkout, Stripe payment, booking page with PromptPay QR, and confirmation emails
+- **Operator dashboard** (`/manage`): bookings, calendar with closed days, tours and photos, Stripe and PromptPay settings, profile and branding, licence and insurance uploads, commission statements
+- **Admin** (same dashboard, more rights): all operators, activation and verification, commission rate, inviting operator logins, recording commission payments, CSV exports
 
-### 2. Create the database
-Install the Supabase CLI (`npm i -g supabase`, or see the Supabase docs), then from this folder:
+## Environment variables
+See `.env.example`. New compared with Reptara: **`APP_ENCRYPTION_KEY`**, which encrypts operators' Stripe keys.
 
-```bash
-supabase login
-supabase link --project-ref YOUR-PROJECT-REF
-supabase db push          # runs everything in supabase/migrations
-```
+## Database
+- Fresh project: run `supabase/migrations/*` in order (or `supabase db push`).
+- Converting the existing Reptara database: run `supabase/manual/reset-live-database.sql` once in the SQL Editor.
+- Tests: `PSQL="psql …" ./supabase/tests/run.sh` (creates a throwaway database and runs `supabase/tests/flow_test.sql`).
 
-> Do **not** run `supabase/seed.sql` on the live project. It contains demo animals for local testing only.
-> No CLI? Paste each file in `supabase/migrations/` (in order) into **SQL Editor** and run it instead.
+## Onboarding an operator
+1. **Admin → Operators → Add operator.** Set the page address, name, colours and cancellation policy.
+2. Upload their **TAT licence and insurance**, verify them, and set the status to **Active**.
+3. **Invite their login.** They then connect Stripe themselves (Settings & payments → step-by-step guide) and add PromptPay.
+4. Add tours with photos, prices, spots per day and operating days, then set each one to **Live**.
+5. Share `https://YOUR-SITE/{operator}`.
 
-### 3. Create your admin login
-1. Supabase → **Authentication → Users → Add user** → your email + a strong password (tick *Auto confirm*).
-2. Supabase → **SQL Editor**, run:
-   ```sql
-   update public.profiles set role = 'admin'
-   where id = (select id from auth.users where email = 'you@example.com');
-   ```
-3. Supabase → **Authentication → URL Configuration**: set **Site URL** to your live domain and add
-   `https://YOUR-DOMAIN/auth/callback` to the redirect URLs (used for breeder invitations).
-
-### 4. Run locally
-```bash
-cp .env.example .env.local   # fill in the values
-npm install
-npm run dev                  # http://localhost:3000, admin at /admin
-```
-
-### 5. Deploy to Vercel
-1. [vercel.com](https://vercel.com) → **Add New → Project** → import this GitHub repo.
-2. Add the same environment variables as `.env.local`, with `NEXT_PUBLIC_SITE_URL` set to the live URL.
-3. Deploy.
-
-### 6. Launch checklist (first breeder)
-1. **Admin → Catalogue:** review each species' legal status in Thailand (Wildlife Preservation and Protection Act B.E. 2562 / DNP, CITES), write what you checked in the notes, and set it to *Eligible*. Every species starts as *Under review*, so nothing can be sold until you do this.
-2. **Admin → Breeders → Register breeder:** add Dave's profile, then on the next screen enter his **PromptPay** details and confirm the **10%** commission. Upload his documents, and set status **Active** / verification **Verified**.
-3. **Admin → Animals → Add animal:** fill in the details, add photos (auto-resized), upload the breeding record/permits, mark the documents **Verified**, then **Approve & publish**.
-4. Add a hero photo at `public/images/hero.jpg` (landscape, around 2400px wide). Until then the homepage shows a dark green gradient.
-5. Set `NEXT_PUBLIC_WHATSAPP_NUMBER`, and optionally `RESEND_API_KEY` + `ADMIN_NOTIFY_EMAIL` for new-order emails.
-6. Have a Thai lawyer review `src/content/legal.tsx`.
-7. Place a test order with a ฿1 animal, scan the QR in your banking app to check the name and amount, then cancel it.
-
----
-
-## Local development with demo data
-```bash
-supabase start            # local Postgres + Auth + Storage in Docker
-supabase db reset         # migrations + seed.sql (demo breeder & animals, all labelled DEMO)
-npm run db:test           # end-to-end SQL test of orders, payments, commission and permissions
-```
-
-## Changing the name
-Set `NEXT_PUBLIC_SITE_NAME`. The name appears everywhere from `src/config/site.ts`.
-
-## Notifications
-New orders, payment reports and enquiries always appear in the admin dashboard, with badges in the
-sidebar. Email alerts are optional: set `RESEND_API_KEY`, `NOTIFY_FROM_EMAIL` and `ADMIN_NOTIFY_EMAIL`.
+## Card payments: how they work
+- The operator creates a **Stripe restricted key** with only *Checkout Sessions: Write* permission and pastes it in.
+  It is encrypted (AES-256-GCM) before being stored and can only create payment pages.
+- Checkout uses Stripe's hosted page (`locale=auto`). With **Adaptive Pricing** on in the operator's Stripe settings,
+  tourists see and pay in their own currency while the operator receives THB.
+- Payment is verified **server-side with Stripe** when the customer returns, when the booking page is opened, when the
+  dashboards load, and through an optional per-operator webhook (`/api/stripe/webhook/{operatorId}`).
+- Refunds are made by the operator in Stripe; they then mark the booking refunded, which cancels the commission on it.

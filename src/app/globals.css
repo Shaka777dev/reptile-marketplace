@@ -1,92 +1,68 @@
 @import "tailwindcss";
 
 @theme {
-  --color-ink-950: #0e100e;
-  --color-ink-900: #141714;
-  --color-ink-850: #191c19;
-  --color-ink-800: #1f231f;
-  --color-ink-700: #2a2f2a;
-  --color-ink-600: #3a403a;
-
-  --color-forest-300: #9cc8a8;
-  --color-forest-400: #6fae82;
-  --color-forest-500: #4a8f60;
-  --color-forest-600: #3a7550;
-  --color-forest-700: #2c5b3e;
-  --color-forest-900: #16301f;
-
-  --color-bone-50: #f6f2ea;
-  --color-bone-100: #eee8dc;
-  --color-bone-300: #c9c1b2;
-  --color-bone-500: #8f897d;
-
-  --color-amber-glow: #d9a441;
-  --color-danger: #d26a5c;
-
-  --font-display: var(--font-fraunces), ui-serif, Georgia, serif;
-  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --color-ink-950: #0b1215;
+  --color-ink-900: #111b20;
+  --color-ink-700: #33434b;
+  --color-ink-500: #64748b;
+  --color-ink-300: #cbd5e1;
+  --color-ink-100: #eef2f4;
+  --color-sand-50: #fbfaf7;
+  --color-sand-100: #f5f2ec;
+  --color-sand-200: #ebe5d9;
+  --color-sea-500: #0f766e;
+  --color-sea-600: #0d6560;
+  --color-sea-50: #ecfdf9;
+  --color-sun-500: #f59e0b;
+  --color-danger: #dc2626;
+  --font-display: var(--font-display-face), ui-serif, Georgia, serif;
+  --font-sans: var(--font-sans-face), ui-sans-serif, system-ui, sans-serif;
 }
 
 @keyframes fade-up {
-  from { opacity: 0; transform: translateY(14px); }
-  to   { opacity: 1; transform: translateY(0); }
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
 }
 
 @layer base {
-  html { color-scheme: dark; -webkit-tap-highlight-color: transparent; }
-  body {
-    @apply bg-ink-900 text-bone-100 font-sans antialiased;
-    /* Subtle natural grain */
-    background-image:
-      radial-gradient(1200px 600px at 10% -10%, rgb(74 143 96 / 0.10), transparent 60%),
-      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .035 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-  }
-  h1, h2, h3 { @apply font-display tracking-tight text-bone-50; }
-  ::selection { @apply bg-forest-600 text-bone-50; }
-  :focus-visible { @apply outline-2 outline-offset-2 outline-forest-400; }
+  html { -webkit-tap-highlight-color: transparent; }
+  body { @apply bg-sand-50 text-ink-900 font-sans antialiased; }
+  h1, h2, h3 { @apply font-display tracking-tight text-ink-950; }
+  :focus-visible { outline: 2px solid var(--brand, #0f766e); outline-offset: 2px; }
 }
+
+/* Operator brand colour — set --brand on a wrapper (defaults to sea green). */
+@utility bg-brand { background-color: var(--brand, #0f766e); }
+@utility text-brand { color: var(--brand, #0f766e); }
+@utility border-brand { border-color: var(--brand, #0f766e); }
+@utility ring-brand { --tw-ring-color: var(--brand, #0f766e); }
+@utility bg-brand-soft { background-color: color-mix(in srgb, var(--brand, #0f766e) 10%, white); }
 
 @layer components {
-  .container-page { @apply mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8; }
-  .eyebrow { @apply text-xs font-semibold uppercase tracking-[0.2em] text-forest-400; }
-
-  .btn {
-    @apply inline-flex items-center justify-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold
-           transition duration-200 disabled:cursor-not-allowed disabled:opacity-50;
-  }
-  /* Use together with .btn, e.g. class="btn btn-primary" */
-  .btn-primary { @apply bg-forest-500 text-ink-950 hover:bg-forest-400 shadow-lg shadow-forest-900/40; }
-  .btn-secondary { @apply border border-bone-100/20 text-bone-50 hover:border-forest-400 hover:text-forest-300; }
-  .btn-ghost { @apply text-bone-300 hover:text-bone-50 hover:bg-ink-800; }
-  .btn-danger { @apply border border-danger/50 text-danger hover:bg-danger/10; }
+  .container-page { @apply mx-auto w-full max-w-6xl px-4 sm:px-6 lg:px-8; }
+  .eyebrow { @apply text-xs font-semibold uppercase tracking-[0.18em] text-brand; }
+  .btn { @apply inline-flex items-center justify-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold transition duration-150 disabled:cursor-not-allowed disabled:opacity-50; }
+  .btn-primary { @apply bg-brand text-white shadow-sm hover:brightness-110; }
+  .btn-secondary { @apply border border-ink-300 bg-white text-ink-900 hover:border-ink-500; }
+  .btn-ghost { @apply text-ink-700 hover:bg-ink-100; }
+  .btn-danger { @apply border border-danger/40 bg-white text-danger hover:bg-danger/5; }
   .btn-sm { @apply px-3.5 py-1.5 text-xs; }
-
-  .card { @apply rounded-2xl border border-bone-100/8 bg-ink-850/80 backdrop-blur-sm; }
-
-  .label { @apply mb-1.5 block text-sm font-medium text-bone-100; }
-  .hint { @apply mt-1 text-xs text-bone-500; }
-  .input {
-    @apply w-full rounded-xl border border-bone-100/12 bg-ink-950/60 px-3.5 py-2.5 text-sm text-bone-50
-           placeholder:text-bone-500 transition focus:border-forest-400 focus:ring-2 focus:ring-forest-500/30 focus:outline-none;
-  }
-  select.input { @apply appearance-none pr-9; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='%238f897d'%3E%3Cpath d='M5.3 7.3a1 1 0 0 1 1.4 0L10 10.6l3.3-3.3a1 1 0 1 1 1.4 1.4l-4 4a1 1 0 0 1-1.4 0l-4-4a1 1 0 0 1 0-1.4z'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right .75rem center; background-size: 1rem; }
-  .checkbox { @apply size-4 rounded border-bone-100/30 bg-ink-950 accent-forest-500; }
-
+  .card { @apply rounded-2xl border border-ink-100 bg-white shadow-[0_1px_2px_rgba(0,0,0,0.04)]; }
+  .label { @apply mb-1.5 block text-sm font-medium text-ink-900; }
+  .hint { @apply mt-1 text-xs text-ink-500; }
+  .input { @apply w-full rounded-xl border border-ink-300 bg-white px-3.5 py-2.5 text-sm text-ink-950 placeholder:text-ink-500 transition focus:border-brand focus:outline-none focus:ring-2 focus:ring-black/5; }
+  .checkbox { @apply size-4 rounded border-ink-300; accent-color: var(--brand, #0f766e); }
   .table { @apply w-full text-left text-sm; }
-  .table th { @apply border-b border-bone-100/10 px-3 py-2.5 text-xs font-semibold uppercase tracking-wider text-bone-500; }
-  .table td { @apply border-b border-bone-100/6 px-3 py-3 align-top; }
-  .table tr:hover td { @apply bg-ink-800/40; }
-
-  .prose-legal { @apply max-w-3xl space-y-4 text-bone-300 leading-relaxed; }
+  .table th { @apply border-b border-ink-100 px-3 py-2.5 text-xs font-semibold uppercase tracking-wider text-ink-500; }
+  .table td { @apply border-b border-ink-100 px-3 py-3 align-top; }
+  .table tr:hover td { @apply bg-sand-50; }
+  .prose-legal { @apply max-w-3xl space-y-4 leading-relaxed text-ink-700; }
   .prose-legal h2 { @apply mt-10 text-2xl; }
-  .prose-legal h3 { @apply mt-6 text-lg; }
   .prose-legal ul { @apply list-disc space-y-1.5 pl-6; }
-  .prose-legal strong { @apply text-bone-100; }
+  .prose-legal strong { @apply text-ink-950; }
 }
 
-/* Gentle entrance for content blocks; respects reduced motion. */
-.reveal { animation: fade-up 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+.reveal { animation: fade-up 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
 @media (prefers-reduced-motion: reduce) {
   .reveal { animation: none; }
-  * { transition-duration: 0ms !important; }
 }

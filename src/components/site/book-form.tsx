@@ -1,0 +1,83 @@
+"use client";
+import Link from "next/link";
+import { useActionState, useState } from "react";
+import { createBookingAction } from "@/app/actions/public";
+import { FormMessage } from "@/components/ui/form-message";
+import { IconCard, IconLock } from "@/components/ui/icons";
+import { SubmitButton } from "@/components/ui/submit-button";
+
+export function BookForm(props: {
+  tourId: string; date: string; adults: number; children: number; card: boolean; promptpay: boolean; total: string;
+}) {
+  const [state, action] = useActionState(createBookingAction, null);
+  const [method, setMethod] = useState<"card" | "promptpay">(props.card ? "card" : "promptpay");
+  return (
+    <form action={action} className="space-y-5">
+      <input type="hidden" name="tour_id" value={props.tourId} />
+      <input type="hidden" name="date" value={props.date} />
+      <input type="hidden" name="adults" value={props.adults} />
+      <input type="hidden" name="children" value={props.children} />
+
+      <div className="grid gap-4 sm:grid-cols-2">
+        <div className="sm:col-span-2">
+          <label className="label" htmlFor="name">Full name</label>
+          <input className="input" id="name" name="name" required autoComplete="name" maxLength={120} />
+        </div>
+        <div>
+          <label className="label" htmlFor="email">Email</label>
+          <input className="input" id="email" name="email" type="email" required autoComplete="email" />
+          <p className="hint">Your confirmation is sent here.</p>
+        </div>
+        <div>
+          <label className="label" htmlFor="phone">Phone / WhatsApp <span className="font-normal text-ink-500">(optional)</span></label>
+          <input className="input" id="phone" name="phone" type="tel" autoComplete="tel" placeholder="+44 7700 900123" />
+        </div>
+        <div>
+          <label className="label" htmlFor="country">Country <span className="font-normal text-ink-500">(optional)</span></label>
+          <input className="input" id="country" name="country" autoComplete="country-name" />
+        </div>
+        <div>
+          <label className="label" htmlFor="pickup">Hotel / pickup location <span className="font-normal text-ink-500">(optional)</span></label>
+          <input className="input" id="pickup" name="pickup" placeholder="Hotel name and area" />
+        </div>
+        <div className="sm:col-span-2">
+          <label className="label" htmlFor="notes">Anything the operator should know? <span className="font-normal text-ink-500">(optional)</span></label>
+          <textarea className="input min-h-20" id="notes" name="notes" maxLength={2000} placeholder="Dietary needs, experience level, ages of children…" />
+        </div>
+      </div>
+
+      <fieldset className="space-y-2">
+        <legend className="label">Payment</legend>
+        {props.card && (
+          <label className={`flex cursor-pointer items-start gap-3 rounded-xl border p-4 ${method === "card" ? "border-brand bg-brand-soft" : "border-ink-300"}`}>
+            <input type="radio" name="method" value="card" checked={method === "card"} onChange={() => setMethod("card")} className="mt-1" style={{ accentColor: "var(--brand)" }} />
+            <span>
+              <span className="flex items-center gap-2 font-medium"><IconCard className="size-4" /> Card, Apple Pay or Google Pay</span>
+              <span className="block text-xs text-ink-500">Visa, Mastercard, Amex and more. Pay in your own currency. Instant confirmation.</span>
+            </span>
+          </label>
+        )}
+        {props.promptpay && (
+          <label className={`flex cursor-pointer items-start gap-3 rounded-xl border p-4 ${method === "promptpay" ? "border-brand bg-brand-soft" : "border-ink-300"}`}>
+            <input type="radio" name="method" value="promptpay" checked={method === "promptpay"} onChange={() => setMethod("promptpay")} className="mt-1" style={{ accentColor: "var(--brand)" }} />
+            <span>
+              <span className="font-medium">PromptPay QR (Thai bank apps)</span>
+              <span className="block text-xs text-ink-500">Scan with a Thai banking app. Confirmed once the operator sees your payment.</span>
+            </span>
+          </label>
+        )}
+      </fieldset>
+
+      <label className="flex items-start gap-3 text-sm text-ink-700">
+        <input type="checkbox" name="accept_terms" className="checkbox mt-0.5" required />
+        <span>I agree to the operator&apos;s cancellation policy and the <Link href="/legal/booking-terms" target="_blank" className="text-brand underline">booking terms</Link>.</span>
+      </label>
+
+      <FormMessage state={state} />
+      <SubmitButton className="btn btn-primary w-full py-3.5 text-base" pendingText={method === "card" ? "Opening secure payment…" : "Reserving…"}>
+        {method === "card" ? `Pay ${props.total}` : "Reserve and get QR code"}
+      </SubmitButton>
+      <p className="flex items-center justify-center gap-1.5 text-xs text-ink-500"><IconLock /> Payments are processed securely by Stripe. We never see your card details.</p>
+    </form>
+  );
+}

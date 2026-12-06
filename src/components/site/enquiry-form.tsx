@@ -4,12 +4,13 @@ import { submitEnquiryAction } from "@/app/actions/public";
 import { FormMessage } from "@/components/ui/form-message";
 import { SubmitButton } from "@/components/ui/submit-button";
 
-export function EnquiryForm() {
+export function EnquiryForm({ operatorId }: { operatorId?: string }) {
   const [state, action] = useActionState(submitEnquiryAction, null);
   if (state?.ok) return <FormMessage state={state} />;
   return (
     <form action={action} className="space-y-4">
       {/* Honeypot — hidden from people, filled by bots */}
+      <input type="hidden" name="operator_id" value={operatorId ?? ""} />
       <input type="text" name="website" tabIndex={-1} autoComplete="off" className="hidden" aria-hidden="true" />
       <div className="grid gap-4 sm:grid-cols-2">
         <div>

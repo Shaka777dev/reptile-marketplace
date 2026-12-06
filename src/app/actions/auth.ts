@@ -20,9 +20,9 @@ export async function signInAction(_prev: ActionState, formData: FormData): Prom
 
   const { data: profile } = await supabase.from("profiles").select("role").eq("id", data.user.id).single();
   const next = safeNext(formData.get("next"));
-  if (profile?.role === "admin") redirect(next.startsWith("/admin") ? next : "/admin");
-  if (profile?.role === "breeder") redirect(next.startsWith("/breeder") ? next : "/breeder");
-  redirect("/");
+  if (profile?.role === "admin" || profile?.role === "operator") redirect(next.startsWith("/manage") ? next : "/manage");
+  await supabase.auth.signOut();
+  return { ok: false, message: "This account doesn't have dashboard access yet. Ask the administrator to link it." };
 }
 
 export async function setPasswordAction(_prev: ActionState, formData: FormData): Promise<ActionState> {
