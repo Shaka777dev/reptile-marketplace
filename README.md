@@ -9,7 +9,7 @@ their **own branded booking page** (`/{operator}`) with a live calendar, and cus
 The platform never holds customer money. It records its commission (default 15%, set per operator) on every paid
 booking and produces **monthly commission statements** to invoice each operator.
 
-> The previous Reptara reptile-marketplace version is kept at git tag `reptara-v1`.
+> The previous Reptara reptile-marketplace version is kept on the `reptara-v1` branch.
 
 See [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) for how it works.
 
