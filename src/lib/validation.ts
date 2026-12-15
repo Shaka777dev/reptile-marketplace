@@ -24,7 +24,7 @@ export const bookingSchema = z.object({
   country: opt(80),
   pickup: opt(300),
   notes: opt(2000),
-  accept_terms: z.literal("on", { errorMap: () => ({ message: "Please accept the booking terms" }) }),
+  accept_terms: z.literal("on", { message: "Please accept the booking terms" }),
 });
 
 export const paymentReportSchema = z.object({

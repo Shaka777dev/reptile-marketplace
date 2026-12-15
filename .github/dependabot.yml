@@ -1,4 +1,7 @@
-# Opens pull requests when a dependency has a security fix (and weekly updates).
+# Security fixes: Dependabot opens a PR as soon as a vulnerable package has a fix
+# (turn on "Dependabot security updates" in GitHub repo settings -> Code security).
+# Routine updates: weekly, patch and minor only. Major versions (Next 16, TypeScript 7…)
+# need a planned upgrade and testing, so they are not opened automatically.
 version: 2
 updates:
   - package-ecosystem: npm
@@ -6,10 +9,16 @@ updates:
     schedule:
       interval: weekly
     open-pull-requests-limit: 5
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
     groups:
-      nextjs:
-        patterns: ["next", "react", "react-dom"]
+      minor-and-patch:
+        update-types: ["minor", "patch"]
   - package-ecosystem: github-actions
     directory: "/"
     schedule:
       interval: monthly
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
