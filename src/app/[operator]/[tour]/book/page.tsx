@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { BookForm } from "@/components/site/book-form";
+import { TrackEvent } from "@/components/site/analytics";
 import { StorageImage } from "@/components/site/tour-image";
 import { formatDay, formatTHB, guestsLabel } from "@/lib/format";
 import { getAvailability, getOperatorBySlug, getOperatorPaused, getPaymentOptions, getTour } from "@/lib/queries";
@@ -38,6 +39,7 @@ export default async function BookPage({ params, searchParams }: Props) {
   return (
     <div className="container-page max-w-5xl py-8 sm:py-12">
       <Link href={`/${op.slug}/${tour.slug}`} className="text-sm text-ink-500 hover:text-ink-900">← Change date or guests</Link>
+      {!problem && <TrackEvent event="InitiateCheckout" params={{ content_ids: [tour.id], content_name: tour.title, value: total, currency: "THB", num_items: guests }} />}
       <h1 className="mb-8 mt-3 text-3xl sm:text-4xl">Complete your booking</h1>
       <div className="grid gap-8 md:grid-cols-[1fr_1.3fr]">
         <aside className="h-fit space-y-4 md:sticky md:top-24 md:order-2">

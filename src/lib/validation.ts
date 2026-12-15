@@ -115,3 +115,21 @@ export function formToObject(fd: FormData, booleans: string[] = [], arrays: stri
 export function firstError(err: z.ZodError) {
   return err.issues[0]?.message ?? "Please check the form";
 }
+
+export const applicationSchema = z.object({
+  business_name: z.string().trim().min(2, "Enter your business name").max(120),
+  contact_name: z.string().trim().min(2, "Enter your name").max(120),
+  email: z.string().trim().toLowerCase().email("Enter a valid email. Your login invite is sent here").max(200),
+  phone: z.string().trim().max(30).regex(/^[+0-9 ()-]{0,30}$/, "Enter a valid phone number").optional().transform((v) => v || null),
+  line_id: opt(60),
+  location: opt(120),
+  activities: z.array(z.string().regex(/^[a-z]+$/)).max(12).default([]),
+  website: optUrl,
+  licence_number: z.string().trim().min(3, "Enter your TAT tour business licence number").max(80),
+  preferred_slug: z.string().trim().toLowerCase().max(60).optional()
+    .transform((v) => (v ? v.replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "") : null))
+    .refine((v) => v === null || /^[a-z0-9]+(-[a-z0-9]+)*$/.test(v), "Use letters, numbers and hyphens"),
+  message: opt(2000),
+  accept_terms: z.literal("on", { message: "Please accept the operator terms" }),
+  company_url: z.string().max(0).optional(), // honeypot: real people never see this field
+});

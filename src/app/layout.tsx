@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { DM_Serif_Display, Inter } from "next/font/google";
+import { Analytics } from "@/components/site/analytics";
 import { siteConfig } from "@/config/site";
 import "./globals.css";
 
@@ -17,7 +18,7 @@ export const viewport: Viewport = { themeColor: "#fbfaf7", width: "device-width"
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en" className={`${display.variable} ${sans.variable}`}>
-      <body className="min-h-dvh">{children}</body>
+      <body className="min-h-dvh">{children}<Analytics /></body>
     </html>
   );
 }

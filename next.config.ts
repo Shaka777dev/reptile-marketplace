@@ -9,13 +9,18 @@ const isProd = process.env.NODE_ENV === "production";
 // - images from this site, Supabase storage and data/blob (PromptPay QR, upload previews)
 // - data only to this site and Supabase (direct uploads)
 // - forms only to this site and Stripe Checkout; no framing, plugins or <base> tricks
+// Ad measurement (Meta Pixel, Google tag) only loads after visitors accept cookies.
+const adScripts = "https://connect.facebook.net https://www.googletagmanager.com";
+const adImages = "https://www.facebook.com https://www.google-analytics.com https://*.google-analytics.com https://www.googletagmanager.com https://*.google.com https://*.doubleclick.net";
+const adConnect = "https://www.facebook.com https://connect.facebook.net https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com https://*.doubleclick.net https://*.google.com";
+
 const csp = [
   "default-src 'self'",
-  `script-src 'self' 'unsafe-inline'${isProd ? "" : " 'unsafe-eval'"}`,
+  `script-src 'self' 'unsafe-inline'${isProd ? "" : " 'unsafe-eval'"} ${adScripts}`,
   "style-src 'self' 'unsafe-inline'",
-  `img-src 'self' data: blob: ${supabaseUrl}`,
+  `img-src 'self' data: blob: ${supabaseUrl} ${adImages}`,
   "font-src 'self' data:",
-  `connect-src 'self' ${supabaseUrl} ${supabaseUrl.replace(/^http/, "ws")}`,
+  `connect-src 'self' ${supabaseUrl} ${supabaseUrl.replace(/^http/, "ws")} ${adConnect}`,
   "frame-src 'none'",
   "frame-ancestors 'none'",
   "object-src 'none'",
@@ -52,7 +57,7 @@ const nextConfig: NextConfig = {
     dangerouslyAllowSVG: false,
   },
   experimental: {
-    serverActions: { bodySizeLimit: "6mb" },
+    serverActions: { bodySizeLimit: "11mb" }, // operator applications carry up to 2 files of 5 MB
   },
   async headers() {
     return [

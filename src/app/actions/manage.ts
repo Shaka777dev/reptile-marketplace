@@ -8,7 +8,7 @@ import { siteConfig } from "@/config/site";
 import { assertAdmin, assertCanManage, assertManager } from "@/lib/auth";
 import { encryptSecret, secretHint } from "@/lib/crypto";
 import { dbErrorMessage } from "@/lib/format";
-import { sendBookingConfirmation } from "@/lib/notify";
+import { notifyApplicationRejected, sendBookingConfirmation } from "@/lib/notify";
 import { reconcileCardBooking } from "@/lib/payments";
 import { normalizePromptPayId } from "@/lib/promptpay";
 import { StripeError, verifyStripeKey } from "@/lib/stripe";
@@ -522,4 +522,128 @@ export async function voidInvoiceAction(invoiceId: string, _prev: ActionState, f
   revalidatePath("/manage/invoices");
   refreshPublic();
   return { ok: true, message: "Invoice cancelled. Its bookings will be included next time you create invoices." };
+}
+
+// ---------------------------------------------------------------------------
+// Operator applications (self sign-up) — admin review
+// ---------------------------------------------------------------------------
+type Application = {
+  id: string; business_name: string; contact_name: string; email: string; phone: string | null; line_id: string | null;
+  location: string | null; website: string | null; licence_number: string; licence_path: string | null;
+  insurance_path: string | null; status: string;
+};
+
+/** Short-lived link to an application document (admins only; files are in a private bucket). */
+export async function applicationFileUrlAction(applicationId: string, which: "licence" | "insurance") {
+  await assertAdmin();
+  uuid(applicationId);
+  if (which !== "licence" && which !== "insurance") throw new Error("Invalid request");
+  const supabase = await createClient(); // RLS: admin only
+  const { data } = await supabase.from("operator_applications").select("licence_path, insurance_path").eq("id", applicationId).maybeSingle();
+  const path = which === "licence" ? data?.licence_path : data?.insurance_path;
+  if (!path) return null;
+  const { data: signed } = await createServiceClient().storage.from("operator-applications").createSignedUrl(path, 300);
+  return signed?.signedUrl ?? null;
+}
+
+export async function approveApplicationAction(applicationId: string, _prev: ActionState, fd: FormData): Promise<ActionState> {
+  const admin = await assertAdmin();
+  uuid(applicationId);
+  const slug = String(fd.get("slug") ?? "").trim().toLowerCase();
+  if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(slug) || slug.length > 60) return { ok: false, message: "Choose a page address: lowercase letters, numbers and hyphens." };
+  const plan = String(fd.get("plan") ?? "starter");
+  if (plan !== "starter" && plan !== "pro" && plan !== "custom") return { ok: false, message: "Choose a plan." };
+  const customRate = Number(fd.get("commission_rate"));
+  if (plan === "custom" && !(Number.isFinite(customRate) && customRate >= 0 && customRate <= 100)) return { ok: false, message: "Enter the custom rate." };
+
+  const supabase = await createClient();
+  const { data: app } = await supabase.from("operator_applications").select("*").eq("id", applicationId).maybeSingle<Application>();
+  if (!app) return { ok: false, message: "Application not found." };
+  if (app.status !== "submitted") return { ok: false, message: "This application has already been handled." };
+
+  const service = createServiceClient();
+  const { data: taken } = await service.from("operators").select("id").eq("slug", slug).maybeSingle();
+  if (taken) return { ok: false, message: `The address /${slug} is already used. Choose another.` };
+
+  // 1. Operator (Pending: page stays hidden until you activate it)
+  const { data: op, error: opErr } = await service.from("operators").insert({
+    slug, name: app.business_name, location: app.location, contact_phone: app.phone, whatsapp: app.phone,
+    line_id: app.line_id, website: safeExternalUrlOrNull(app.website), license_number: app.licence_number,
+    status: "pending", verification_status: "pending",
+  }).select("id").single();
+  if (opErr || !op) return { ok: false, message: dbErrorMessage(opErr, "Could not create the operator (is the page address allowed?).") };
+
+  // 2. Plan + private contact email
+  await service.from("operator_private").update({
+    plan,
+    commission_rate: plan === "custom" ? customRate : PLANS[plan].rate,
+    monthly_fee_thb: plan === "custom" ? 0 : PLANS[plan].monthlyFee,
+    private_email: app.email,
+  }).eq("operator_id", op.id);
+
+  // 3. Move documents from the private applications bucket to the operator's documents
+  for (const [docType, path, title] of [
+    ["tour_licence", app.licence_path, `TAT licence ${app.licence_number}`],
+    ["insurance", app.insurance_path, "Insurance certificate"],
+  ] as const) {
+    if (!path) continue;
+    const { data: blob } = await service.storage.from("operator-applications").download(path);
+    if (!blob) continue;
+    const ext = path.split(".").pop() ?? "pdf";
+    const newPath = `${op.id}/${crypto.randomUUID()}.${ext}`;
+    const contentType = ext === "pdf" ? "application/pdf" : `image/${ext === "jpg" ? "jpeg" : ext}`;
+    const { error: upErr } = await service.storage.from("operator-docs").upload(newPath, blob, { contentType });
+    if (!upErr) {
+      await service.from("documents").insert({ operator_id: op.id, doc_type: docType, title, storage_path: newPath, status: "submitted" });
+    }
+  }
+
+  // 4. Mark approved
+  await service.from("operator_applications").update({
+    status: "approved", operator_id: op.id, reviewed_at: new Date().toISOString(), reviewed_by: admin.userId,
+  }).eq("id", applicationId);
+
+  // 5. Invite: the emailed one-time link is what proves they own the address
+  let inviteNote = "";
+  const { data: invited, error: invErr } = await service.auth.admin.inviteUserByEmail(app.email, { redirectTo: `${siteConfig.url}/auth/callback` });
+  if (invErr || !invited.user) {
+    inviteNote = ` The login invite couldn't be sent (${invErr?.message ?? "unknown error"}). Use "Operator login" on their page to resend it.`;
+  } else {
+    await service.from("profiles").upsert({ id: invited.user.id, role: "operator", operator_id: op.id });
+  }
+  revalidatePath("/manage/applications");
+  redirect(`/manage/operators/${op.id}?created=1${inviteNote ? "&invite=failed" : ""}`);
+}
+
+export async function rejectApplicationAction(applicationId: string, _prev: ActionState, fd: FormData): Promise<ActionState> {
+  const admin = await assertAdmin();
+  uuid(applicationId);
+  const asSpam = fd.get("spam") === "on";
+  const note = String(fd.get("review_note") ?? "").trim().slice(0, 1000) || null;
+  const supabase = await createClient();
+  const { data: app } = await supabase.from("operator_applications").select("id, email, contact_name, status").eq("id", applicationId).maybeSingle();
+  if (!app || app.status !== "submitted") return { ok: false, message: "This application has already been handled." };
+  const { error } = await supabase.from("operator_applications").update({
+    status: asSpam ? "spam" : "rejected", review_note: note, reviewed_at: new Date().toISOString(), reviewed_by: admin.userId,
+  }).eq("id", applicationId);
+  if (error) return { ok: false, message: dbErrorMessage(error) };
+  if (!asSpam && fd.get("notify") === "on") await notifyApplicationRejected(app.email, app.contact_name, note);
+  // Spam: delete the uploaded files straight away
+  if (asSpam) {
+    const { data: full } = await createServiceClient().from("operator_applications").select("licence_path, insurance_path").eq("id", applicationId).single();
+    const paths = [full?.licence_path, full?.insurance_path].filter(Boolean) as string[];
+    if (paths.length) await createServiceClient().storage.from("operator-applications").remove(paths);
+  }
+  revalidatePath("/manage/applications");
+  return { ok: true, message: asSpam ? "Marked as spam and files deleted." : "Application declined." };
+}
+
+function safeExternalUrlOrNull(url: string | null) {
+  if (!url) return null;
+  try {
+    const u = new URL(url);
+    return u.protocol === "https:" || u.protocol === "http:" ? u.toString() : null;
+  } catch {
+    return null;
+  }
 }

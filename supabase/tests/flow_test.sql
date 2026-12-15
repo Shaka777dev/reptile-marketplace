@@ -209,4 +209,29 @@ select public.mark_invoice_paid(:'old_inv', 'PromptPay', 'late');
 reset role;
 select pg_temp.check(not public.operator_billing_hold('00000000-0000-4000-8000-0000000000a1'), 'paying the invoice lifts the pause');
 
+
+-- Operator applications (self sign-up) -----------------------------------------
+reset role;
+set role anon;
+select pg_temp.expect_error($q$insert into public.operator_applications (business_name, contact_name, email, licence_number) values ('Spam Co', 'Bot', 'bot@example.com', '11/12345')$q$, 'browser cannot submit applications directly');
+select pg_temp.expect_error('select count(*) from public.operator_applications', 'browser cannot read applications');
+reset role;
+set role service_role;  -- the server, after bot checks + rate limit
+insert into public.operator_applications (business_name, contact_name, email, licence_number, activities)
+values ('Krabi Kayak Co', 'Somchai', 'somchai@example.com', '31/01234', '{kayaking}') returning id as app1 \gset
+select pg_temp.expect_error($q$insert into public.operator_applications (business_name, contact_name, email, licence_number) values ('X', 'Y', 'not-an-email', '1')$q$, 'invalid application rejected by database');
+reset role;
+set role authenticated;
+set request.jwt.claim.sub = 'bbbbbbbb-0000-4000-8000-000000000002';  -- an operator
+select pg_temp.check((select count(*) from public.operator_applications) = 0, 'operators cannot see applications');
+update public.operator_applications set status = 'approved' where id = :'app1';
+set request.jwt.claim.sub = 'aaaaaaaa-0000-4000-8000-000000000001';  -- admin
+select pg_temp.check((select status = 'submitted' from public.operator_applications where id = :'app1'), 'operator could not approve an application');
+select pg_temp.check((select count(*) from public.operator_applications) = 1, 'admin sees applications');
+reset role;
+set role service_role;
+select auth_attempt_record('application', 'somchai@example.com', '9.9.9.9', true) from generate_series(1,2);
+select pg_temp.check(public.auth_attempt_check('application', 'somchai@example.com', '1.2.3.4') > 0, 'max 2 applications per email per day');
+reset role;
+
 \echo 'ALL TESTS PASSED'

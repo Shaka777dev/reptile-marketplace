@@ -12,6 +12,7 @@ import { formatDateTime, formatDay, formatMoney, formatTHB, guestsLabel, lines }
 import { reconcileCardBooking } from "@/lib/payments";
 import { buildPromptPayPayload, maskPromptPayId } from "@/lib/promptpay";
 import { createPublicClient } from "@/lib/supabase/public";
+import { TrackEvent } from "@/components/site/analytics";
 import type { CustomerBookingView } from "@/lib/types";
 
 export const metadata: Metadata = { title: "Your booking", robots: { index: false, follow: false } };
@@ -59,6 +60,7 @@ export default async function BookingPage({ params, searchParams }: Props) {
 
   return (
     <div style={{ ["--brand" as string]: op.brand_color }} className="min-h-dvh">
+      {confirmed && <TrackEvent event="Purchase" once={b.reference} params={{ value: Number(b.total_thb), currency: "THB", content_name: b.tour_title, content_ids: [b.reference] }} />}
       <header className="border-b border-ink-100 bg-white">
         <div className="container-page flex h-16 items-center gap-3">
           <Link href={`/${op.slug}`} className="flex items-center gap-3"><OperatorLogo operator={op} size={34} /><span className="font-display text-xl">{op.name}</span></Link>
