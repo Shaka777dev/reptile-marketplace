@@ -15,8 +15,8 @@
   --color-sea-50: #ecfdf9;
   --color-sun-500: #f59e0b;
   --color-danger: #dc2626;
-  --font-display: var(--font-display-face), ui-serif, Georgia, serif;
-  --font-sans: var(--font-sans-face), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-display-face), var(--font-thai-face), ui-serif, Georgia, serif;
+  --font-sans: var(--font-sans-face), var(--font-thai-face), ui-sans-serif, system-ui, sans-serif;
 }
 
 @keyframes fade-up {

@@ -6,12 +6,14 @@ import { bookingStatusLabel, formatDateTime, formatDay, formatTHB, guestsLabel }
 import { reconcilePendingCardBookings } from "@/lib/payments";
 import { createClient } from "@/lib/supabase/server";
 import type { Booking, BookingStatus } from "@/lib/types";
+import { getTranslator } from "@/lib/lang";
 
 type SP = Promise<{ status?: string; q?: string; from?: string; to?: string; operator?: string; tour?: string }>;
 type Row = Booking & { operator: { name: string } | null };
 
 export default async function BookingsPage({ searchParams }: { searchParams: SP }) {
   const m = await requireManager();
+  const { lang, tr } = await getTranslator();
   const sp = await searchParams;
   await reconcilePendingCardBookings(m.operatorId ?? undefined).catch(() => {});
   const supabase = await createClient();
@@ -37,44 +39,44 @@ export default async function BookingsPage({ searchParams }: { searchParams: SP 
 
   return (
     <div>
-      <PageHeader title="Bookings" description={`${rows.length} shown`}>
-        <a href={`/manage/reports/bookings?${exportQs}`} className="btn btn-secondary btn-sm">Export CSV</a>
+      <PageHeader title={tr("Bookings")} description={tr("{n} shown", { n: rows.length })}>
+        <a href={`/manage/reports/bookings?${exportQs}`} className="btn btn-secondary btn-sm">{tr("Export CSV")}</a>
       </PageHeader>
       <form className="mb-6 flex flex-wrap gap-2">
-        <input name="q" defaultValue={sp.q} placeholder="Name, email, phone, reference" className="input w-60" />
+        <input name="q" defaultValue={sp.q} placeholder={tr("Name, email, phone, reference")} className="input w-60" />
         <select name="status" defaultValue={sp.status ?? ""} className="input w-48">
-          <option value="">All statuses</option>
-          <option value="active">Active</option>
-          {(Object.keys(bookingStatusLabel) as BookingStatus[]).map((s) => <option key={s} value={s}>{bookingStatusLabel[s]}</option>)}
+          <option value="">{tr("All statuses")}</option>
+          <option value="active">{tr("Active")}</option>
+          {(Object.keys(bookingStatusLabel) as BookingStatus[]).map((s) => <option key={s} value={s}>{tr(bookingStatusLabel[s])}</option>)}
         </select>
-        <input type="date" name="from" defaultValue={sp.from} className="input w-40" aria-label="Tour date from" />
-        <input type="date" name="to" defaultValue={sp.to} className="input w-40" aria-label="Tour date to" />
+        <input type="date" name="from" defaultValue={sp.from} className="input w-40" aria-label={tr("Tour date from")} />
+        <input type="date" name="to" defaultValue={sp.to} className="input w-40" aria-label={tr("Tour date to")} />
         {m.isAdmin && (
           <select name="operator" defaultValue={sp.operator ?? ""} className="input w-48">
             <option value="">All operators</option>
             {(operators ?? []).map((o) => <option key={o.id} value={o.id}>{o.name}</option>)}
           </select>
         )}
-        <button className="btn btn-secondary">Filter</button>
+        <button className="btn btn-secondary">{tr("Filter")}</button>
       </form>
       <div className="card overflow-x-auto">
         <table className="table">
-          <thead><tr><th>Tour date</th><th>Booking</th><th>Lead guest</th><th>Guests</th><th>Total</th><th>Paid by</th><th>Status</th></tr></thead>
+          <thead><tr><th>{tr("Tour date")}</th><th>{tr("Booking")}</th><th>{tr("Lead guest")}</th><th>{tr("Guests")}</th><th>{tr("Total")}</th><th>{tr("Paid by")}</th><th>{tr("Status")}</th></tr></thead>
           <tbody>
-            {rows.length === 0 && <tr><td colSpan={7} className="py-8 text-center text-ink-500">No bookings found.</td></tr>}
+            {rows.length === 0 && <tr><td colSpan={7} className="py-8 text-center text-ink-500">{tr("No bookings found.")}</td></tr>}
             {rows.map((b) => (
               <tr key={b.id}>
                 <td className="whitespace-nowrap font-medium">{formatDay(b.tour_date)}</td>
                 <td>
                   <Link href={`/manage/bookings/${b.id}`} className="font-mono text-sky-700 hover:underline">{b.reference}</Link>
                   <div className="text-xs text-ink-500">{b.tour_title}{m.isAdmin && b.operator ? ` · ${b.operator.name}` : ""}</div>
-                  <div className="text-xs text-ink-500">Booked {formatDateTime(b.created_at)}</div>
+                  <div className="text-xs text-ink-500">{tr("Booked")} {formatDateTime(b.created_at)}</div>
                 </td>
                 <td>{b.customer_name}<div className="text-xs text-ink-500">{b.customer_email}</div></td>
                 <td className="whitespace-nowrap">{guestsLabel(b.adults, b.children)}</td>
                 <td>{formatTHB(b.total_thb)}</td>
-                <td className="text-xs">{b.payment_method === "card" ? "Card" : "PromptPay"}</td>
-                <td><BookingStatusBadge status={b.status} /></td>
+                <td className="text-xs">{b.payment_method === "card" ? tr("Card") : "PromptPay"}</td>
+                <td><BookingStatusBadge status={b.status} lang={lang} /></td>
               </tr>
             ))}
           </tbody>
