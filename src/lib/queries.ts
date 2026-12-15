@@ -57,6 +57,8 @@ export async function getAvailability(tourId: string, from: string, to: string) 
 }
 
 export async function getFeaturedOperators() {
+  // The home page is pre-built; never let a missing/unreachable database break the build.
+  if (!process.env.NEXT_PUBLIC_SUPABASE_URL || !process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY) return [];
   const supabase = createPublicClient();
   const { data } = await supabase
     .from("operators")
