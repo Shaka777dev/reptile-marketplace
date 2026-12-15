@@ -8,7 +8,7 @@ import { notifyBooking, notifyOperatorEnquiry } from "@/lib/notify";
 import { startCardCheckout } from "@/lib/payments";
 import { attemptWait, clientIp, recordAttempt, waitMessage } from "@/lib/rate-limit";
 import { createServiceClient } from "@/lib/supabase/admin";
-import { createClient } from "@/lib/supabase/server";
+import { createPublicClient } from "@/lib/supabase/public";
 import type { ActionState, CustomerBookingView } from "@/lib/types";
 import { bookingSchema, enquirySchema, firstError, formToObject, paymentReportSchema } from "@/lib/validation";
 
@@ -89,7 +89,7 @@ export async function retryCardPaymentAction(fd: FormData) {
   if ((await attemptWait("checkout_retry", reference, ip)) > 0) redirect(`/b/${reference}?t=${token}&checkout_error=1`);
   await recordAttempt("checkout_retry", reference, ip, true);
 
-  const supabase = await createClient();
+  const supabase = createPublicClient();
   const { data } = await supabase.rpc("get_booking_for_customer", { p_reference: reference, p_token: token });
   const b = data as CustomerBookingView | null;
   if (!b || b.status !== "pending_payment" || b.payment_method !== "card") redirect(`/b/${reference}?t=${token}`);
@@ -118,7 +118,7 @@ export async function reportPromptPayAction(_prev: ActionState, fd: FormData): P
   if (wait > 0) return { ok: false, message: waitMessage(wait, "attempts") };
   await recordAttempt("payment_report", v.reference, ip, true);
 
-  const supabase = await createClient();
+  const supabase = createPublicClient();
   const { data } = await supabase.rpc("get_booking_for_customer", { p_reference: v.reference, p_token: v.token });
   const b = data as CustomerBookingView | null;
   if (!b) return { ok: false, message: "Booking not found." };

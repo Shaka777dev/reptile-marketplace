@@ -57,7 +57,10 @@ export async function middleware(request: NextRequest) {
     });
   }
 
-  return updateSession(request);
+  // Only the dashboard and sign-in pages use the login session. Skipping the
+  // session check elsewhere saves a round-trip to Supabase on every public page.
+  const needsSession = path.startsWith("/manage") || path.startsWith("/login") || path.startsWith("/auth") || path.startsWith("/forgot-password");
+  return needsSession ? updateSession(request) : NextResponse.next();
 }
 
 export const config = {

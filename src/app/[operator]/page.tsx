@@ -7,6 +7,8 @@ import { whatsappLink } from "@/config/site";
 import { getOperatorBySlug, getOperatorTours } from "@/lib/queries";
 import { lines, safeExternalUrl } from "@/lib/format";
 
+export const revalidate = 300; // cached; refreshed every 5 min and whenever the operator saves changes
+
 export default async function OperatorHome({ params }: { params: Promise<{ operator: string }> }) {
   const op = await getOperatorBySlug((await params).operator);
   if (!op) notFound();

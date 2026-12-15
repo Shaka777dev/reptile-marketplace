@@ -5,14 +5,16 @@ import { createBookingAction } from "@/app/actions/public";
 import { FormMessage } from "@/components/ui/form-message";
 import { IconCard, IconLock } from "@/components/ui/icons";
 import { SubmitButton } from "@/components/ui/submit-button";
+import { useKeepFormValues } from "@/components/ui/use-keep-form-values";
 
 export function BookForm(props: {
   tourId: string; date: string; adults: number; children: number; card: boolean; promptpay: boolean; total: string;
 }) {
   const [state, action] = useActionState(createBookingAction, null);
+  const { formRef, onSubmit } = useKeepFormValues(state);
   const [method, setMethod] = useState<"card" | "promptpay">(props.card ? "card" : "promptpay");
   return (
-    <form action={action} className="space-y-5">
+    <form ref={formRef} onSubmit={onSubmit} action={action} className="space-y-5">
       <input type="hidden" name="tour_id" value={props.tourId} />
       <input type="hidden" name="date" value={props.date} />
       <input type="hidden" name="adults" value={props.adults} />

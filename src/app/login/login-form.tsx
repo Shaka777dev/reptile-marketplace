@@ -4,11 +4,13 @@ import Link from "next/link";
 import { signInAction } from "@/app/actions/auth";
 import { FormMessage } from "@/components/ui/form-message";
 import { SubmitButton } from "@/components/ui/submit-button";
+import { useKeepFormValues } from "@/components/ui/use-keep-form-values";
 
 export function LoginForm({ next }: { next?: string }) {
   const [state, action] = useActionState(signInAction, null);
+  const { formRef, onSubmit } = useKeepFormValues(state);
   return (
-    <form action={action} className="space-y-4">
+    <form ref={formRef} onSubmit={onSubmit} action={action} className="space-y-4">
       <input type="hidden" name="next" value={next ?? ""} />
       <div>
         <label className="label" htmlFor="email">Email</label>

@@ -3,12 +3,14 @@ import { useActionState } from "react";
 import { reportPromptPayAction } from "@/app/actions/public";
 import { FormMessage } from "@/components/ui/form-message";
 import { SubmitButton } from "@/components/ui/submit-button";
+import { useKeepFormValues } from "@/components/ui/use-keep-form-values";
 
 export function PaymentReportForm({ reference, token }: { reference: string; token: string }) {
   const [state, action] = useActionState(reportPromptPayAction, null);
+  const { formRef, onSubmit } = useKeepFormValues(state, { keepOnSuccess: false });
   if (state?.ok) return <FormMessage state={state} />;
   return (
-    <form action={action} className="space-y-4">
+    <form ref={formRef} onSubmit={onSubmit} action={action} className="space-y-4">
       <input type="hidden" name="reference" value={reference} />
       <input type="hidden" name="token" value={token} />
       <div>

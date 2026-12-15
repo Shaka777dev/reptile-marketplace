@@ -1,6 +1,6 @@
 import "server-only";
 import { cache } from "react";
-import { createClient } from "./supabase/server";
+import { createPublicClient } from "./supabase/public";
 import type { Operator, TourWithImages } from "./types";
 
 const TOUR_SELECT = "*, images:tour_images(id, tour_id, storage_path, alt_text, width, height, sort_order)";
@@ -12,13 +12,13 @@ function sortImages<T extends { images: { sort_order: number }[] }>(t: T): T {
 
 /** Active operator by slug (RLS hides inactive operators from the public). */
 export const getOperatorBySlug = cache(async (slug: string) => {
-  const supabase = await createClient();
+  const supabase = createPublicClient();
   const { data } = await supabase.from("operators").select("*").eq("slug", slug).eq("status", "active").maybeSingle();
   return (data as Operator | null) ?? null;
 });
 
 export const getOperatorTours = cache(async (operatorId: string) => {
-  const supabase = await createClient();
+  const supabase = createPublicClient();
   const { data } = await supabase
     .from("tours")
     .select(TOUR_SELECT)
@@ -31,7 +31,7 @@ export const getOperatorTours = cache(async (operatorId: string) => {
 });
 
 export const getTour = cache(async (operatorId: string, tourSlug: string) => {
-  const supabase = await createClient();
+  const supabase = createPublicClient();
   const { data } = await supabase
     .from("tours")
     .select(TOUR_SELECT)
@@ -44,20 +44,20 @@ export const getTour = cache(async (operatorId: string, tourSlug: string) => {
 
 /** Which payment options an operator offers (without exposing any details). */
 export const getPaymentOptions = cache(async (operatorId: string) => {
-  const supabase = await createClient();
+  const supabase = createPublicClient();
   const { data } = await supabase.rpc("operator_payment_options", { p_operator_id: operatorId });
   const row = (Array.isArray(data) ? data[0] : data) as { card: boolean; promptpay: boolean } | null;
   return { card: !!row?.card, promptpay: !!row?.promptpay };
 });
 
 export async function getAvailability(tourId: string, from: string, to: string) {
-  const supabase = await createClient();
+  const supabase = createPublicClient();
   const { data } = await supabase.rpc("tour_availability", { p_tour_id: tourId, p_from: from, p_to: to });
   return (data ?? []) as { day: string; spots_left: number; bookable: boolean }[];
 }
 
 export async function getFeaturedOperators() {
-  const supabase = await createClient();
+  const supabase = createPublicClient();
   const { data } = await supabase
     .from("operators")
     .select("*")

@@ -5,7 +5,7 @@ import { IconCalendar, IconCard, IconCheck, IconShield, IconWhatsApp } from "@/c
 import { siteConfig, whatsappLink } from "@/config/site";
 import { getFeaturedOperators } from "@/lib/queries";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 300; // cached; refreshed every 5 min and whenever an operator changes
 
 const features = [
   { icon: IconCalendar, title: "Your own booking page", text: "A page with your logo, colours, tours and a live calendar. Share one link on Facebook, Google, Klook or your website." },

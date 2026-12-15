@@ -4,18 +4,21 @@ import Link from "next/link";
 import { confirmPasswordResetAction, requestPasswordResetAction, type ResetState } from "@/app/actions/auth";
 import { FormMessage } from "@/components/ui/form-message";
 import { SubmitButton } from "@/components/ui/submit-button";
+import { useKeepFormValues } from "@/components/ui/use-keep-form-values";
 
 export function ResetForm() {
   const [requestState, requestAction] = useActionState(requestPasswordResetAction, null as ResetState);
   const [confirmState, confirmAction] = useActionState(confirmPasswordResetAction, null as ResetState);
   const [restart, setRestart] = useState(0);
+  const keepRequest = useKeepFormValues(requestState);
+  const keepConfirm = useKeepFormValues(confirmState);
 
   const email = confirmState?.email ?? requestState?.email;
   const onCodeStep = restart === 0 && (requestState?.step === "code" || confirmState?.step === "code") && !!email;
 
   if (!onCodeStep) {
     return (
-      <form action={(fd) => { setRestart(0); return requestAction(fd); }} className="space-y-4">
+      <form ref={keepRequest.formRef} onSubmit={keepRequest.onSubmit} action={(fd) => { setRestart(0); return requestAction(fd); }} className="space-y-4">
         <p className="text-sm text-ink-500">Enter your account email. We&apos;ll email you a link and a code to reset your password.</p>
         <div>
           <label className="label" htmlFor="email">Email</label>
@@ -30,7 +33,7 @@ export function ResetForm() {
 
   const shown = confirmState ?? requestState;
   return (
-    <form action={confirmAction} className="space-y-4">
+    <form ref={keepConfirm.formRef} onSubmit={keepConfirm.onSubmit} action={confirmAction} className="space-y-4">
       <input type="hidden" name="email" value={email} />
       <FormMessage state={shown} />
       <div>

@@ -11,7 +11,7 @@ import { siteConfig, whatsappLink } from "@/config/site";
 import { formatDateTime, formatDay, formatMoney, formatTHB, guestsLabel, lines } from "@/lib/format";
 import { reconcileCardBooking } from "@/lib/payments";
 import { buildPromptPayPayload, maskPromptPayId } from "@/lib/promptpay";
-import { createClient } from "@/lib/supabase/server";
+import { createPublicClient } from "@/lib/supabase/public";
 import type { CustomerBookingView } from "@/lib/types";
 
 export const metadata: Metadata = { title: "Your booking", robots: { index: false, follow: false } };
@@ -20,7 +20,7 @@ export const dynamic = "force-dynamic";
 type Props = { params: Promise<{ reference: string }>; searchParams: Promise<{ t?: string; new?: string; paid?: string; cancelled?: string; checkout_error?: string }> };
 
 async function load(reference: string, token: string) {
-  const supabase = await createClient();
+  const supabase = createPublicClient();
   const { data } = await supabase.rpc("get_booking_for_customer", { p_reference: reference, p_token: token });
   return data as CustomerBookingView | null;
 }

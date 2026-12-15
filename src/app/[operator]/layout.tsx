@@ -6,6 +6,8 @@ import { IconWhatsApp } from "@/components/ui/icons";
 import { siteConfig, whatsappLink } from "@/config/site";
 import { getOperatorBySlug } from "@/lib/queries";
 
+export const revalidate = 300; // cached; refreshed every 5 min and whenever the operator saves changes
+
 type Params = Promise<{ operator: string }>;
 
 export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
