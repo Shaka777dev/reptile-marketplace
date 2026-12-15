@@ -8,6 +8,7 @@ import { IconCheck, IconClock, IconPin, IconUsers } from "@/components/ui/icons"
 import { addDays, bangkokToday, formatTHB, lines, weekdayShort } from "@/lib/format";
 import { getAvailability, getOperatorBySlug, getOperatorPaused, getPaymentOptions, getTour } from "@/lib/queries";
 import { BookingPaused } from "@/components/site/booking-paused";
+import { TrackEvent } from "@/components/site/analytics";
 import { whatsappLink } from "@/config/site";
 import { paymentMethodsLine } from "@/lib/format";
 import { publicStorageUrl } from "@/lib/storage";
@@ -45,6 +46,7 @@ export default async function TourPage({ params }: { params: Params }) {
 
   return (
     <div className="container-page py-8 sm:py-12">
+      <TrackEvent event="ViewContent" params={{ content_ids: [tour.id], content_name: tour.title, content_type: "product", value: Number(tour.price_thb), currency: "THB" }} />
       <nav className="mb-5 text-sm text-ink-500"><Link href={`/${op.slug}`} className="hover:text-ink-900">← All tours</Link></nav>
       <div className="grid gap-10 lg:grid-cols-[1.5fr_1fr]">
         <div className="min-w-0 space-y-8">

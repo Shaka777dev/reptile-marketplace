@@ -5,6 +5,7 @@ import { submitApplicationAction } from "@/app/actions/join";
 import { FormMessage } from "@/components/ui/form-message";
 import { SubmitButton } from "@/components/ui/submit-button";
 import { useKeepFormValues } from "@/components/ui/use-keep-form-values";
+import { TrackEvent } from "@/components/site/analytics";
 import { ACTIVITIES, PROVINCES } from "@/config/activities";
 
 export function JoinForm({ token }: { token: string }) {
@@ -13,6 +14,7 @@ export function JoinForm({ token }: { token: string }) {
   if (state?.ok) {
     return (
       <div className="card space-y-3 p-8 text-center">
+        <TrackEvent event="Lead" params={{ content_name: "operator_application" }} />
         <h2 className="text-2xl">Application received</h2>
         <p className="text-ink-700">{state.message}</p>
         <p className="text-sm text-ink-500">Keep an eye on your email, including the spam folder.</p>

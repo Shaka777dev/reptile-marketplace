@@ -44,6 +44,8 @@ export const legalPages: Record<string, { title: string; updated: string; body: 
         <p>To make and manage your booking with the operator (contract), to prevent fraud (legitimate interest) and to keep records required by law.</p>
         <h2>Who sees it</h2>
         <p>The tour operator you book with, our administrators, and service providers that host the system or process payments (Stripe, Supabase, Vercel). We do not sell personal data.</p>
+        <h2>Cookies and advertising</h2>
+        <p>Booking works without any optional cookies. If you click &ldquo;Accept&rdquo; on the cookie notice, we use the Meta Pixel and Google tag to measure which ads bring visitors and bookings (for example, that a booking was made and its value). We never share your name, email or payment details through them. You can change your mind by clearing this site&apos;s data in your browser.</p>
         <h2>Your rights</h2>
         <p>You can ask to access, correct or delete your data, or object to its use, by contacting the operator or us.</p>
       </>
