@@ -16,7 +16,7 @@ export function ResetForm() {
   if (!onCodeStep) {
     return (
       <form action={(fd) => { setRestart(0); return requestAction(fd); }} className="space-y-4">
-        <p className="text-sm text-ink-500">Enter your account email. We&apos;ll send you a 6-digit code to reset your password.</p>
+        <p className="text-sm text-ink-500">Enter your account email. We&apos;ll email you a link and a code to reset your password.</p>
         <div>
           <label className="label" htmlFor="email">Email</label>
           <input className="input" id="email" name="email" type="email" autoComplete="email" defaultValue={email ?? ""} required />

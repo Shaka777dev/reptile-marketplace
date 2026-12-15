@@ -78,7 +78,7 @@ export async function requestPasswordResetAction(_prev: ResetState, formData: Fo
     ok: true,
     step: "code",
     email,
-    message: "If that email has an account, we've sent a 6-digit code to it. It expires in 1 hour. Check your spam folder too.",
+    message: "If that email has an account, we've emailed it a reset link and code (check spam too). Open the link on this device, or enter the code below. It expires in 1 hour.",
   };
 }
 
