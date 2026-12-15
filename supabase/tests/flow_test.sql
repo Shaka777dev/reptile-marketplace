@@ -142,4 +142,71 @@ commit;
 select public.expire_stale_bookings();
 select pg_temp.check((select status = 'expired' from public.bookings where id = :'b4'), 'unpaid card hold expires');
 
+
+-- Pricing plans, ad attribution, invoices, auto-pause -------------------------
+reset role;
+set role authenticated;
+set request.jwt.claim.sub = 'bbbbbbbb-0000-4000-8000-000000000002';  -- owning operator
+select pg_temp.expect_error($q$update public.operator_private set plan = 'custom', commission_rate = 0$q$, 'operator cannot change own plan');
+select pg_temp.expect_error($q$update public.operator_private set billing_hold_override = true$q$, 'operator cannot override billing pause');
+set request.jwt.claim.sub = 'aaaaaaaa-0000-4000-8000-000000000001';  -- admin
+update public.operator_private set plan = 'pro', commission_rate = 1, monthly_fee_thb = 1490, growth_rate = 15
+ where operator_id = '00000000-0000-4000-8000-0000000000a1';
+select pg_temp.check((select plan = 'pro' and monthly_fee_thb = 1490 from public.operator_private where operator_id = '00000000-0000-4000-8000-0000000000a1'), 'admin sets Pro plan');
+reset role;
+
+select min(day) as d5 from public.tour_availability(:'dive_tour', public.bangkok_today() + 15, public.bangkok_today() + 90) where bookable and spots_left >= 6 \gset
+set role service_role;
+select booking_id as b_direct from public.create_booking(:'dive_tour', :'d5', 2, 0, 'promptpay', 'Direct Guest', 'direct@example.com') \gset
+select booking_id as b_ads from public.create_booking(:'dive_tour', :'d5', 2, 0, 'promptpay', 'Ad Guest', 'ad@example.com',
+       null, null, null, null, 'ads', 'fb-dec-snorkel') \gset
+reset role;
+select pg_temp.check((select commission_rate = 1 and source = 'direct' from public.bookings where id = :'b_direct'), 'direct booking uses plan rate (1%)');
+select pg_temp.check((select commission_rate = 15 and source = 'ads' and source_detail = 'fb-dec-snorkel' from public.bookings where id = :'b_ads'), 'ad booking uses Growth rate (15%) and keeps campaign');
+set role authenticated;
+set request.jwt.claim.sub = 'bbbbbbbb-0000-4000-8000-000000000002';
+select pg_temp.expect_error(format($q$update public.bookings set source = 'direct' where id = %L$q$, :'b_ads'), 'operator cannot relabel an ad booking');
+select public.confirm_manual_payment(:'b_direct', 7800);
+select public.confirm_manual_payment(:'b_ads', 7800);
+select pg_temp.expect_error($q$select public.generate_platform_invoices(to_char(now() at time zone 'Asia/Bangkok', 'YYYY-MM'))$q$, 'operator cannot create invoices');
+set request.jwt.claim.sub = 'aaaaaaaa-0000-4000-8000-000000000001';
+select to_char(now() at time zone 'Asia/Bangkok', 'YYYY-MM') as this_month \gset
+select pg_temp.check(public.generate_platform_invoices(:'this_month') >= 1, 'admin generates monthly invoices');
+select pg_temp.check(public.generate_platform_invoices(:'this_month') = 0, 'generating again creates no duplicates');
+select id as inv, total_thb as inv_total, commission_thb as inv_comm from public.platform_invoices
+ where operator_id = '00000000-0000-4000-8000-0000000000a1' and period = :'this_month' \gset
+select pg_temp.check(:'inv_comm'::numeric = 78 + 1170 and :'inv_total'::numeric = 78 + 1170 + 1490, 'invoice = 1% + 15% ads commission + ฿1,490 fee');
+set request.jwt.claim.sub = 'cccccccc-0000-4000-8000-000000000003';  -- other operator
+select pg_temp.check((select count(*) from public.platform_invoices where id = :'inv') = 0, 'other operator cannot see the invoice');
+select pg_temp.expect_error(format('select public.report_invoice_payment(%L)', :'inv'), 'other operator cannot report it paid');
+set request.jwt.claim.sub = 'bbbbbbbb-0000-4000-8000-000000000002';
+select public.report_invoice_payment(:'inv', 'KBANK 123');
+select pg_temp.check((select status = 'payment_reported' from public.platform_invoices where id = :'inv'), 'operator reports invoice paid');
+select pg_temp.expect_error(format('select public.mark_invoice_paid(%L)', :'inv'), 'operator cannot mark own invoice paid');
+set request.jwt.claim.sub = 'aaaaaaaa-0000-4000-8000-000000000001';
+select public.mark_invoice_paid(:'inv', 'PromptPay', 'KBANK 123');
+select pg_temp.check((select status = 'paid' from public.platform_invoices where id = :'inv'), 'admin confirms invoice paid');
+select pg_temp.check((select bool_and(status = 'paid') from public.commissions where invoice_id = :'inv'), 'invoiced commissions marked paid');
+reset role;
+
+-- auto-pause: an invoice unpaid 14+ days after its due date
+insert into public.platform_invoices (number, operator_id, period, plan, total_thb, due_on)
+values ('INV-TEST-OLD', '00000000-0000-4000-8000-0000000000a1', '2026-01', 'pro', 1490, public.bangkok_today() - 20)
+returning id as old_inv \gset
+select pg_temp.check(public.operator_billing_hold('00000000-0000-4000-8000-0000000000a1'), 'overdue invoice pauses the operator');
+set role anon;
+select pg_temp.check(not exists (select 1 from public.tour_availability(:'dive_tour', :'d5', :'d5') where bookable), 'paused operator: calendar not bookable');
+reset role;
+set role service_role;
+select pg_temp.expect_error(format($q$select public.create_booking(%L, %L, 1, 0, 'promptpay', 'Paused', 'p@example.com')$q$, :'dive_tour', :'d5'), 'paused operator: booking refused');
+reset role;
+update public.operator_private set billing_hold_override = true where operator_id = '00000000-0000-4000-8000-0000000000a1';
+select pg_temp.check(not public.operator_billing_hold('00000000-0000-4000-8000-0000000000a1'), 'admin override lifts the pause');
+update public.operator_private set billing_hold_override = false where operator_id = '00000000-0000-4000-8000-0000000000a1';
+set role authenticated;
+set request.jwt.claim.sub = 'aaaaaaaa-0000-4000-8000-000000000001';
+select public.mark_invoice_paid(:'old_inv', 'PromptPay', 'late');
+reset role;
+select pg_temp.check(not public.operator_billing_hold('00000000-0000-4000-8000-0000000000a1'), 'paying the invoice lifts the pause');
+
 \echo 'ALL TESTS PASSED'

@@ -1,6 +1,8 @@
 "use server";
 
+import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
+import { AD_COOKIE } from "@/config/pricing";
 import { siteConfig } from "@/config/site";
 import { EXTENSION, sniffFileType } from "@/lib/file-check";
 import { formatDay, formatTHB, guestsLabel } from "@/lib/format";
@@ -32,10 +34,26 @@ export async function createBookingAction(_prev: ActionState, fd: FormData): Pro
 
   // create_booking is server-only (browsers can't call it directly), so use the service client.
   const service = createServiceClient();
+
+  // Did this customer arrive through one of our ads for this operator (last 30 days)?
+  let source: "direct" | "ads" = "direct";
+  let campaign: string | null = null;
+  const adCookie = (await cookies()).get(AD_COOKIE)?.value;
+  if (adCookie) {
+    const [adSlug, adCampaign] = adCookie.split("|");
+    const { data: tourOp } = await service.from("tours").select("operator:operator_id(slug)").eq("id", v.tour_id)
+      .maybeSingle<{ operator: { slug: string } | null }>();
+    if (tourOp?.operator?.slug && tourOp.operator.slug === adSlug) {
+      source = "ads";
+      campaign = (adCampaign ?? "").slice(0, 60) || null;
+    }
+  }
+
   const { data, error } = await service
     .rpc("create_booking", {
       p_tour_id: v.tour_id, p_date: v.date, p_adults: v.adults, p_children: v.children, p_method: v.method,
       p_name: v.name, p_email: v.email, p_phone: v.phone, p_country: v.country, p_pickup: v.pickup, p_notes: v.notes,
+      p_source: source, p_source_detail: campaign,
     })
     .single<{ booking_id: string; reference: string; access_token: string; total_thb: number }>();
   if (error || !data) {

@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ManageNav } from "@/components/manage/nav";
+import { PAUSE_AFTER_DAYS } from "@/config/pricing";
 import { siteConfig } from "@/config/site";
+import { addDays, bangkokToday } from "@/lib/format";
 import { requireManager } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 
@@ -11,11 +13,17 @@ export const dynamic = "force-dynamic";
 export default async function ManageLayout({ children }: { children: React.ReactNode }) {
   const m = await requireManager();
   const supabase = await createClient();
-  const [{ count: toConfirm }, { count: newEnquiries }, { data: op }] = await Promise.all([
+  const [{ count: toConfirm }, { count: newEnquiries }, { data: op }, { data: openInvoices }] = await Promise.all([
     supabase.from("bookings").select("id", { count: "exact", head: true }).eq("status", "payment_reported"),
     supabase.from("enquiries").select("id", { count: "exact", head: true }).eq("status", "new"),
     m.operatorId ? supabase.from("operators").select("name, slug").eq("id", m.operatorId).single() : Promise.resolve({ data: null }),
+    supabase.from("platform_invoices").select("id, number, due_on, total_thb, status")
+      .in("status", m.isAdmin ? ["payment_reported"] : ["open"]).order("due_on").limit(50),
   ]);
+  const invoices = (openInvoices ?? []) as { id: string; number: string; due_on: string; total_thb: number; status: string }[];
+  const today = bangkokToday();
+  const overdue = m.isAdmin ? [] : invoices.filter((i) => i.due_on < today);
+  const paused = overdue.some((i) => addDays(i.due_on, PAUSE_AFTER_DAYS) < today);
 
   const items = [
     { href: "/manage", label: "Overview" },
@@ -26,6 +34,7 @@ export default async function ManageLayout({ children }: { children: React.React
       ? [{ href: "/manage/operators", label: "Operators" }]
       : [{ href: `/manage/operators/${m.operatorId}`, label: "Settings & payments" }]),
     { href: "/manage/commission", label: m.isAdmin ? "Commission" : "Statements" },
+    { href: "/manage/invoices", label: "Invoices", badge: invoices.length },
     { href: "/manage/enquiries", label: "Enquiries", badge: newEnquiries ?? 0 },
     { href: "/manage/account", label: "My account" },
   ];
@@ -44,7 +53,18 @@ export default async function ManageLayout({ children }: { children: React.React
           <form action="/auth/signout" method="post"><button className="hover:text-ink-950">Sign out</button></form>
         </div>
       </aside>
-      <main className="min-w-0 p-4 sm:p-8">{children}</main>
+      <main className="min-w-0 p-4 sm:p-8">
+        {overdue.length > 0 && (
+          <Link href={overdue.length === 1 ? `/manage/invoices/${overdue[0].id}` : "/manage/invoices"}
+            className={`mb-6 block rounded-2xl p-4 text-sm ${paused ? "bg-red-50 text-red-800" : "bg-amber-50 text-amber-900"}`}>
+            <strong>{paused ? "Online booking is paused." : "You have an overdue invoice."}</strong>{" "}
+            {paused
+              ? "Customers can't book on your page until your BeyondStride invoice is paid. Tap here to pay. It reopens as soon as we confirm payment."
+              : `Please pay ${overdue.map((i) => i.number).join(", ")} to keep your booking page open. Tap here to pay by PromptPay.`}
+          </Link>
+        )}
+        {children}
+      </main>
     </div>
   );
 }

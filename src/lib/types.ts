@@ -25,6 +25,7 @@ export interface OperatorPrivate {
   stripe_key_encrypted: string | null; stripe_webhook_secret_encrypted: string | null;
   promptpay_id_type: PromptPayIdType | null; promptpay_id: string | null; payment_account_name: string | null;
   bank_name: string | null; private_email: string | null; admin_notes: string | null;
+  plan: "starter" | "pro" | "custom"; growth_rate: number; monthly_fee_thb: number; billing_hold_override: boolean;
 }
 
 export interface TourImage { id: string; tour_id: string; storage_path: string; alt_text: string | null; width: number | null; height: number | null; sort_order: number }
@@ -46,6 +47,7 @@ export interface Booking {
   customer_name: string; customer_email: string; customer_phone: string | null; customer_country: string | null;
   pickup_location: string | null; customer_notes: string | null; stripe_session_id: string | null;
   operator_notes: string | null; paid_at: string | null; cancelled_at: string | null; created_at: string;
+  source: "direct" | "ads"; source_detail: string | null;
 }
 
 export interface Payment {
@@ -72,3 +74,11 @@ export interface CustomerBookingView {
 }
 
 export type ActionState = { ok: boolean; message?: string } | null;
+
+export type InvoiceStatus = "open" | "payment_reported" | "paid" | "void";
+export interface PlatformInvoice {
+  id: string; number: string; operator_id: string; period: string; plan: "starter" | "pro" | "custom";
+  bookings_count: number; sales_thb: number; commission_thb: number; subscription_thb: number; total_thb: number;
+  status: InvoiceStatus; issued_at: string; due_on: string; operator_reference: string | null; reported_at: string | null;
+  paid_at: string | null; paid_method: string | null; paid_reference: string | null; notes: string | null;
+}

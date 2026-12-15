@@ -4,7 +4,7 @@ import { notFound, redirect } from "next/navigation";
 import { BookForm } from "@/components/site/book-form";
 import { StorageImage } from "@/components/site/tour-image";
 import { formatDay, formatTHB, guestsLabel } from "@/lib/format";
-import { getAvailability, getOperatorBySlug, getPaymentOptions, getTour } from "@/lib/queries";
+import { getAvailability, getOperatorBySlug, getOperatorPaused, getPaymentOptions, getTour } from "@/lib/queries";
 
 export const metadata: Metadata = { title: "Checkout", robots: { index: false } };
 export const dynamic = "force-dynamic";
@@ -24,10 +24,11 @@ export default async function BookPage({ params, searchParams }: Props) {
   const children = Math.max(0, Math.min(100, Number(sp.children) || 0));
   if (!date) redirect(`/${op.slug}/${tour.slug}`);
 
-  const [[day], payments] = await Promise.all([getAvailability(tour.id, date, date), getPaymentOptions(op.id)]);
+  const [[day], payments, paused] = await Promise.all([getAvailability(tour.id, date, date), getPaymentOptions(op.id), getOperatorPaused(op.id)]);
   const guests = adults + children;
   const total = adults * Number(tour.price_thb) + children * Number(tour.child_price_thb ?? tour.price_thb);
-  const problem = !day?.bookable ? "Sorry, this date is no longer available."
+  const problem = paused ? `Online booking is temporarily unavailable. Please contact ${op.name} directly to book.`
+    : !day?.bookable ? "Sorry, this date is no longer available."
     : day.spots_left < guests ? `Only ${day.spots_left} spots left on this date.`
     : guests > tour.max_guests_per_booking ? `The maximum group size is ${tour.max_guests_per_booking}.`
     : guests < tour.min_guests ? `This tour needs at least ${tour.min_guests} guests.`

@@ -6,7 +6,9 @@ import { Gallery } from "@/components/site/gallery";
 import { Badge } from "@/components/ui/badge";
 import { IconCheck, IconClock, IconPin, IconUsers } from "@/components/ui/icons";
 import { addDays, bangkokToday, formatTHB, lines, weekdayShort } from "@/lib/format";
-import { getAvailability, getOperatorBySlug, getPaymentOptions, getTour } from "@/lib/queries";
+import { getAvailability, getOperatorBySlug, getOperatorPaused, getPaymentOptions, getTour } from "@/lib/queries";
+import { BookingPaused } from "@/components/site/booking-paused";
+import { whatsappLink } from "@/config/site";
 import { paymentMethodsLine } from "@/lib/format";
 import { publicStorageUrl } from "@/lib/storage";
 
@@ -27,7 +29,11 @@ export default async function TourPage({ params }: { params: Params }) {
   const op = await getOperatorBySlug(p.operator);
   if (!op) notFound();
   const tour = await getTour(op.id, p.tour);
-  const payNote = paymentMethodsLine(await getPaymentOptions(op.id));
+  const [payOptions, paused] = await Promise.all([getPaymentOptions(op.id), getOperatorPaused(op.id)]);
+  const payNote = paymentMethodsLine(payOptions);
+  const pausedBox = paused
+    ? <BookingPaused operatorName={op.name} whatsappUrl={whatsappLink(`Hi ${op.name}, I'd like to book ${tour?.title ?? "a tour"}.`, op.whatsapp ?? "")} email={op.public_email} />
+    : null;
   if (!tour) notFound();
 
   const today = bangkokToday();
@@ -58,10 +64,11 @@ export default async function TourPage({ params }: { params: Params }) {
 
           {/* Booking widget sits here on mobile */}
           <div className="lg:hidden">
-            <BookingWidget tourId={tour.id} bookUrl={`/${op.slug}/${tour.slug}/book`} today={today} initial={initial}
+            {pausedBox ?? (
+<BookingWidget tourId={tour.id} bookUrl={`/${op.slug}/${tour.slug}/book`} today={today} initial={initial}
               price={Number(tour.price_thb)} childPrice={tour.child_price_thb != null ? Number(tour.child_price_thb) : null}
               childAgeNote={tour.child_age_note} minGuests={tour.min_guests} maxGuests={tour.max_guests_per_booking}
-              payNote={payNote} />
+              payNote={payNote} />)}
           </div>
 
           {tour.description && (
@@ -101,10 +108,11 @@ export default async function TourPage({ params }: { params: Params }) {
 
         <aside className="hidden lg:block">
           <div className="sticky top-24">
-            <BookingWidget tourId={tour.id} bookUrl={`/${op.slug}/${tour.slug}/book`} today={today} initial={initial}
+            {pausedBox ?? (
+<BookingWidget tourId={tour.id} bookUrl={`/${op.slug}/${tour.slug}/book`} today={today} initial={initial}
               price={Number(tour.price_thb)} childPrice={tour.child_price_thb != null ? Number(tour.child_price_thb) : null}
               childAgeNote={tour.child_age_note} minGuests={tour.min_guests} maxGuests={tour.max_guests_per_booking}
-              payNote={payNote} />
+              payNote={payNote} />)}
           </div>
         </aside>
       </div>

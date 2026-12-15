@@ -1,3 +1,4 @@
+import { AD_WINDOW_DAYS, GROWTH_RATE, INVOICE_DUE_DAYS, PAUSE_AFTER_DAYS, PLANS } from "@/config/pricing";
 import { siteConfig } from "@/config/site";
 
 // TEMPLATE POLICIES — have a Thai lawyer review these before launch.
@@ -57,7 +58,10 @@ export const legalPages: Record<string, { title: string; updated: string; body: 
         <ul>
           <li><strong>Eligibility:</strong> you must hold the licences and insurance required for your activities in Thailand and keep them valid. We may ask for copies at any time.</li>
           <li><strong>Payments:</strong> customer payments go directly to your Stripe or bank account. We never hold customer money.</li>
-          <li><strong>Service fee:</strong> a commission (as agreed in writing, currently 15%) is due on each paid booking and invoiced monthly. Payment-provider fees are charged to you by the provider.</li>
+          <li><strong>Plans and fees:</strong> you are on the plan shown in your dashboard (Starter: {PLANS.starter.rate}% of each paid booking, no monthly fee; Pro: {PLANS.pro.rate}% of each paid booking plus ฿{PLANS.pro.monthlyFee.toLocaleString()} a month; or rates agreed with you in writing). Payment-provider fees (card, PromptPay) are charged to you separately by the provider.</li>
+          <li><strong>Bookings from our advertising:</strong> if a customer books within {AD_WINDOW_DAYS} days of clicking an ad that {name} paid for and ran for you, the fee on that booking is {GROWTH_RATE}% (or the rate agreed with you) instead of your plan rate. These bookings are clearly marked in your dashboard and on your invoice. Bookings from your own marketing, other websites and repeat customers are always charged at your plan rate.</li>
+          <li><strong>Invoices:</strong> you receive one invoice per month for the previous month&apos;s fees, payable within {INVOICE_DUE_DAYS} days by PromptPay or bank transfer.</li>
+          <li><strong>Late payment:</strong> if an invoice is still unpaid {PAUSE_AFTER_DAYS} days after its due date, online booking on your page is paused until it is paid. Existing bookings are not affected, and your page reopens as soon as payment is confirmed.</li>
           <li><strong>Refunds:</strong> you are responsible for refunds under your cancellation policy. Commission is not charged on bookings you refund in full.</li>
           <li><strong>Your responsibility:</strong> you are solely responsible for running your tours safely and as described. {name} provides software only.</li>
           <li><strong>Keys and access:</strong> keep your Stripe restricted key private. You can replace or remove it from your dashboard at any time.</li>

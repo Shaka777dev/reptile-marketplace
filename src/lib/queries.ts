@@ -67,3 +67,10 @@ export async function getFeaturedOperators() {
     .limit(12);
   return (data ?? []) as Operator[];
 }
+
+/** True while the operator's online booking is paused for an unpaid platform invoice. */
+export const getOperatorPaused = cache(async (operatorId: string) => {
+  const supabase = createPublicClient();
+  const { data } = await supabase.rpc("operator_billing_hold", { p_operator_id: operatorId });
+  return data === true;
+});
