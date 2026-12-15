@@ -15,6 +15,11 @@ export default async function SetPasswordPage() {
           <div>
             <label className="label" htmlFor="password">New password</label>
             <input className="input" id="password" name="password" type="password" minLength={10} autoComplete="new-password" required />
+            <p className="mt-1 text-xs text-ink-500">At least 10 characters, with a letter and a number.</p>
+          </div>
+          <div>
+            <label className="label" htmlFor="confirm">Repeat new password</label>
+            <input className="input" id="confirm" name="confirm" type="password" minLength={10} autoComplete="new-password" required />
           </div>
         </ActionForm>
       </div>

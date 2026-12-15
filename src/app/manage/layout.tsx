@@ -27,6 +27,7 @@ export default async function ManageLayout({ children }: { children: React.React
       : [{ href: `/manage/operators/${m.operatorId}`, label: "Settings & payments" }]),
     { href: "/manage/commission", label: m.isAdmin ? "Commission" : "Statements" },
     { href: "/manage/enquiries", label: "Enquiries", badge: newEnquiries ?? 0 },
+    { href: "/manage/account", label: "My account" },
   ];
 
   return (

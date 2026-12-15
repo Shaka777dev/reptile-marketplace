@@ -1,5 +1,6 @@
 "use client";
 import { useActionState } from "react";
+import Link from "next/link";
 import { signInAction } from "@/app/actions/auth";
 import { FormMessage } from "@/components/ui/form-message";
 import { SubmitButton } from "@/components/ui/submit-button";
@@ -14,7 +15,10 @@ export function LoginForm({ next }: { next?: string }) {
         <input className="input" id="email" name="email" type="email" autoComplete="email" required />
       </div>
       <div>
-        <label className="label" htmlFor="password">Password</label>
+        <div className="flex items-baseline justify-between">
+          <label className="label" htmlFor="password">Password</label>
+          <Link href="/forgot-password" className="text-xs text-ink-500 hover:text-ink-950">Forgot password?</Link>
+        </div>
         <input className="input" id="password" name="password" type="password" autoComplete="current-password" required />
       </div>
       <FormMessage state={state} />
