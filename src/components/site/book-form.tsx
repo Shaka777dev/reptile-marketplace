@@ -79,7 +79,11 @@ export function BookForm(props: {
       <SubmitButton className="btn btn-primary w-full py-3.5 text-base" pendingText={method === "card" ? "Opening secure payment…" : "Reserving…"}>
         {method === "card" ? `Pay ${props.total}` : "Reserve and get QR code"}
       </SubmitButton>
-      <p className="flex items-center justify-center gap-1.5 text-xs text-ink-500"><IconLock /> Payments are processed securely by Stripe. We never see your card details.</p>
+      <p className="flex items-center justify-center gap-1.5 text-xs text-ink-500"><IconLock />
+        {props.card
+          ? "Card payments are processed securely by Stripe. We never see your card details."
+          : "You pay the operator directly by PromptPay. Your booking is confirmed once they see your payment."}
+      </p>
     </form>
   );
 }

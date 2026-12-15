@@ -4,15 +4,15 @@ import { TourCard } from "@/components/site/tour-card";
 import { Badge } from "@/components/ui/badge";
 import { IconCard, IconPin, IconShield, IconWhatsApp } from "@/components/ui/icons";
 import { whatsappLink } from "@/config/site";
-import { getOperatorBySlug, getOperatorTours } from "@/lib/queries";
-import { lines, safeExternalUrl } from "@/lib/format";
+import { getOperatorBySlug, getOperatorTours, getPaymentOptions } from "@/lib/queries";
+import { lines, paymentMethodsLine, safeExternalUrl } from "@/lib/format";
 
 export const revalidate = 300; // cached; refreshed every 5 min and whenever the operator saves changes
 
 export default async function OperatorHome({ params }: { params: Promise<{ operator: string }> }) {
   const op = await getOperatorBySlug((await params).operator);
   if (!op) notFound();
-  const tours = await getOperatorTours(op.id);
+  const [tours, payOptions] = await Promise.all([getOperatorTours(op.id), getPaymentOptions(op.id)]);
   const wa = whatsappLink(`Hi ${op.name}, I'd like to ask about your tours.`, op.whatsapp ?? "");
 
   return (
@@ -39,7 +39,7 @@ export default async function OperatorHome({ params }: { params: Promise<{ opera
             <p className="eyebrow mb-2">Book online</p>
             <h2 className="text-3xl sm:text-4xl">Our tours</h2>
           </div>
-          <p className="inline-flex items-center gap-2 text-sm text-ink-500"><IconCard className="size-4" /> Pay by card, Apple Pay or Google Pay in your own currency</p>
+          <p className="inline-flex items-center gap-2 text-sm text-ink-500"><IconCard className="size-4" /> {paymentMethodsLine(payOptions)}</p>
         </div>
         {tours.length === 0 ? (
           <div className="card p-10 text-center text-ink-500">New tours are coming soon. {wa && <a href={wa} className="text-brand underline">Message us</a>} to book in the meantime.</div>

@@ -6,7 +6,8 @@ import { Gallery } from "@/components/site/gallery";
 import { Badge } from "@/components/ui/badge";
 import { IconCheck, IconClock, IconPin, IconUsers } from "@/components/ui/icons";
 import { addDays, bangkokToday, formatTHB, lines, weekdayShort } from "@/lib/format";
-import { getAvailability, getOperatorBySlug, getTour } from "@/lib/queries";
+import { getAvailability, getOperatorBySlug, getPaymentOptions, getTour } from "@/lib/queries";
+import { paymentMethodsLine } from "@/lib/format";
 import { publicStorageUrl } from "@/lib/storage";
 
 type Params = Promise<{ operator: string; tour: string }>;
@@ -26,6 +27,7 @@ export default async function TourPage({ params }: { params: Params }) {
   const op = await getOperatorBySlug(p.operator);
   if (!op) notFound();
   const tour = await getTour(op.id, p.tour);
+  const payNote = paymentMethodsLine(await getPaymentOptions(op.id));
   if (!tour) notFound();
 
   const today = bangkokToday();
@@ -58,7 +60,8 @@ export default async function TourPage({ params }: { params: Params }) {
           <div className="lg:hidden">
             <BookingWidget tourId={tour.id} bookUrl={`/${op.slug}/${tour.slug}/book`} today={today} initial={initial}
               price={Number(tour.price_thb)} childPrice={tour.child_price_thb != null ? Number(tour.child_price_thb) : null}
-              childAgeNote={tour.child_age_note} minGuests={tour.min_guests} maxGuests={tour.max_guests_per_booking} />
+              childAgeNote={tour.child_age_note} minGuests={tour.min_guests} maxGuests={tour.max_guests_per_booking}
+              payNote={payNote} />
           </div>
 
           {tour.description && (
@@ -100,7 +103,8 @@ export default async function TourPage({ params }: { params: Params }) {
           <div className="sticky top-24">
             <BookingWidget tourId={tour.id} bookUrl={`/${op.slug}/${tour.slug}/book`} today={today} initial={initial}
               price={Number(tour.price_thb)} childPrice={tour.child_price_thb != null ? Number(tour.child_price_thb) : null}
-              childAgeNote={tour.child_age_note} minGuests={tour.min_guests} maxGuests={tour.max_guests_per_booking} />
+              childAgeNote={tour.child_age_note} minGuests={tour.min_guests} maxGuests={tour.max_guests_per_booking}
+              payNote={payNote} />
           </div>
         </aside>
       </div>

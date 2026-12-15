@@ -298,6 +298,7 @@ export async function savePaymentSettingsAction(operatorId: string, _prev: Actio
   const supabase = await createClient();
   const { error } = await supabase.from("operator_private").update(v).eq("operator_id", operatorId);
   if (error) return { ok: false, message: dbErrorMessage(error) };
+  refreshPublic();
   return { ok: true, message: "PromptPay settings saved." };
 }
 
@@ -331,6 +332,7 @@ export async function saveStripeKeyAction(operatorId: string, _prev: ActionState
   const { error } = await createServiceClient().from("operator_private").update(update).eq("operator_id", operatorId);
   if (error) return { ok: false, message: dbErrorMessage(error) };
   revalidatePath(`/manage/operators/${operatorId}`);
+  refreshPublic();
   return { ok: true, message: key ? `Stripe connected (${update.stripe_mode} mode). Card payments are now on.` : "Webhook secret saved." };
 }
 
@@ -341,6 +343,7 @@ export async function removeStripeKeyAction(operatorId: string) {
     .update({ stripe_key_encrypted: null, stripe_key_hint: null, stripe_mode: null, stripe_webhook_secret_encrypted: null })
     .eq("operator_id", operatorId);
   revalidatePath(`/manage/operators/${operatorId}`);
+  refreshPublic();
 }
 
 export async function setOperatorImageAction(operatorId: string, field: "logo_path" | "cover_path", path: string) {

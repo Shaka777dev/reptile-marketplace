@@ -83,3 +83,11 @@ export function safeExternalUrl(url: string | null | undefined): string | null {
     return null;
   }
 }
+
+/** Customer-facing line describing how they can pay this operator. */
+export function paymentMethodsLine(o: { card: boolean; promptpay: boolean }): string {
+  if (o.card && o.promptpay) return "Pay by card, Apple Pay, Google Pay or PromptPay";
+  if (o.card) return "Pay by card, Apple Pay or Google Pay in your own currency";
+  if (o.promptpay) return "Pay by PromptPay QR with any Thai banking app";
+  return "Contact the operator to arrange payment";
+}

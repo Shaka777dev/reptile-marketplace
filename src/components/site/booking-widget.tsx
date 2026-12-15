@@ -20,7 +20,7 @@ const fmtTHB = (n: number) => "฿" + n.toLocaleString("en-US", { maximumFractio
 export function BookingWidget(props: {
   tourId: string; bookUrl: string; today: string; initial: Day[];
   price: number; childPrice: number | null; childAgeNote: string | null;
-  minGuests: number; maxGuests: number;
+  minGuests: number; maxGuests: number; payNote?: string;
 }) {
   const router = useRouter();
   const [month, setMonth] = useState(monthStart(props.initial.find((d) => d.bookable)?.day ?? props.today));
@@ -109,7 +109,7 @@ export function BookingWidget(props: {
         onClick={() => router.push(`${props.bookUrl}?date=${selected}&adults=${adults}&children=${children}`)}>
         {selected ? "Continue" : "Choose a date"}
       </button>
-      <p className="mt-3 text-center text-xs text-ink-500">Pay securely in your own currency on the next step</p>
+      <p className="mt-3 text-center text-xs text-ink-500">{props.payNote ?? "Secure payment on the next step"}</p>
     </div>
   );
 }
