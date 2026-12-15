@@ -52,7 +52,10 @@ export default async function BookingDetail({ params }: { params: Promise<{ id: 
           <p><span className="text-ink-500">Guests:</span> {guestsLabel(b.adults, b.children)}</p>
           <p><span className="text-ink-500">Prices:</span> {formatTHB(b.adult_price_thb)} adult{b.children ? `, ${formatTHB(b.child_price_thb)} child` : ""}</p>
           <p><span className="text-ink-500">Total:</span> <strong>{formatTHB(b.total_thb)}</strong> · {b.payment_method === "card" ? "Card (Stripe)" : "PromptPay"}</p>
-          <p><span className="text-ink-500">Commission ({Number(b.commission_rate)}%):</span> {formatTHB(c?.commission_thb ?? Math.round(b.total_thb * b.commission_rate) / 100)}{c && <> · {commissionStatusLabel[c.status]}</>}</p>
+          <p><span className="text-ink-500">Came from:</span> {b.source === "ads"
+            ? <span className="rounded-full bg-violet-50 px-2 py-0.5 text-violet-700">BeyondStride ads{b.source_detail ? ` · ${b.source_detail}` : ""}</span>
+            : "Your own customers (direct)"}</p>
+          <p><span className="text-ink-500">Platform fee ({Number(b.commission_rate)}%):</span> {formatTHB(c?.commission_thb ?? Math.round(b.total_thb * b.commission_rate) / 100)}{c && <> · {commissionStatusLabel[c.status]}</>}</p>
           {b.hold_expires_at && awaiting && <p className="text-amber-700">Spots held until {formatDateTime(b.hold_expires_at)}</p>}
         </section>
         <section className="card space-y-2 p-6 text-sm">

@@ -91,3 +91,13 @@ export function paymentMethodsLine(o: { card: boolean; promptpay: boolean }): st
   if (o.promptpay) return "Pay by PromptPay QR with any Thai banking app";
   return "Contact the operator to arrange payment";
 }
+
+export const invoiceStatusLabel: Record<"open" | "payment_reported" | "paid" | "void", string> = {
+  open: "Awaiting payment", payment_reported: "Payment reported", paid: "Paid", void: "Cancelled",
+};
+
+/** "2026-12" → "December 2026" */
+export function formatPeriod(period: string) {
+  const [y, m] = period.split("-").map(Number);
+  return new Date(Date.UTC(y, m - 1, 1)).toLocaleDateString("en-GB", { month: "long", year: "numeric", timeZone: "UTC" });
+}

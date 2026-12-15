@@ -57,6 +57,8 @@ export async function getAvailability(tourId: string, from: string, to: string) 
 }
 
 export async function getFeaturedOperators() {
+  // The home page is pre-built; never let a missing/unreachable database break the build.
+  if (!process.env.NEXT_PUBLIC_SUPABASE_URL || !process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY) return [];
   const supabase = createPublicClient();
   const { data } = await supabase
     .from("operators")
@@ -67,3 +69,10 @@ export async function getFeaturedOperators() {
     .limit(12);
   return (data ?? []) as Operator[];
 }
+
+/** True while the operator's online booking is paused for an unpaid platform invoice. */
+export const getOperatorPaused = cache(async (operatorId: string) => {
+  const supabase = createPublicClient();
+  const { data } = await supabase.rpc("operator_billing_hold", { p_operator_id: operatorId });
+  return data === true;
+});

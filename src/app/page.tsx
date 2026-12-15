@@ -2,6 +2,7 @@ import Link from "next/link";
 import { EnquiryForm } from "@/components/site/enquiry-form";
 import { OperatorLogo } from "@/components/site/operator-logo";
 import { IconCalendar, IconCard, IconCheck, IconShield, IconWhatsApp } from "@/components/ui/icons";
+import { PLANS } from "@/config/pricing";
 import { siteConfig, whatsappLink } from "@/config/site";
 import { getFeaturedOperators } from "@/lib/queries";
 
@@ -22,7 +23,10 @@ export default async function Home() {
       <header className="border-b border-ink-100 bg-white">
         <div className="container-page flex h-16 items-center justify-between">
           <span className="font-display text-xl">{siteConfig.name}</span>
-          <Link href="/login" className="btn btn-ghost btn-sm">Operator login</Link>
+          <nav className="flex items-center gap-1">
+            <Link href="/pricing" className="btn btn-ghost btn-sm">Pricing</Link>
+            <Link href="/login" className="btn btn-ghost btn-sm">Operator login</Link>
+          </nav>
         </div>
       </header>
 
@@ -35,7 +39,7 @@ export default async function Home() {
             <a href="#contact" className="btn btn-primary px-6 py-3 text-base">Get your booking page</a>
             {wa && <a href={wa} target="_blank" rel="noopener noreferrer" className="btn btn-secondary px-6 py-3 text-base"><IconWhatsApp className="size-4 text-emerald-600" /> WhatsApp us</a>}
           </div>
-          <p className="text-sm text-ink-500">You only pay a commission on paid bookings.</p>
+          <p className="text-sm text-ink-500">Free to start: no monthly fee, just {PLANS.starter.rate}% when you get paid. <Link href="/pricing" className="underline">See pricing</Link></p>
         </div>
         <div className="card space-y-4 p-6">
           <p className="text-sm font-semibold">How it works</p>

@@ -26,3 +26,12 @@ const tourTone: Record<TourStatus, Tone> = { draft: "amber", active: "green", ar
 export function TourStatusBadge({ status }: { status: TourStatus }) {
   return <Badge tone={tourTone[status]}>{tourStatusLabel[status]}</Badge>;
 }
+
+const invoiceTone: Record<"open" | "payment_reported" | "paid" | "void", Tone> = {
+  open: "amber", payment_reported: "blue", paid: "green", void: "grey",
+};
+const invoiceLabel = { open: "Awaiting payment", payment_reported: "Payment reported", paid: "Paid", void: "Cancelled" } as const;
+export function InvoiceStatusBadge({ status, overdue }: { status: keyof typeof invoiceLabel; overdue?: boolean }) {
+  if (status === "open" && overdue) return <Badge tone="red">Overdue</Badge>;
+  return <Badge tone={invoiceTone[status]}>{invoiceLabel[status]}</Badge>;
+}

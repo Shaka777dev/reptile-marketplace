@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { DOC_TYPES } from "@/components/manage/doc-types";
+import { PLANS } from "@/config/pricing";
 import { siteConfig } from "@/config/site";
 import { assertAdmin, assertCanManage, assertManager } from "@/lib/auth";
 import { encryptSecret, secretHint } from "@/lib/crypto";
@@ -273,16 +274,31 @@ export async function saveOperatorAdminAction(operatorId: string, _prev: ActionS
   uuid(operatorId);
   const parsed = operatorAdminSchema.safeParse(formToObject(fd, ["is_featured"]));
   if (!parsed.success) return { ok: false, message: firstError(parsed.error) };
-  const rate = Number(fd.get("commission_rate"));
-  if (!Number.isFinite(rate) || rate < 0 || rate > 100) return { ok: false, message: "Commission must be between 0 and 100%." };
+
+  // Plan: Starter/Pro use the standard prices; Custom uses what the admin typed (e.g. founding 2%).
+  const plan = String(fd.get("plan") ?? "starter");
+  if (plan !== "starter" && plan !== "pro" && plan !== "custom") return { ok: false, message: "Choose a plan." };
+  const num = (k: string) => Number(fd.get(k));
+  let rate = num("commission_rate");
+  let fee = num("monthly_fee_thb");
+  if (plan !== "custom") { rate = PLANS[plan].rate; fee = PLANS[plan].monthlyFee; }
+  const growth = num("growth_rate");
+  if (![rate, growth].every((r) => Number.isFinite(r) && r >= 0 && r <= 100)) return { ok: false, message: "Rates must be between 0 and 100%." };
+  if (!Number.isFinite(fee) || fee < 0 || fee > 1_000_000) return { ok: false, message: "Enter a valid monthly fee." };
+
   const supabase = await createClient();
   const [{ error: e1 }, { error: e2 }] = await Promise.all([
     supabase.from("operators").update(parsed.data).eq("id", operatorId),
-    supabase.from("operator_private").update({ commission_rate: rate, admin_notes: String(fd.get("admin_notes") ?? "").trim().slice(0, 5000) || null }).eq("operator_id", operatorId),
+    supabase.from("operator_private").update({
+      plan, commission_rate: rate, monthly_fee_thb: fee, growth_rate: growth,
+      billing_hold_override: fd.get("billing_hold_override") === "on",
+      admin_notes: String(fd.get("admin_notes") ?? "").trim().slice(0, 5000) || null,
+    }).eq("operator_id", operatorId),
   ]);
   if (e1 || e2) return { ok: false, message: dbErrorMessage(e1 ?? e2) };
   refreshPublic();
-  return { ok: true, message: "Saved. New bookings use the new commission rate." };
+  revalidatePath(`/manage/operators/${operatorId}`);
+  return { ok: true, message: `Saved. ${plan === "custom" ? "Custom" : PLANS[plan].name} plan: ${rate}% per booking${fee ? ` + ฿${fee.toLocaleString()}/month` : ""}, ${growth}% on bookings from our ads. Applies to new bookings.` };
 }
 
 export async function savePaymentSettingsAction(operatorId: string, _prev: ActionState, fd: FormData): Promise<ActionState> {
@@ -445,4 +461,65 @@ export async function markEnquiryHandledAction(id: string) {
   const supabase = await createClient();
   await supabase.from("enquiries").update({ status: "handled" }).eq("id", id);
   revalidatePath("/manage/enquiries");
+}
+
+// ---------------------------------------------------------------------------
+// Platform invoices (BeyondStride's monthly bill to each operator)
+// ---------------------------------------------------------------------------
+const PERIOD_RE = /^\d{4}-(0[1-9]|1[0-2])$/;
+
+export async function generateInvoicesAction(_prev: ActionState, fd: FormData): Promise<ActionState> {
+  await assertAdmin();
+  const period = String(fd.get("period") ?? "");
+  if (!PERIOD_RE.test(period)) return { ok: false, message: "Choose a month." };
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("generate_platform_invoices", { p_period: period });
+  if (error) return { ok: false, message: error.message };
+  revalidatePath("/manage/invoices");
+  const n = Number(data) || 0;
+  return { ok: true, message: n ? `Created ${n} invoice${n > 1 ? "s" : ""}. Operators can see and pay them in their dashboard.` : "Nothing new to invoice for that month." };
+}
+
+export async function reportInvoicePaymentAction(invoiceId: string, _prev: ActionState, fd: FormData): Promise<ActionState> {
+  await assertManager();
+  uuid(invoiceId);
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("report_invoice_payment", {
+    p_invoice_id: invoiceId, p_reference: String(fd.get("reference") ?? "").trim().slice(0, 120) || null,
+  });
+  if (error) return { ok: false, message: error.message };
+  revalidatePath("/manage/invoices");
+  return { ok: true, message: "Thanks! We'll confirm it once we see the payment." };
+}
+
+export async function markInvoicePaidAction(invoiceId: string, _prev: ActionState, fd: FormData): Promise<ActionState> {
+  await assertAdmin();
+  uuid(invoiceId);
+  const paidOn = String(fd.get("paid_on") ?? "");
+  if (paidOn && !DATE_RE.test(paidOn)) return { ok: false, message: "Use a valid date." };
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("mark_invoice_paid", {
+    p_invoice_id: invoiceId,
+    p_method: String(fd.get("method") ?? "").trim().slice(0, 60) || null,
+    p_reference: String(fd.get("reference") ?? "").trim().slice(0, 120) || null,
+    p_paid_on: paidOn || null,
+  });
+  if (error) return { ok: false, message: error.message };
+  revalidatePath("/manage/invoices");
+  revalidatePath("/manage/commission");
+  refreshPublic(); // lifts any booking pause straight away
+  return { ok: true, message: "Marked as paid." };
+}
+
+export async function voidInvoiceAction(invoiceId: string, _prev: ActionState, fd: FormData): Promise<ActionState> {
+  await assertAdmin();
+  uuid(invoiceId);
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("void_platform_invoice", {
+    p_invoice_id: invoiceId, p_note: String(fd.get("note") ?? "").trim().slice(0, 500) || null,
+  });
+  if (error) return { ok: false, message: error.message };
+  revalidatePath("/manage/invoices");
+  refreshPublic();
+  return { ok: true, message: "Invoice cancelled. Its bookings will be included next time you create invoices." };
 }

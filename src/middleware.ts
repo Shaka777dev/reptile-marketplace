@@ -1,4 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
+import { AD_COOKIE, AD_PARAM, AD_WINDOW_DAYS } from "@/config/pricing";
 import { updateSession } from "@/lib/supabase/middleware";
 
 // ---------------------------------------------------------------------------
@@ -60,7 +61,22 @@ export async function middleware(request: NextRequest) {
   // Only the dashboard and sign-in pages use the login session. Skipping the
   // session check elsewhere saves a round-trip to Supabase on every public page.
   const needsSession = path.startsWith("/manage") || path.startsWith("/login") || path.startsWith("/auth") || path.startsWith("/forgot-password");
-  return needsSession ? updateSession(request) : NextResponse.next();
+  if (needsSession) return updateSession(request);
+
+  // Ad tracking: links from BeyondStride's ads carry ?bs_ad=campaign. Remember
+  // which operator page the visitor arrived on (30 days) so a booking made
+  // later can be charged at the Growth rate. Plain visits never set this.
+  const response = NextResponse.next();
+  const campaign = request.nextUrl.searchParams.get(AD_PARAM);
+  const operatorSlug = path.split("/")[1] ?? "";
+  if (campaign !== null && /^[a-z0-9]+(-[a-z0-9]+)*$/.test(operatorSlug)) {
+    const clean = campaign.toLowerCase().replace(/[^a-z0-9_-]/g, "").slice(0, 60) || "ad";
+    response.cookies.set(AD_COOKIE, `${operatorSlug}|${clean}`, {
+      maxAge: AD_WINDOW_DAYS * 86400, path: "/", httpOnly: true, sameSite: "lax",
+      secure: process.env.NODE_ENV === "production",
+    });
+  }
+  return response;
 }
 
 export const config = {
