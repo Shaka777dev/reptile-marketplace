@@ -123,7 +123,7 @@ export default function PricingPage() {
           </div>
         ))}
         <div className="flex flex-wrap gap-3 pt-4">
-          <Link href="/#contact" className="btn btn-primary px-6 py-3 text-base">Get your booking page</Link>
+          <Link href="/join" className="btn btn-primary px-6 py-3 text-base">Get your booking page</Link>
           {wa && <a href={wa} target="_blank" rel="noopener noreferrer" className="btn btn-secondary px-6 py-3 text-base">WhatsApp us</a>}
         </div>
         <p className="pt-2 text-xs text-ink-500">Full details in our <Link href="/legal/operator-terms" className="underline">operator terms</Link>.</p>

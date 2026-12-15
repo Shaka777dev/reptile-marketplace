@@ -13,12 +13,15 @@ export const dynamic = "force-dynamic";
 export default async function ManageLayout({ children }: { children: React.ReactNode }) {
   const m = await requireManager();
   const supabase = await createClient();
-  const [{ count: toConfirm }, { count: newEnquiries }, { data: op }, { data: openInvoices }] = await Promise.all([
+  const [{ count: toConfirm }, { count: newEnquiries }, { data: op }, { data: openInvoices }, { count: newApplications }] = await Promise.all([
     supabase.from("bookings").select("id", { count: "exact", head: true }).eq("status", "payment_reported"),
     supabase.from("enquiries").select("id", { count: "exact", head: true }).eq("status", "new"),
     m.operatorId ? supabase.from("operators").select("name, slug").eq("id", m.operatorId).single() : Promise.resolve({ data: null }),
     supabase.from("platform_invoices").select("id, number, due_on, total_thb, status")
       .in("status", m.isAdmin ? ["payment_reported"] : ["open"]).order("due_on").limit(50),
+    m.isAdmin
+      ? supabase.from("operator_applications").select("id", { count: "exact", head: true }).eq("status", "submitted")
+      : Promise.resolve({ count: 0 }),
   ]);
   const invoices = (openInvoices ?? []) as { id: string; number: string; due_on: string; total_thb: number; status: string }[];
   const today = bangkokToday();
@@ -31,7 +34,7 @@ export default async function ManageLayout({ children }: { children: React.React
     { href: "/manage/calendar", label: "Calendar" },
     { href: "/manage/tours", label: "Tours" },
     ...(m.isAdmin
-      ? [{ href: "/manage/operators", label: "Operators" }]
+      ? [{ href: "/manage/operators", label: "Operators" }, { href: "/manage/applications", label: "Applications", badge: newApplications ?? 0 }]
       : [{ href: `/manage/operators/${m.operatorId}`, label: "Settings & payments" }]),
     { href: "/manage/commission", label: m.isAdmin ? "Commission" : "Statements" },
     { href: "/manage/invoices", label: "Invoices", badge: invoices.length },

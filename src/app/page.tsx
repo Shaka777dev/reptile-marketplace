@@ -36,7 +36,7 @@ export default async function Home() {
           <h1 className="text-4xl leading-[1.05] sm:text-6xl">Take bookings and payments from tourists — without the hassle.</h1>
           <p className="max-w-xl text-lg text-ink-700">{siteConfig.description}</p>
           <div className="flex flex-wrap gap-3">
-            <a href="#contact" className="btn btn-primary px-6 py-3 text-base">Get your booking page</a>
+            <Link href="/join" className="btn btn-primary px-6 py-3 text-base">Get your booking page</Link>
             {wa && <a href={wa} target="_blank" rel="noopener noreferrer" className="btn btn-secondary px-6 py-3 text-base"><IconWhatsApp className="size-4 text-emerald-600" /> WhatsApp us</a>}
           </div>
           <p className="text-sm text-ink-500">Free to start: no monthly fee, just {PLANS.starter.rate}% when you get paid. <Link href="/pricing" className="underline">See pricing</Link></p>
@@ -79,7 +79,7 @@ export default async function Home() {
       <section id="contact" className="container-page grid max-w-5xl gap-10 pb-24 md:grid-cols-[1fr_1.3fr]">
         <div className="space-y-3">
           <h2 className="text-3xl">Get your booking page</h2>
-          <p className="text-ink-700">Tell us about your tours and we&apos;ll set everything up with you. You need a tourism licence and insurance to join.</p>
+          <p className="text-ink-700">Licensed tour operators can <Link href="/join" className="underline">apply online in 3 minutes</Link>. Got a question first? Send us a message.</p>
         </div>
         <div className="card p-6"><EnquiryForm /></div>
       </section>

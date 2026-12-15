@@ -3,18 +3,42 @@ import { siteConfig } from "@/config/site";
 import { createServiceClient } from "./supabase/admin";
 
 /**
- * Email notifications through Resend's HTTP API (no SDK). If RESEND_API_KEY is
- * not set, emails are skipped and the dashboards remain the source of truth.
+ * Email notifications. Sends through SMTP (e.g. Gmail with an app password)
+ * when SMTP_* is set, otherwise Resend if RESEND_API_KEY is set, otherwise
+ * skips (the dashboards remain the source of truth).
  */
+type Mailer = { sendMail: (m: Record<string, unknown>) => Promise<unknown> };
+let smtp: Mailer | null = null;
+
+async function getSmtp(): Promise<Mailer | null> {
+  const { SMTP_HOST, SMTP_USER, SMTP_PASS } = process.env;
+  if (!SMTP_HOST || !SMTP_USER || !SMTP_PASS) return null;
+  if (!smtp) {
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const mod: any = await import("nodemailer");
+    const createTransport = mod.createTransport ?? mod.default?.createTransport;
+    const port = Number(process.env.SMTP_PORT || 465);
+    smtp = createTransport({ host: SMTP_HOST, port, secure: port === 465, auth: { user: SMTP_USER, pass: SMTP_PASS } });
+  }
+  return smtp;
+}
+
 async function sendEmail(to: string | null | undefined, subject: string, text: string, replyTo?: string | null) {
-  const key = process.env.RESEND_API_KEY;
-  const from = process.env.NOTIFY_FROM_EMAIL;
-  if (!key || !from || !to) return;
+  if (!to) return;
+  const cleanSubject = subject.replace(/[\r\n]+/g, " ").slice(0, 200);
+  const from = process.env.NOTIFY_FROM_EMAIL || (process.env.SMTP_USER ? `${siteConfig.name} <${process.env.SMTP_USER}>` : "");
   try {
+    const mailer = await getSmtp();
+    if (mailer) {
+      await mailer.sendMail({ from, to, subject: cleanSubject, text, ...(replyTo ? { replyTo } : {}) });
+      return;
+    }
+    const key = process.env.RESEND_API_KEY;
+    if (!key || !from) return;
     await fetch("https://api.resend.com/emails", {
       method: "POST",
       headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
-      body: JSON.stringify({ from, to, subject, text, ...(replyTo ? { reply_to: replyTo } : {}) }),
+      body: JSON.stringify({ from, to, subject: cleanSubject, text, ...(replyTo ? { reply_to: replyTo } : {}) }),
     });
   } catch (err) {
     console.error("email failed", err instanceof Error ? err.message : "unknown");
@@ -107,4 +131,29 @@ export async function sendBookingConfirmation(bookingId: string) {
     operatorId: b.operator_id, kind: "confirmed", reference: b.reference, receiptUrl: null,
     customerEmail: b.customer_email, customerName: b.customer_name, operatorName: b.operator.name, summary, method: b.payment_method,
   });
+}
+
+/** New operator application: tell the admin, and confirm receipt to the applicant. */
+export async function notifyNewApplication(input: { applicationId: string; businessName: string; contactName: string; email: string; location: string | null }) {
+  await sendEmail(process.env.ADMIN_NOTIFY_EMAIL, `[${siteConfig.name}] New operator application: ${input.businessName}`, [
+    `${input.contactName} applied for ${input.businessName}${input.location ? ` (${input.location})` : ""}.`,
+    "", `Review it: ${siteConfig.url}/manage/applications/${input.applicationId}`,
+  ].join("\n"));
+  await sendEmail(input.email, `We received your application: ${siteConfig.name}`, [
+    `Hi ${input.contactName},`, "",
+    `Thanks for applying to ${siteConfig.name} for ${input.businessName}.`,
+    "We'll check your licence and get back to you within 2 working days.",
+    "Once approved, you'll get an email with a link to set your password.", "",
+    "If you didn't apply, you can ignore this email.",
+  ].join("\n"));
+}
+
+/** Application declined (only sent if the admin chooses to). */
+export async function notifyApplicationRejected(email: string, contactName: string, reason: string | null) {
+  await sendEmail(email, `Your application to ${siteConfig.name}`, [
+    `Hi ${contactName},`, "",
+    `Thanks for your interest in ${siteConfig.name}. Unfortunately we can't approve your application at the moment.`,
+    ...(reason ? ["", reason] : []), "",
+    "You're welcome to reply to this email if you have questions.",
+  ].join("\n"));
 }

@@ -4,7 +4,7 @@ import { createServiceClient } from "@/lib/supabase/admin";
 
 export type AttemptKind =
   | "login" | "reset_request" | "reset_verify" | "password_change"
-  | "booking" | "payment_report" | "enquiry" | "checkout_retry";
+  | "booking" | "payment_report" | "enquiry" | "checkout_retry" | "application";
 
 export async function clientIp(): Promise<string> {
   const h = await headers();

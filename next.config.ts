@@ -52,7 +52,7 @@ const nextConfig: NextConfig = {
     dangerouslyAllowSVG: false,
   },
   experimental: {
-    serverActions: { bodySizeLimit: "6mb" },
+    serverActions: { bodySizeLimit: "11mb" }, // operator applications carry up to 2 files of 5 MB
   },
   async headers() {
     return [
