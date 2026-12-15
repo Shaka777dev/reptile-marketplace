@@ -1,4 +1,7 @@
 import { createServerClient } from "@supabase/ssr";
+
+/** Session cookies: HTTPS-only in production and never sent on cross-site requests that change things. */
+const COOKIE_HARDENING = { sameSite: "lax" as const, secure: process.env.NODE_ENV === "production" };
 import { NextResponse, type NextRequest } from "next/server";
 
 /** Refreshes the auth session cookie and blocks unauthenticated access to
@@ -17,7 +20,7 @@ export async function updateSession(request: NextRequest) {
         setAll(cookiesToSet) {
           cookiesToSet.forEach(({ name, value }) => request.cookies.set(name, value));
           response = NextResponse.next({ request });
-          cookiesToSet.forEach(({ name, value, options }) => response.cookies.set(name, value, options));
+          cookiesToSet.forEach(({ name, value, options }) => response.cookies.set(name, value, { ...options, ...COOKIE_HARDENING }));
         },
       },
     },

@@ -5,7 +5,7 @@ import { Badge } from "@/components/ui/badge";
 import { IconCard, IconPin, IconShield, IconWhatsApp } from "@/components/ui/icons";
 import { whatsappLink } from "@/config/site";
 import { getOperatorBySlug, getOperatorTours } from "@/lib/queries";
-import { lines } from "@/lib/format";
+import { lines, safeExternalUrl } from "@/lib/format";
 
 export default async function OperatorHome({ params }: { params: Promise<{ operator: string }> }) {
   const op = await getOperatorBySlug((await params).operator);
@@ -69,7 +69,7 @@ export default async function OperatorHome({ params }: { params: Promise<{ opera
               {op.contact_phone && <a href={`tel:${op.contact_phone}`} className="block">{op.contact_phone}</a>}
               {op.public_email && <a href={`mailto:${op.public_email}`} className="block">{op.public_email}</a>}
               {op.line_id && <p>LINE: {op.line_id}</p>}
-              {op.website && <a href={op.website} target="_blank" rel="noopener noreferrer" className="block text-brand">{op.website.replace(/^https?:\/\//, "")}</a>}
+              {safeExternalUrl(op.website) && <a href={safeExternalUrl(op.website)!} target="_blank" rel="noopener noreferrer nofollow" className="block text-brand">{op.website!.replace(/^https?:\/\//, "")}</a>}
             </div>
           </aside>
         </section>

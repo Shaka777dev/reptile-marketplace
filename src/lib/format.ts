@@ -72,3 +72,14 @@ export function dbErrorMessage(err: { message?: string } | null | undefined, fal
   if (/duplicate key/i.test(err.message)) return "That already exists — please use a different value.";
   return err.message;
 }
+
+/** Returns the URL only if it is a plain http(s) link; otherwise null (blocks javascript: etc.). */
+export function safeExternalUrl(url: string | null | undefined): string | null {
+  if (!url) return null;
+  try {
+    const u = new URL(url);
+    return u.protocol === "https:" || u.protocol === "http:" ? u.toString() : null;
+  } catch {
+    return null;
+  }
+}

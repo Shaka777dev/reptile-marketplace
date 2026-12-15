@@ -1,4 +1,7 @@
 import { createServerClient } from "@supabase/ssr";
+
+/** Session cookies: HTTPS-only in production and never sent on cross-site requests that change things. */
+const COOKIE_HARDENING = { sameSite: "lax" as const, secure: process.env.NODE_ENV === "production" };
 import { cookies } from "next/headers";
 
 /** Supabase client for Server Components, Server Actions and Route Handlers.
@@ -15,7 +18,7 @@ export async function createClient() {
         },
         setAll(cookiesToSet) {
           try {
-            cookiesToSet.forEach(({ name, value, options }) => cookieStore.set(name, value, options));
+            cookiesToSet.forEach(({ name, value, options }) => cookieStore.set(name, value, { ...options, ...COOKIE_HARDENING }));
           } catch {
             // Called from a Server Component: middleware refreshes the session instead.
           }

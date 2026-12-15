@@ -1,22 +1,23 @@
 "use server";
 
-import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { siteConfig } from "@/config/site";
+import { EXTENSION, sniffFileType } from "@/lib/file-check";
 import { formatDay, formatTHB, guestsLabel } from "@/lib/format";
 import { notifyBooking, notifyOperatorEnquiry } from "@/lib/notify";
 import { startCardCheckout } from "@/lib/payments";
+import { attemptWait, clientIp, recordAttempt, waitMessage } from "@/lib/rate-limit";
 import { createServiceClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 import type { ActionState, CustomerBookingView } from "@/lib/types";
 import { bookingSchema, enquirySchema, firstError, formToObject, paymentReportSchema } from "@/lib/validation";
 
-async function baseUrl() {
-  const h = await headers();
-  const host = h.get("x-forwarded-host") ?? h.get("host");
-  const proto = h.get("x-forwarded-proto") ?? "https";
-  return host ? `${proto}://${host}` : siteConfig.url;
-}
+// Links in emails and Stripe redirects always use the configured site address,
+// never the request's Host header (which a client can influence).
+const SITE = siteConfig.url.replace(/\/+$/, "");
+
+const REF_RE = /^[A-Z0-9-]{4,40}$/i;
+const TOKEN_RE = /^[A-Za-z0-9_-]{10,200}$/;
 
 /** Customer books: reserves the spots, then sends them to Stripe (card) or the PromptPay page. */
 export async function createBookingAction(_prev: ActionState, fd: FormData): Promise<ActionState> {
@@ -24,16 +25,26 @@ export async function createBookingAction(_prev: ActionState, fd: FormData): Pro
   if (!parsed.success) return { ok: false, message: firstError(parsed.error) };
   const v = parsed.data;
 
-  const supabase = await createClient();
-  const { data, error } = await supabase
+  const ip = await clientIp();
+  const wait = await attemptWait("booking", v.email, ip);
+  if (wait > 0) return { ok: false, message: waitMessage(wait, "bookings in a short time") };
+  await recordAttempt("booking", v.email, ip, true);
+
+  // create_booking is server-only (browsers can't call it directly), so use the service client.
+  const service = createServiceClient();
+  const { data, error } = await service
     .rpc("create_booking", {
       p_tour_id: v.tour_id, p_date: v.date, p_adults: v.adults, p_children: v.children, p_method: v.method,
       p_name: v.name, p_email: v.email, p_phone: v.phone, p_country: v.country, p_pickup: v.pickup, p_notes: v.notes,
     })
     .single<{ booking_id: string; reference: string; access_token: string; total_thb: number }>();
-  if (error || !data) return { ok: false, message: error?.message ?? "Could not create your booking. Please try again." };
+  if (error || !data) {
+    // Business-rule messages (sold out, group size…) are safe to show; anything else gets a generic message.
+    const friendly = error && ["P0001", "P0002", "22023"].includes(error.code ?? "") ? error.message : null;
+    if (error && !friendly) console.error("create_booking", error.code);
+    return { ok: false, message: friendly ?? "Could not create your booking. Please try again." };
+  }
 
-  const service = createServiceClient();
   const { data: ctx } = await service
     .from("bookings")
     .select("operator_id, tour_title, operator:operator_id(slug, name)")
@@ -41,8 +52,7 @@ export async function createBookingAction(_prev: ActionState, fd: FormData): Pro
     .single<{ operator_id: string; tour_title: string; operator: { slug: string; name: string } }>();
   if (!ctx) return { ok: false, message: "Booking created but could not continue. Please contact the operator." };
 
-  const site = await baseUrl();
-  const receiptUrl = `${site}/b/${data.reference}?t=${data.access_token}`;
+  const receiptUrl = `${SITE}/b/${data.reference}?t=${data.access_token}`;
 
   await notifyBooking({
     operatorId: ctx.operator_id, kind: "created", reference: data.reference, receiptUrl,
@@ -58,10 +68,10 @@ export async function createBookingAction(_prev: ActionState, fd: FormData): Pro
         bookingId: data.booking_id, reference: data.reference, token: data.access_token,
         operatorId: ctx.operator_id, operatorSlug: ctx.operator.slug, operatorName: ctx.operator.name,
         tourTitle: ctx.tour_title, tourDate: formatDay(v.date), adults: v.adults, children: v.children,
-        totalThb: Number(data.total_thb), customerEmail: v.email, baseUrl: site,
+        totalThb: Number(data.total_thb), customerEmail: v.email, baseUrl: SITE,
       });
     } catch (err) {
-      console.error("startCardCheckout", err);
+      console.error("startCardCheckout failed", data.reference, err instanceof Error ? err.message : "unknown");
       redirect(`/b/${data.reference}?t=${data.access_token}&checkout_error=1`);
     }
     redirect(checkoutUrl);
@@ -73,6 +83,12 @@ export async function createBookingAction(_prev: ActionState, fd: FormData): Pro
 export async function retryCardPaymentAction(fd: FormData) {
   const reference = String(fd.get("reference") ?? "");
   const token = String(fd.get("token") ?? "");
+  if (!REF_RE.test(reference) || !TOKEN_RE.test(token)) redirect("/");
+
+  const ip = await clientIp();
+  if ((await attemptWait("checkout_retry", reference, ip)) > 0) redirect(`/b/${reference}?t=${token}&checkout_error=1`);
+  await recordAttempt("checkout_retry", reference, ip, true);
+
   const supabase = await createClient();
   const { data } = await supabase.rpc("get_booking_for_customer", { p_reference: reference, p_token: token });
   const b = data as CustomerBookingView | null;
@@ -82,11 +98,11 @@ export async function retryCardPaymentAction(fd: FormData) {
     url = await startCardCheckout({
       bookingId: b.id, reference: b.reference, token, operatorId: b.operator.id, operatorSlug: b.operator.slug,
       operatorName: b.operator.name, tourTitle: b.tour_title, tourDate: formatDay(b.tour_date), adults: b.adults,
-      children: b.children, totalThb: Number(b.total_thb), customerEmail: b.customer_email, baseUrl: await baseUrl(),
+      children: b.children, totalThb: Number(b.total_thb), customerEmail: b.customer_email, baseUrl: SITE,
       existingSessionId: b.stripe_session_id,
     });
   } catch (err) {
-    console.error("retryCardPayment", err);
+    console.error("retryCardPayment failed", reference, err instanceof Error ? err.message : "unknown");
     redirect(`/b/${reference}?t=${token}&checkout_error=1`);
   }
   redirect(url);
@@ -96,25 +112,37 @@ export async function reportPromptPayAction(_prev: ActionState, fd: FormData): P
   const parsed = paymentReportSchema.safeParse(formToObject(fd));
   if (!parsed.success) return { ok: false, message: firstError(parsed.error) };
   const v = parsed.data;
+
+  const ip = await clientIp();
+  const wait = await attemptWait("payment_report", v.reference, ip);
+  if (wait > 0) return { ok: false, message: waitMessage(wait, "attempts") };
+  await recordAttempt("payment_report", v.reference, ip, true);
+
   const supabase = await createClient();
   const { data } = await supabase.rpc("get_booking_for_customer", { p_reference: v.reference, p_token: v.token });
   const b = data as CustomerBookingView | null;
   if (!b) return { ok: false, message: "Booking not found." };
 
+  const service = createServiceClient();
   let evidencePath: string | null = null;
   const file = fd.get("evidence");
   if (file instanceof File && file.size > 0) {
-    if (!["image/jpeg", "image/png", "image/webp", "application/pdf"].includes(file.type)) return { ok: false, message: "Please upload a JPG, PNG, WebP or PDF." };
     if (file.size > 5 * 1024 * 1024) return { ok: false, message: "File is too large (max 5 MB)." };
-    evidencePath = `${b.id}/${crypto.randomUUID()}.${file.type === "application/pdf" ? "pdf" : file.type.split("/")[1]}`;
-    const { error: upErr } = await createServiceClient().storage.from("payment-evidence").upload(evidencePath, file, { contentType: file.type });
+    const realType = await sniffFileType(file); // check the actual bytes, not the declared type
+    if (!realType) return { ok: false, message: "Please upload a JPG, PNG, WebP or PDF." };
+    evidencePath = `${b.id}/${crypto.randomUUID()}.${EXTENSION[realType]}`;
+    const { error: upErr } = await service.storage.from("payment-evidence").upload(evidencePath, file, { contentType: realType });
     if (upErr) return { ok: false, message: "Could not upload the slip. You can submit without it." };
   }
 
-  const { error } = await supabase.rpc("report_promptpay_payment", {
+  // Token was checked above; the function checks it again.
+  const { error } = await service.rpc("report_promptpay_payment", {
     p_reference: v.reference, p_token: v.token, p_customer_reference: v.customer_reference, p_note: v.note, p_evidence_path: evidencePath,
   });
-  if (error) return { ok: false, message: error.message };
+  if (error) {
+    const friendly = ["P0001", "P0002", "22023"].includes(error.code ?? "") ? error.message : "Could not record your payment. Please try again.";
+    return { ok: false, message: friendly };
+  }
 
   await notifyBooking({
     operatorId: b.operator.id, kind: "payment_reported", reference: b.reference, receiptUrl: null,
@@ -128,10 +156,21 @@ export async function submitEnquiryAction(_prev: ActionState, fd: FormData): Pro
   const parsed = enquirySchema.safeParse(formToObject(fd));
   if (!parsed.success) return { ok: false, message: firstError(parsed.error) };
   const v = parsed.data;
-  if (v.website) return { ok: true, message: "Thanks — we'll be in touch." };
-  const supabase = await createClient();
-  const { error } = await supabase.from("enquiries").insert({
-    operator_id: v.operator_id, name: v.name, email: v.email, phone: v.phone, message: v.message,
+  if (v.website) return { ok: true, message: "Thanks — we'll be in touch." }; // honeypot
+
+  const ip = await clientIp();
+  const wait = await attemptWait("enquiry", v.email ?? v.phone ?? "unknown", ip);
+  if (wait > 0) return { ok: false, message: waitMessage(wait, "messages") };
+  await recordAttempt("enquiry", v.email ?? v.phone ?? "unknown", ip, true);
+
+  // Enquiries are written by the server only (browsers can't insert directly).
+  const service = createServiceClient();
+  if (v.operator_id) {
+    const { data: op } = await service.from("operators").select("id").eq("id", v.operator_id).eq("status", "active").maybeSingle();
+    if (!op) return { ok: false, message: "Sorry, your message could not be sent. Please try WhatsApp." };
+  }
+  const { error } = await service.from("enquiries").insert({
+    operator_id: v.operator_id, name: v.name, email: v.email, phone: v.phone, message: v.message, status: "new",
   });
   if (error) return { ok: false, message: "Sorry, your message could not be sent. Please try WhatsApp." };
   await notifyOperatorEnquiry(v.operator_id, `${v.name} (${v.email ?? v.phone})`, v.message);

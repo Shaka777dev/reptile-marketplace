@@ -12,12 +12,21 @@ import { createServiceClient } from "@/lib/supabase/admin";
  */
 export async function POST(request: NextRequest, { params }: { params: Promise<{ operatorId: string }> }) {
   const { operatorId } = await params;
+  if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(operatorId)) {
+    return new NextResponse("Not found", { status: 404 });
+  }
+  if (Number(request.headers.get("content-length") ?? 0) > 512 * 1024) {
+    return new NextResponse("Payload too large", { status: 413 });
+  }
   const payload = await request.text();
+  if (payload.length > 512 * 1024) return new NextResponse("Payload too large", { status: 413 });
   const secret = await getOperatorWebhookSecret(operatorId).catch(() => null);
   if (!secret || !(await verifyWebhookSignature(payload, request.headers.get("stripe-signature"), secret))) {
     return new NextResponse("Invalid signature", { status: 400 });
   }
-  const event = JSON.parse(payload) as { type: string; data: { object: { id: string; metadata?: Record<string, string> } } };
+  // Signature verified above, so the payload really came from this operator's Stripe account.
+  let event: { type: string; data: { object: { id: string; metadata?: Record<string, string> } } };
+  try { event = JSON.parse(payload); } catch { return new NextResponse("Bad payload", { status: 400 }); }
   if (event.type === "checkout.session.completed" || event.type === "checkout.session.async_payment_succeeded") {
     const bookingId = event.data.object.metadata?.booking_id;
     if (bookingId) {

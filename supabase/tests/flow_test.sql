@@ -2,6 +2,8 @@
 -- commission and permissions. Run via supabase/tests/run.sh (throwaway DB).
 \set ON_ERROR_STOP 1
 
+-- test helpers must be callable from every role (production functions are not public by default)
+alter default privileges grant execute on functions to public;
 create or replace function pg_temp.expect_error(sql text, label text) returns void language plpgsql as $$
 begin
   execute sql;
@@ -41,6 +43,13 @@ select pg_temp.check((select count(*) from public.tours) = 3, 'visitor sees acti
 select pg_temp.check((select count(*) from public.operator_private) = 0, 'visitor cannot see payment settings');
 select pg_temp.check((select bookable and spots_left = 12 from public.tour_availability(:'dive_tour', :'d1', :'d1')), 'day is bookable with 12 spots');
 select pg_temp.check(not (select bookable from public.tour_availability(:'dive_tour', public.bangkok_today(), public.bangkok_today())), 'today not bookable (1 day notice)');
+select pg_temp.expect_error(format($q$select public.create_booking(%L, %L, 1, 0, 'promptpay', 'Direct', 'd@example.com')$q$, :'dive_tour', :'d1'), 'browser cannot create bookings directly (server only)');
+select pg_temp.expect_error($q$insert into public.enquiries (name, email, message) values ('Spam', 's@example.com', 'hello there')$q$, 'browser cannot insert enquiries directly');
+select pg_temp.expect_error($q$select public.report_promptpay_payment('X', 'Y')$q$, 'browser cannot report payment directly');
+select pg_temp.expect_error($q$select public.auth_attempt_check('login', 'a', 'b')$q$, 'browser cannot call rate limiter');
+select pg_temp.expect_error('select count(*) from public.auth_attempts', 'browser cannot read rate-limit table');
+reset role;
+set role service_role;  -- the server places bookings after rate-limiting
 
 select booking_id as b1, reference as r1, access_token as t1, total_thb as tot1
   from public.create_booking(:'dive_tour', :'d1', 4, 0, 'promptpay', 'Anna Tourist', 'anna@example.com', '+447700900123', 'United Kingdom', 'Kata Beach Resort') \gset
@@ -51,9 +60,15 @@ select booking_id as b2 from public.create_booking(:'dive_tour', :'d1', 8, 0, 'p
 select pg_temp.expect_error(format($q$select public.create_booking(%L, %L, 1, 0, 'promptpay', 'Late', 'late@example.com')$q$, :'dive_tour', :'d1'), 'sold-out day rejects booking');
 select pg_temp.expect_error(format($q$select public.create_booking(%L, %L, 2, 0, 'card', 'Card', 'c@example.com')$q$, :'dive_tour', :'d2'), 'card unavailable without Stripe key');
 select pg_temp.expect_error(format($q$select public.create_booking(%L, %L, 2, 0, 'promptpay', 'X', 'bad-email')$q$, :'dive_tour', :'d2'), 'invalid name/email');
+reset role;
+set role anon;  -- customer's browser
 select pg_temp.check((public.get_booking_for_customer(:'r1', :'t1') -> 'promptpay' ->> 'id') = '0812345678', 'customer sees PromptPay details');
 select pg_temp.check(public.get_booking_for_customer(:'r1', 'nope') is null, 'wrong token sees nothing');
+reset role;
+set role service_role;  -- server, after checking the token and rate limit
 select public.report_promptpay_payment(:'r1', :'t1', 'TX1', null, null);
+reset role;
+set role anon;
 select pg_temp.check((public.get_booking_for_customer(:'r1', :'t1') ->> 'status') = 'payment_reported', 'payment reported, not confirmed');
 select pg_temp.expect_error(format($q$select public.mark_stripe_paid(%L, 'cs_x', 'pi_x', 99999)$q$, :'b1'), 'visitor cannot mark Stripe paid');
 reset role;
@@ -72,6 +87,12 @@ select pg_temp.check((select count(*) from public.bookings) = 2, 'operator sees 
 select pg_temp.expect_error($q$update public.operator_private set commission_rate = 1$q$, 'operator cannot change commission');
 select pg_temp.expect_error($q$update public.operators set status = 'active', is_featured = false$q$, 'operator cannot change featured/status');
 select pg_temp.expect_error(format($q$update public.bookings set status = 'confirmed' where id = %L$q$, :'b1'), 'direct status edit blocked');
+select pg_temp.expect_error(format($q$update public.bookings set payment_method = 'card' where id = %L$q$, :'b1'), 'direct payment method edit blocked');
+select pg_temp.expect_error(format($q$update public.bookings set hold_expires_at = now() + interval '9 days' where id = %L$q$, :'b1'), 'direct hold extension blocked');
+select pg_temp.expect_error(format($q$update public.bookings set customer_email = 'x@example.com' where id = %L$q$, :'b1'), 'operator cannot change customer email');
+update public.bookings set operator_notes = 'Vegetarian lunch' where id = :'b1';
+select pg_temp.check((select operator_notes = 'Vegetarian lunch' from public.bookings where id = :'b1'), 'operator can save notes');
+select pg_temp.expect_error($q$update public.operator_private set stripe_key_encrypted = 'v1:fake'$q$, 'operator cannot write Stripe secret directly');
 select pg_temp.expect_error(format('select public.confirm_manual_payment(%L, 100)', :'b1'), 'underpayment rejected');
 select public.confirm_manual_payment(:'b1', 15600, 'Seen in K PLUS');
 select pg_temp.check((select status = 'confirmed' from public.bookings where id = :'b1'), 'booking confirmed');
@@ -88,7 +109,7 @@ reset role;
 update public.operator_private set stripe_key_encrypted = 'v1:demo', stripe_key_hint = 'rk_test_…demo', stripe_mode = 'test'
  where operator_id = '00000000-0000-4000-8000-0000000000a1';
 delete from public.blocked_dates;
-set role anon;
+set role service_role;
 select booking_id as b3, reference as r3, access_token as t3 from public.create_booking(:'dive_tour', :'d2', 2, 0, 'card', 'Card Payer', 'card@example.com') \gset
 reset role;
 set role service_role;
@@ -112,10 +133,12 @@ select pg_temp.check((public.dashboard_stats() ->> 'commission_collected')::nume
 reset role;
 
 -- Expiry ---------------------------------------------------------------------
-set role anon;
+set role service_role;
 select booking_id as b4 from public.create_booking(:'dive_tour', :'d2', 3, 0, 'card', 'Slow Payer', 'slow@example.com') \gset
 reset role;
+begin; set local app.booking_op = 'on';  -- simulate time passing
 update public.bookings set hold_expires_at = now() - interval '1 minute' where id = :'b4';
+commit;
 select public.expire_stale_bookings();
 select pg_temp.check((select status = 'expired' from public.bookings where id = :'b4'), 'unpaid card hold expires');
 

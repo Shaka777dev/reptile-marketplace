@@ -120,7 +120,7 @@ export async function reconcileCardBooking(booking: {
     }
     return (data as string) ?? booking.status;
   } catch (err) {
-    if (!(err instanceof StripeError)) console.error("reconcileCardBooking", booking.id, err);
+    if (!(err instanceof StripeError)) console.error("reconcileCardBooking", booking.id, err instanceof Error ? err.message : "unknown");
     return booking.status;
   }
 }

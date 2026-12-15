@@ -1,0 +1,26 @@
+# Anthropic's Claude Code Security Review on every pull request.
+# Needs a repository secret named CLAUDE_API_KEY (Settings -> Secrets and variables -> Actions).
+# https://github.com/anthropics/claude-code-security-review
+name: Security Review
+
+permissions:
+  pull-requests: write
+  contents: read
+
+on:
+  pull_request:
+
+jobs:
+  security:
+    runs-on: ubuntu-latest
+    # Only review PRs from this repository (the action is not hardened against prompt injection from outsiders)
+    if: github.event.pull_request.head.repo.full_name == github.repository
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          fetch-depth: 2
+      - uses: anthropics/claude-code-security-review@main
+        with:
+          comment-pr: true
+          claude-api-key: ${{ secrets.CLAUDE_API_KEY }}

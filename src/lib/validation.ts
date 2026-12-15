@@ -3,6 +3,13 @@ import { z } from "zod";
 const opt = (max: number) => z.string().trim().max(max).optional().transform((v) => (v ? v : null));
 const optEmail = z.string().trim().max(200).optional().transform((v) => (v ? v : null))
   .refine((v) => v === null || z.string().email().safeParse(v).success, "Please enter a valid email");
+/** Only http(s) links (blocks javascript: and data: URLs). Adds https:// if missing. */
+const optUrl = z.string().trim().max(200).optional()
+  .transform((v) => (v ? (/^[a-z][a-z0-9+.-]*:/i.test(v) ? v : `https://${v}`) : null))
+  .refine((v) => {
+    if (v === null) return true;
+    try { const u = new URL(v); return (u.protocol === "https:" || u.protocol === "http:") && !!u.hostname.includes("."); } catch { return false; }
+  }, "Enter a website address starting with https://");
 const slug = z.string().trim().toLowerCase().regex(/^[a-z0-9]+(-[a-z0-9]+)*$/, "Use lowercase letters, numbers and hyphens");
 
 export const bookingSchema = z.object({
@@ -21,8 +28,8 @@ export const bookingSchema = z.object({
 });
 
 export const paymentReportSchema = z.object({
-  reference: z.string().trim().min(4).max(40),
-  token: z.string().trim().min(10).max(200),
+  reference: z.string().trim().regex(/^[A-Z0-9-]{4,40}$/i, "Invalid booking reference"),
+  token: z.string().trim().regex(/^[A-Za-z0-9_-]{10,200}$/, "Invalid booking link"),
   customer_reference: opt(120),
   note: opt(1000),
 });
@@ -46,7 +53,7 @@ export const operatorSchema = z.object({
   whatsapp: opt(30),
   line_id: opt(60),
   public_email: optEmail,
-  website: opt(200),
+  website: optUrl,
   license_number: opt(80),
   cancellation_policy: opt(3000),
 });
@@ -88,8 +95,10 @@ export const tourSchema = z.object({
   operating_days: z.array(z.coerce.number().int().min(0).max(6)).min(1, "Choose at least one operating day"),
   min_notice_days: z.coerce.number().int().min(0).max(60),
   max_advance_days: z.coerce.number().int().min(1).max(730),
-  available_from: z.string().optional().transform((v) => v || null),
-  available_until: z.string().optional().transform((v) => v || null),
+  available_from: z.string().optional().transform((v) => v || null)
+    .refine((v) => v === null || /^\d{4}-\d{2}-\d{2}$/.test(v), "Use a valid date"),
+  available_until: z.string().optional().transform((v) => v || null)
+    .refine((v) => v === null || /^\d{4}-\d{2}-\d{2}$/.test(v), "Use a valid date"),
   status: z.enum(["draft", "active", "archived"]),
   sort_order: z.coerce.number().int().min(0).max(10000),
 }).refine((v) => v.max_guests_per_booking <= v.daily_capacity, { message: "Max group size can't be more than daily capacity", path: ["max_guests_per_booking"] })

@@ -17,7 +17,7 @@ async function sendEmail(to: string | null | undefined, subject: string, text: s
       body: JSON.stringify({ from, to, subject, text, ...(replyTo ? { reply_to: replyTo } : {}) }),
     });
   } catch (err) {
-    console.error("email failed", err);
+    console.error("email failed", err instanceof Error ? err.message : "unknown");
   }
 }
 
