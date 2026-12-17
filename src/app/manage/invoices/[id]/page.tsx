@@ -6,6 +6,7 @@ import { ActionForm } from "@/components/ui/action-form";
 import { InvoiceStatusBadge } from "@/components/ui/badge";
 import { PAUSE_AFTER_DAYS, planLabel } from "@/config/pricing";
 import { requireManager } from "@/lib/auth";
+import { getTranslator } from "@/lib/lang";
 import { addDays, bangkokToday, formatDateTime, formatDay, formatPeriod, formatTHB } from "@/lib/format";
 import { platformPaymentQr } from "@/lib/platform-billing";
 import { createClient } from "@/lib/supabase/server";
@@ -20,6 +21,7 @@ export default async function InvoicePage({ params }: { params: Promise<{ id: st
   const { id } = await params;
   if (!/^[0-9a-f-]{36}$/i.test(id)) notFound();
   const m = await requireManager();
+  const { lang, tr } = await getTranslator();
   const supabase = await createClient();
   const [{ data: inv }, { data: lines }] = await Promise.all([
     supabase.from("platform_invoices").select("*, operator:operator_id(name, slug)").eq("id", id).maybeSingle(),
@@ -39,28 +41,28 @@ export default async function InvoicePage({ params }: { params: Promise<{ id: st
 
   return (
     <div className="max-w-4xl space-y-6">
-      <Link href="/manage/invoices" className="text-sm text-ink-500 hover:text-ink-950">← Invoices</Link>
+      <Link href="/manage/invoices" className="text-sm text-ink-500 hover:text-ink-950">{tr("← Invoices")}</Link>
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
           <h1 className="text-3xl">{i.number}</h1>
-          <p className="mt-1 text-ink-500">{i.operator?.name} · {formatPeriod(i.period)} · {planLabel[i.plan]} plan</p>
+          <p className="mt-1 text-ink-500">{i.operator?.name} · {formatPeriod(i.period)} · {tr("{plan} plan", { plan: planLabel[i.plan] })}</p>
         </div>
-        <InvoiceStatusBadge status={i.status} overdue={overdue} />
+        <InvoiceStatusBadge status={i.status} overdue={overdue} lang={lang} />
       </div>
 
       {overdue && (
         <Notice tone="red">
-          This invoice was due {formatDay(i.due_on)}.{" "}
+          {tr("This invoice was due {date}.", { date: formatDay(i.due_on) })}{" "}
           {pausesOn <= today
-            ? "Online booking is paused until it is paid."
-            : `If it is still unpaid on ${formatDay(pausesOn)}, online booking pauses until it is paid.`}
+            ? tr("Online booking is paused until it is paid.")
+            : tr("If it is still unpaid on {date}, online booking pauses until it is paid.", { date: formatDay(pausesOn) })}
         </Notice>
       )}
 
       <section className="card overflow-x-auto">
         <table className="w-full min-w-[600px] text-sm">
           <thead className="border-b border-ink-100 text-left text-xs uppercase tracking-wider text-ink-500">
-            <tr><th className="p-4">Booking</th><th className="p-4">Came from</th><th className="p-4 text-right">Booking total</th><th className="p-4 text-right">Fee</th><th className="p-4 text-right">Amount</th></tr>
+            <tr><th className="p-4">{tr("Booking")}</th><th className="p-4">{tr("Came from")}</th><th className="p-4 text-right">{tr("Booking total")}</th><th className="p-4 text-right">{tr("Fee")}</th><th className="p-4 text-right">{tr("Amount")}</th></tr>
           </thead>
           <tbody className="divide-y divide-ink-100">
             {items.map((l) => (
@@ -69,28 +71,28 @@ export default async function InvoicePage({ params }: { params: Promise<{ id: st
                   {l.booking ? <Link href={`/manage/bookings/${l.booking.id}`} className="font-medium text-sky-700 hover:underline">{l.booking.reference}</Link> : "—"}
                   <span className="block text-xs text-ink-500">{l.booking?.tour_title} · {formatDay(l.booking?.tour_date)}</span>
                 </td>
-                <td className="p-4">{l.booking?.source === "ads" ? <span className="text-violet-700">Our ads{l.booking.source_detail ? ` (${l.booking.source_detail})` : ""}</span> : "Direct"}</td>
+                <td className="p-4">{l.booking?.source === "ads" ? <span className="text-violet-700">{tr("Our ads")}{l.booking.source_detail ? ` (${l.booking.source_detail})` : ""}</span> : tr("Direct")}</td>
                 <td className="p-4 text-right">{formatTHB(l.sale_amount_thb)}</td>
                 <td className="p-4 text-right">{Number(l.rate)}%</td>
                 <td className="p-4 text-right">{formatTHB(l.commission_thb)}</td>
               </tr>
             ))}
             {Number(i.subscription_thb) > 0 && (
-              <tr><td className="p-4" colSpan={4}>{planLabel[i.plan]} plan, monthly fee ({formatPeriod(i.period)})</td><td className="p-4 text-right">{formatTHB(i.subscription_thb)}</td></tr>
+              <tr><td className="p-4" colSpan={4}>{tr("{plan} plan, monthly fee ({month})", { plan: planLabel[i.plan], month: formatPeriod(i.period) })}</td><td className="p-4 text-right">{formatTHB(i.subscription_thb)}</td></tr>
             )}
           </tbody>
           <tfoot className="border-t-2 border-ink-300 font-semibold">
-            <tr><td className="p-4" colSpan={4}>Total{adsTotal > 0 && <span className="block text-xs font-normal text-ink-500">Includes {formatTHB(adsTotal)} on bookings from our ads</span>}</td><td className="p-4 text-right text-lg">{formatTHB(i.total_thb)}</td></tr>
+            <tr><td className="p-4" colSpan={4}>{tr("Total")}{adsTotal > 0 && <span className="block text-xs font-normal text-ink-500">{tr("Includes {amount} on bookings from our ads", { amount: formatTHB(adsTotal) })}</span>}</td><td className="p-4 text-right text-lg">{formatTHB(i.total_thb)}</td></tr>
           </tfoot>
         </table>
       </section>
 
       <section className="card space-y-1 p-6 text-sm">
-        <p><span className="text-ink-500">Issued:</span> {formatDateTime(i.issued_at)}</p>
-        <p><span className="text-ink-500">Due:</span> {formatDay(i.due_on)}</p>
-        {i.reported_at && <p><span className="text-ink-500">Operator reported paying:</span> {formatDateTime(i.reported_at)}{i.operator_reference && ` · ref ${i.operator_reference}`}</p>}
-        {i.paid_at && <p><span className="text-ink-500">Paid:</span> {formatDateTime(i.paid_at)}{i.paid_method && ` · ${i.paid_method}`}{i.paid_reference && ` · ${i.paid_reference}`}</p>}
-        {i.notes && <p><span className="text-ink-500">Note:</span> {i.notes}</p>}
+        <p><span className="text-ink-500">{tr("Issued:")}</span> {formatDateTime(i.issued_at)}</p>
+        <p><span className="text-ink-500">{tr("Due:")}</span> {formatDay(i.due_on)}</p>
+        {i.reported_at && <p><span className="text-ink-500">{tr("Operator reported paying:")}</span> {formatDateTime(i.reported_at)}{i.operator_reference && ` · ${tr("ref")} ${i.operator_reference}`}</p>}
+        {i.paid_at && <p><span className="text-ink-500">{tr("Paid:")}</span> {formatDateTime(i.paid_at)}{i.paid_method && ` · ${i.paid_method}`}{i.paid_reference && ` · ${i.paid_reference}`}</p>}
+        {i.notes && <p><span className="text-ink-500">{tr("Note:")}</span> {i.notes}</p>}
       </section>
 
       {unpaid && !m.isAdmin && (
@@ -102,17 +104,17 @@ export default async function InvoicePage({ params }: { params: Promise<{ id: st
                 <p className="mt-2 text-center text-xs text-ink-500">{qr.payee.name} · PromptPay {qr.payee.masked}</p>
               </>
             ) : (
-              <p className="text-sm text-ink-500">Payment details will be sent to you by email.</p>
+              <p className="text-sm text-ink-500">{tr("Payment details will be sent to you by email.")}</p>
             )}
           </div>
           <div>
-            <h2 className="mb-1 text-xl">Pay {formatTHB(i.total_thb)}</h2>
-            <p className="mb-4 text-sm text-ink-500">Scan the QR code with any Thai banking app (the amount is filled in), then tell us below.</p>
+            <h2 className="mb-1 text-xl">{tr("Pay {amount}", { amount: formatTHB(i.total_thb) })}</h2>
+            <p className="mb-4 text-sm text-ink-500">{tr("Scan the QR code with any Thai banking app (the amount is filled in), then tell us below.")}</p>
             {i.status === "payment_reported"
-              ? <Notice>Thanks, we&apos;ve been told it&apos;s paid. We&apos;ll mark it paid once we see the money.</Notice>
+              ? <Notice>{tr("Thanks, we've been told it's paid. We'll mark it paid once we see the money.")}</Notice>
               : (
-                <ActionForm action={reportInvoicePaymentAction.bind(null, i.id)} submitLabel="I've paid" pendingText="Sending…">
-                  <div><label className="label" htmlFor="reference">Transfer reference <span className="font-normal text-ink-500">(optional)</span></label><input className="input" id="reference" name="reference" maxLength={120} /></div>
+                <ActionForm action={reportInvoicePaymentAction.bind(null, i.id)} submitLabel={tr("I've paid")} pendingText={tr("Sending…")}>
+                  <div><label className="label" htmlFor="reference">{tr("Transfer reference")} <span className="font-normal text-ink-500">{tr("(optional)")}</span></label><input className="input" id="reference" name="reference" maxLength={120} /></div>
                 </ActionForm>
               )}
           </div>

@@ -3,6 +3,7 @@ import { blockDateAction, unblockDateAction } from "@/app/actions/manage";
 import { PageHeader } from "@/components/manage/ui";
 import { ActionForm } from "@/components/ui/action-form";
 import { requireManager } from "@/lib/auth";
+import { getTranslator } from "@/lib/lang";
 import { bangkokToday } from "@/lib/format";
 import { createClient } from "@/lib/supabase/server";
 
@@ -19,11 +20,12 @@ function shiftMonth(ym: string, n: number) {
 export default async function CalendarPage({ searchParams }: { searchParams: SP }) {
   const m = await requireManager();
   const sp = await searchParams;
+  const { lang, tr } = await getTranslator();
   const supabase = await createClient();
   const { data: operators } = m.isAdmin ? await supabase.from("operators").select("id, name").order("name") : { data: null };
   const operatorId = m.isAdmin ? sp.operator || operators?.[0]?.id : m.operatorId!;
 
-  if (!operatorId) return <div><PageHeader title="Calendar" /><p className="card p-6 text-ink-500">Add an operator first.</p></div>;
+  if (!operatorId) return <div><PageHeader title={tr("Calendar")} /><p className="card p-6 text-ink-500">Add an operator first.</p></div>;
 
   const month = /^\d{4}-\d{2}$/.test(sp.month ?? "") ? sp.month! : bangkokToday().slice(0, 7);
   const [y, mo] = month.split("-").map(Number);
@@ -46,11 +48,11 @@ export default async function CalendarPage({ searchParams }: { searchParams: SP 
   const cells: (string | null)[] = [...Array(lead).fill(null), ...Array.from({ length: count }, (_, i) => `${month}-${String(i + 1).padStart(2, "0")}`)];
   const today = bangkokToday();
   const q = (mm: string) => `?month=${mm}${m.isAdmin ? `&operator=${operatorId}` : ""}`;
-  const label = new Date(first + "T00:00:00Z").toLocaleDateString("en-GB", { month: "long", year: "numeric", timeZone: "UTC" });
+  const label = new Date(first + "T00:00:00Z").toLocaleDateString(lang === "th" ? "th-TH" : "en-GB", { month: "long", year: "numeric", timeZone: "UTC" });
 
   return (
     <div className="space-y-6">
-      <PageHeader title="Calendar" description="Booked guests per day, and days you're closed">
+      <PageHeader title={tr("Calendar")} description={tr("Booked guests per day, and days you're closed")}>
         {m.isAdmin && (
           <form className="flex gap-2">
             <input type="hidden" name="month" value={month} />
@@ -61,23 +63,23 @@ export default async function CalendarPage({ searchParams }: { searchParams: SP 
       </PageHeader>
 
       <section className="card p-5">
-        <h2 className="mb-3 font-sans text-sm font-semibold">Close dates</h2>
-        <ActionForm action={blockDateAction.bind(null, operatorId)} submitLabel="Close these dates" className="grid gap-3 sm:grid-cols-2 lg:grid-cols-[1fr_1fr_1.3fr_1.3fr_auto] lg:items-end">
-          <div><label className="label">From</label><input type="date" name="from" className="input" required /></div>
-          <div><label className="label">To</label><input type="date" name="to" className="input" /></div>
-          <div><label className="label">Applies to</label><select name="tour_id" className="input"><option value="">All tours</option>{(tours ?? []).map((t) => <option key={t.id} value={t.id}>{t.title}</option>)}</select></div>
-          <div><label className="label">Reason (private)</label><input name="reason" className="input" placeholder="e.g. Boat maintenance" /></div>
+        <h2 className="mb-3 font-sans text-sm font-semibold">{tr("Close dates")}</h2>
+        <ActionForm action={blockDateAction.bind(null, operatorId)} submitLabel={tr("Close these dates")} className="grid gap-3 sm:grid-cols-2 lg:grid-cols-[1fr_1fr_1.3fr_1.3fr_auto] lg:items-end">
+          <div><label className="label">{tr("From")}</label><input type="date" name="from" className="input" required /></div>
+          <div><label className="label">{tr("To")}</label><input type="date" name="to" className="input" /></div>
+          <div><label className="label">{tr("Applies to")}</label><select name="tour_id" className="input"><option value="">{tr("All tours")}</option>{(tours ?? []).map((t) => <option key={t.id} value={t.id}>{t.title}</option>)}</select></div>
+          <div><label className="label">{tr("Reason (private)")}</label><input name="reason" className="input" placeholder={tr("e.g. Boat maintenance")} /></div>
         </ActionForm>
       </section>
 
       <section className="card p-5">
         <div className="mb-4 flex items-center justify-between">
-          <Link href={q(shiftMonth(month, -1))} className="btn btn-ghost btn-sm">‹ Prev</Link>
+          <Link href={q(shiftMonth(month, -1))} className="btn btn-ghost btn-sm">‹ {tr("Prev")}</Link>
           <h2 className="text-xl">{label}</h2>
-          <Link href={q(shiftMonth(month, 1))} className="btn btn-ghost btn-sm">Next ›</Link>
+          <Link href={q(shiftMonth(month, 1))} className="btn btn-ghost btn-sm">{tr("Next")} ›</Link>
         </div>
         <div className="grid grid-cols-7 gap-1 text-center text-xs font-semibold uppercase text-ink-500">
-          {["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].map((d) => <div key={d} className="py-1">{d}</div>)}
+          {["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].map((d) => <div key={d} className="py-1">{tr(d)}</div>)}
         </div>
         <div className="grid grid-cols-7 gap-1">
           {cells.map((day, i) => {
@@ -91,15 +93,15 @@ export default async function CalendarPage({ searchParams }: { searchParams: SP 
                 {rows.map((r) => <p key={r.tour_id ?? r.tour_title} className="mt-1 truncate rounded bg-emerald-100 px-1 text-emerald-900" title={r.tour_title}>{r.guests} · {r.tour_title}</p>)}
                 {bl.map((b) => (
                   <form key={b.id} action={unblockDateAction.bind(null, b.id)} className="mt-1 flex items-center justify-between gap-1 rounded bg-red-100 px-1 text-red-800">
-                    <span className="truncate" title={b.reason ?? ""}>Closed{b.tour_id ? `: ${tourName.get(b.tour_id) ?? "tour"}` : ""}</span>
-                    <button title="Re-open" className="shrink-0 font-bold">×</button>
+                    <span className="truncate" title={b.reason ?? ""}>{tr("Closed")}{b.tour_id ? `: ${tourName.get(b.tour_id) ?? tr("tour")}` : ""}</span>
+                    <button title={tr("Re-open")} className="shrink-0 font-bold">×</button>
                   </form>
                 ))}
               </div>
             );
           })}
         </div>
-        <p className="hint mt-3">Green = confirmed guests. Click a date to see its bookings. Click × to re-open a closed day.</p>
+        <p className="hint mt-3">{tr("Green = confirmed guests. Click a date to see its bookings. Click × to re-open a closed day.")}</p>
       </section>
     </div>
   );

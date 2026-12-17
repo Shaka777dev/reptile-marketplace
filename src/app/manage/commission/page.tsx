@@ -2,6 +2,7 @@ import { recordCommissionPaymentAction } from "@/app/actions/manage";
 import { PageHeader, Stat } from "@/components/manage/ui";
 import { ActionForm } from "@/components/ui/action-form";
 import { requireManager } from "@/lib/auth";
+import { getTranslator } from "@/lib/lang";
 import { formatDay, formatTHB } from "@/lib/format";
 import { createClient } from "@/lib/supabase/server";
 import type { Commission } from "@/lib/types";
@@ -16,6 +17,7 @@ function monthOf(iso: string) {
 
 export default async function CommissionPage() {
   const m = await requireManager();
+  const { tr } = await getTranslator();
   const supabase = await createClient();
   const [{ data: summary }, { data: outstanding }, { data: payments }, { data: all }] = await Promise.all([
     supabase.rpc("operator_commission_summary"),
@@ -36,19 +38,19 @@ export default async function CommissionPage() {
 
   return (
     <div className="space-y-10">
-      <PageHeader title={m.isAdmin ? "Commission" : "Statements"} description={m.isAdmin ? "Operators are paid directly by customers and settle commission monthly." : "Commission is invoiced monthly on paid bookings."} />
+      <PageHeader title={m.isAdmin ? "Commission" : tr("Statements")} description={m.isAdmin ? "Operators are paid directly by customers and settle commission monthly." : tr("Commission is invoiced monthly on paid bookings.")} />
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-        <Stat label="Paid booking value" value={formatTHB(totals.sales)} />
-        <Stat label="Commission earned" value={formatTHB(totals.earned)} />
-        <Stat label="Commission paid" value={formatTHB(totals.collected)} tone="green" />
-        <Stat label="Outstanding" value={formatTHB(totals.owed)} tone={totals.owed ? "amber" : undefined} />
+        <Stat label={tr("Paid booking value")} value={formatTHB(totals.sales)} />
+        <Stat label={tr("Commission earned")} value={formatTHB(totals.earned)} />
+        <Stat label={tr("Commission paid")} value={formatTHB(totals.collected)} tone="green" />
+        <Stat label={tr("Outstanding")} value={formatTHB(totals.owed)} tone={totals.owed ? "amber" : undefined} />
       </div>
 
       <section>
-        <h2 className="mb-4 text-xl">{m.isAdmin ? "By operator" : "Summary"}</h2>
+        <h2 className="mb-4 text-xl">{m.isAdmin ? "By operator" : tr("Summary")}</h2>
         <div className="card overflow-x-auto">
           <table className="table">
-            <thead><tr><th>Operator</th><th>Rate</th><th>Bookings</th><th>Value</th><th>Earned</th><th>Paid</th><th>Outstanding</th><th>Monthly statements (CSV)</th></tr></thead>
+            <thead><tr><th>{tr("Operator")}</th><th>{tr("Rate")}</th><th>{tr("Bookings")}</th><th>{tr("Value")}</th><th>{tr("Earned")}</th><th>{tr("Paid")}</th><th>{tr("Outstanding")}</th><th>{tr("Monthly statements (CSV)")}</th></tr></thead>
             <tbody>
               {rows.map((r) => (
                 <tr key={r.operator_id}>
@@ -68,8 +70,8 @@ export default async function CommissionPage() {
       </section>
 
       <section>
-        <h2 className="mb-4 text-xl">{m.isAdmin ? "Record a payment from an operator" : "Unpaid commission"}</h2>
-        {byOperator.size === 0 && <p className="card p-6 text-sm text-ink-500">Nothing outstanding.</p>}
+        <h2 className="mb-4 text-xl">{m.isAdmin ? "Record a payment from an operator" : tr("Unpaid commission")}</h2>
+        {byOperator.size === 0 && <p className="card p-6 text-sm text-ink-500">{tr("Nothing outstanding.")}</p>}
         <div className="space-y-6">
           {[...byOperator.entries()].map(([opId, list]) => {
             const name = rows.find((r) => r.operator_id === opId)?.name ?? "Operator";
@@ -110,12 +112,12 @@ export default async function CommissionPage() {
       </section>
 
       <section>
-        <h2 className="mb-4 text-xl">Payment history</h2>
+        <h2 className="mb-4 text-xl">{tr("Payment history")}</h2>
         <div className="card overflow-x-auto">
           <table className="table">
-            <thead><tr><th>Date</th>{m.isAdmin && <th>Operator</th>}<th>Period</th><th>Amount</th><th>Method</th><th>Reference</th></tr></thead>
+            <thead><tr><th>{tr("Date")}</th>{m.isAdmin && <th>Operator</th>}<th>{tr("Period")}</th><th>{tr("Amount")}</th><th>{tr("Method")}</th><th>{tr("Reference")}</th></tr></thead>
             <tbody>
-              {((payments ?? []) as unknown as PRow[]).length === 0 && <tr><td colSpan={6} className="py-6 text-center text-ink-500">No payments yet.</td></tr>}
+              {((payments ?? []) as unknown as PRow[]).length === 0 && <tr><td colSpan={6} className="py-6 text-center text-ink-500">{tr("No payments yet.")}</td></tr>}
               {((payments ?? []) as unknown as PRow[]).map((p) => (
                 <tr key={p.id}><td>{formatDay(p.paid_on)}</td>{m.isAdmin && <td>{p.operator?.name}</td>}<td>{p.period ?? "—"}</td><td className="text-emerald-700">{formatTHB(p.amount_thb)}</td><td>{p.method ?? "—"}</td><td className="font-mono text-xs">{p.reference ?? "—"}</td></tr>
               ))}
