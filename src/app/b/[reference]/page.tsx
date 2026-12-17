@@ -61,7 +61,7 @@ export default async function BookingPage({ params, searchParams }: Props) {
   return (
     <div style={{ ["--brand" as string]: op.brand_color }} className="min-h-dvh">
       {confirmed && <TrackEvent event="Purchase" once={b.reference} params={{ value: Number(b.total_thb), currency: "THB", content_name: b.tour_title, content_ids: [b.reference] }} />}
-      <header className="border-b border-ink-100 bg-white">
+      <header className="border-b border-ink-100 bg-paper">
         <div className="container-page flex h-16 items-center gap-3">
           <Link href={`/${op.slug}`} className="flex items-center gap-3"><OperatorLogo operator={op} size={34} /><span className="font-display text-xl">{op.name}</span></Link>
         </div>
@@ -125,7 +125,7 @@ export default async function BookingPage({ params, searchParams }: Props) {
             {b.status === "pending_payment" ? (
               <>
                 {qrSvg && (
-                  <div className="mx-auto w-full max-w-[260px] rounded-2xl border border-ink-100 bg-white p-4">
+                  <div className="mx-auto w-full max-w-[260px] rounded-2xl border border-ink-100 bg-paper p-4">
                     <div className="[&>svg]:h-auto [&>svg]:w-full" dangerouslySetInnerHTML={{ __html: qrSvg }} />
                     <p className="mt-2 text-center text-sm font-semibold">{formatTHB(b.total_thb)}</p>
                   </div>

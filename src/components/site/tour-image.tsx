@@ -10,11 +10,13 @@ export function StorageImage({ bucket = "tour-images", path, alt, sizes = "(min-
       {url ? (
         <Image src={url} alt={alt} fill sizes={sizes} priority={priority} className="object-cover" />
       ) : (
-        <div className="absolute inset-0 flex items-center justify-center" role="img" aria-label={alt}>
-          <svg viewBox="0 0 120 60" className="h-1/2 w-1/2 text-brand opacity-25" aria-hidden="true">
-            <path d="M0 45c15-10 25-10 40 0s25 10 40 0 25-10 40 0v15H0z" fill="currentColor" />
-            <path d="M0 52c15-8 25-8 40 0s25 8 40 0 25-8 40 0" stroke="currentColor" strokeWidth="2" fill="none" />
-            <circle cx="92" cy="18" r="9" fill="currentColor" />
+        // No photo yet: the operator's colour woven as pha khao ma, with a small sun-and-sea mark
+        <div className="pakama absolute inset-0 flex items-center justify-center" role="img" aria-label={alt}>
+          <div className="absolute inset-0 bg-gradient-to-t from-black/25 to-transparent" />
+          <svg viewBox="0 0 120 60" className="relative h-1/3 w-1/3 text-[#fffcf5] opacity-80" aria-hidden="true">
+            <circle cx="88" cy="18" r="10" fill="none" stroke="currentColor" strokeWidth="3" />
+            <path d="M4 44c14-9 24-9 38 0s24 9 38 0 24-9 38 0" stroke="currentColor" strokeWidth="3.5" fill="none" strokeLinecap="round" />
+            <path d="M4 54c14-7 24-7 38 0s24 7 38 0 24-7 38 0" stroke="currentColor" strokeWidth="3.5" fill="none" strokeLinecap="round" opacity=".6" />
           </svg>
         </div>
       )}

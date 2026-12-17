@@ -82,7 +82,7 @@ export function Analytics() {
 
   if (!enabled || consent !== null) return null;
   return (
-    <div role="dialog" aria-label="Cookie choice" className="fixed inset-x-3 bottom-3 z-50 mx-auto max-w-xl rounded-2xl border border-ink-100 bg-white p-4 text-sm shadow-lg sm:flex sm:items-center sm:gap-4">
+    <div role="dialog" aria-label="Cookie choice" className="fixed inset-x-3 bottom-3 z-50 mx-auto max-w-xl rounded-2xl border border-ink-100 bg-paper p-4 text-sm shadow-lg sm:flex sm:items-center sm:gap-4">
       <p className="text-ink-700">We use cookies to measure our advertising. Your booking works either way. <Link href="/legal/privacy" className="underline">Privacy</Link></p>
       <div className="mt-3 flex shrink-0 gap-2 sm:mt-0">
         <button type="button" className="btn btn-secondary btn-sm" onClick={() => { saveConsent("no"); setConsent("no"); }}>No thanks</button>

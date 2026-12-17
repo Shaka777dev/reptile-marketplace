@@ -62,12 +62,14 @@ export function BookingWidget(props: {
   const canGoBack = month > monthStart(props.today);
 
   return (
-    <div className="card p-5 sm:p-6">
-      <p className="mb-4"><span className="text-2xl font-semibold text-ink-950">{fmtTHB(props.price)}</span> <span className="text-sm text-ink-500">per adult</span></p>
+    <div className="card overflow-hidden border-2 border-ink-950 shadow-[5px_5px_0_var(--brand)]">
+      <div className="pakama h-2 border-b-2 border-ink-950" />
+      <div className="p-5 sm:p-6">
+      <p className="mb-4 flex items-baseline gap-2"><span className="font-display text-3xl text-ink-950">{fmtTHB(props.price)}</span> <span className="text-sm text-ink-500">per adult</span></p>
 
       <div className="mb-2 flex items-center justify-between">
         <button type="button" className="btn btn-ghost btn-sm" disabled={!canGoBack || loading} onClick={() => loadMonth(addMonths(month, -1))} aria-label="Previous month">‹</button>
-        <span className="text-sm font-semibold">{monthLabel}</span>
+        <span className="font-display text-base">{monthLabel}</span>
         <button type="button" className="btn btn-ghost btn-sm" disabled={loading} onClick={() => loadMonth(addMonths(month, 1))} aria-label="Next month">›</button>
       </div>
       <div className="grid grid-cols-7 gap-1 text-center text-[11px] font-medium uppercase text-ink-500">
@@ -83,14 +85,14 @@ export function BookingWidget(props: {
           return (
             <button key={iso} type="button" disabled={!ok} onClick={() => setSelected(iso)}
               aria-pressed={isSel} aria-label={`${iso}${ok ? `, ${info.spots_left} spots left` : ", unavailable"}`}
-              className={`relative aspect-square rounded-lg text-sm transition ${isSel ? "bg-brand font-semibold text-white" : ok ? "bg-brand-soft font-medium text-ink-950 hover:ring-2 hover:ring-brand" : "text-ink-300 line-through decoration-ink-300/60"}`}>
+              className={`relative aspect-square rounded-full text-sm transition ${isSel ? "bg-brand font-semibold text-white ring-2 ring-ink-950 ring-offset-2 ring-offset-paper" : ok ? "bg-brand-soft font-medium text-ink-950 hover:ring-2 hover:ring-brand" : "text-ink-300 line-through decoration-ink-300/60"}`}>
               {Number(iso.slice(8))}
-              {low && !isSel && <span className="absolute bottom-1 left-1/2 size-1 -translate-x-1/2 rounded-full bg-amber-500" />}
+              {low && !isSel && <span className="absolute bottom-1 left-1/2 size-1.5 -translate-x-1/2 rounded-full bg-turmeric-500" />}
             </button>
           );
         })}
       </div>
-      <p className="mt-2 text-xs text-ink-500"><span className="mr-1 inline-block size-2 rounded-full bg-amber-500" /> Only a few spots left</p>
+      <p className="mt-2 text-xs text-ink-500"><span className="mr-1 inline-block size-2 rounded-full bg-turmeric-500" /> Only a few spots left</p>
 
       <div className="mt-5 space-y-3 border-t border-ink-100 pt-5">
         <Counter label="Adults" value={adults} min={1} onChange={setAdults} />
@@ -103,13 +105,14 @@ export function BookingWidget(props: {
 
       <div className="mt-5 flex items-center justify-between border-t border-ink-100 pt-5">
         <span className="text-sm text-ink-500">Total</span>
-        <span className="text-xl font-semibold">{fmtTHB(total)}</span>
+        <span className="font-display text-2xl">{fmtTHB(total)}</span>
       </div>
       <button type="button" className="btn btn-primary mt-4 w-full py-3 text-base" disabled={!selected || tooMany || tooFew}
         onClick={() => router.push(`${props.bookUrl}?date=${selected}&adults=${adults}&children=${children}`)}>
         {selected ? "Continue" : "Choose a date"}
       </button>
       <p className="mt-3 text-center text-xs text-ink-500">{props.payNote ?? "Secure payment on the next step"}</p>
+      </div>
     </div>
   );
 }
@@ -122,9 +125,9 @@ function Counter({ label, sub, value, min, onChange }: { label: string; sub?: st
         {sub && <p className="text-xs text-ink-500">{sub}</p>}
       </div>
       <div className="flex items-center gap-3">
-        <button type="button" className="flex size-8 items-center justify-center rounded-full border border-ink-300 text-lg disabled:opacity-30" disabled={value <= min} onClick={() => onChange(value - 1)} aria-label={`Fewer ${label}`}>−</button>
+        <button type="button" className="flex size-9 items-center justify-center rounded-full border-2 border-ink-950 bg-paper text-lg disabled:opacity-30" disabled={value <= min} onClick={() => onChange(value - 1)} aria-label={`Fewer ${label}`}>−</button>
         <span className="w-5 text-center font-semibold" aria-live="polite">{value}</span>
-        <button type="button" className="flex size-8 items-center justify-center rounded-full border border-ink-300 text-lg" onClick={() => onChange(value + 1)} aria-label={`More ${label}`}>+</button>
+        <button type="button" className="flex size-9 items-center justify-center rounded-full border-2 border-ink-950 bg-paper text-lg" onClick={() => onChange(value + 1)} aria-label={`More ${label}`}>+</button>
       </div>
     </div>
   );

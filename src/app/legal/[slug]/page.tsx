@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { PlatformFooter, PlatformHeader } from "@/components/site/platform-chrome";
 import { siteConfig } from "@/config/site";
+import { getTranslator } from "@/lib/lang";
 import { legalPages } from "@/content/legal";
 
 type Params = Promise<{ slug: string }>;
@@ -13,14 +15,17 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
 export default async function LegalPage({ params }: { params: Params }) {
   const page = legalPages[(await params).slug];
   if (!page) notFound();
+  const { lang } = await getTranslator();
   return (
-    <div className="min-h-dvh">
-      <header className="border-b border-ink-100 bg-white"><div className="container-page flex h-16 items-center"><Link href="/" className="font-display text-xl">{siteConfig.name}</Link></div></header>
-      <article className="container-page py-12">
+    <div className="flex min-h-dvh flex-col">
+      <PlatformHeader lang={lang} />
+      <article className="container-page py-14">
+        <Link href="/" className="mb-6 inline-block text-sm text-ink-500 hover:text-ink-950">← {siteConfig.name}</Link>
         <h1 className="mb-2 text-4xl">{page.title}</h1>
         <p className="mb-10 text-sm text-ink-500">Last updated {page.updated}</p>
         <div className="prose-legal">{page.body}</div>
       </article>
+      <PlatformFooter lang={lang} />
     </div>
   );
 }

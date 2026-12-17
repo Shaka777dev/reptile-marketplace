@@ -1,12 +1,14 @@
 import type { Metadata, Viewport } from "next";
-import { DM_Serif_Display, Inter, Noto_Sans_Thai } from "next/font/google";
+import { Anuphan, Mali, Young_Serif } from "next/font/google";
 import { Analytics } from "@/components/site/analytics";
 import { siteConfig } from "@/config/site";
 import "./globals.css";
 
-const display = DM_Serif_Display({ subsets: ["latin"], weight: "400", variable: "--font-display-face", display: "swap" });
-const sans = Inter({ subsets: ["latin"], variable: "--font-sans-face", display: "swap" });
-const thai = Noto_Sans_Thai({ subsets: ["thai"], variable: "--font-thai-face", display: "swap" });
+// Young Serif for headings, Anuphan (Thai + Latin, by Thai foundry Cadson Demak) for text,
+// Mali (Thai + Latin, hand-lettered) for small handwritten notes.
+const display = Young_Serif({ subsets: ["latin"], weight: "400", variable: "--font-display-face", display: "swap" });
+const sans = Anuphan({ subsets: ["latin", "thai"], weight: ["400", "500", "600", "700"], variable: "--font-sans-face", display: "swap" });
+const hand = Mali({ subsets: ["latin", "thai"], weight: ["500", "600"], variable: "--font-hand-face", display: "swap" });
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteConfig.url),
@@ -14,11 +16,11 @@ export const metadata: Metadata = {
   description: siteConfig.description,
 };
 
-export const viewport: Viewport = { themeColor: "#fbfaf7", width: "device-width", initialScale: 1 };
+export const viewport: Viewport = { themeColor: "#f8f2e7", width: "device-width", initialScale: 1 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${display.variable} ${sans.variable} ${thai.variable}`}>
+    <html lang="en" className={`${display.variable} ${sans.variable} ${hand.variable}`}>
       <body className="min-h-dvh">{children}<Analytics /></body>
     </html>
   );

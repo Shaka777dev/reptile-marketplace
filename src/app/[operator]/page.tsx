@@ -1,4 +1,5 @@
 import { notFound } from "next/navigation";
+import { OperatorLogo } from "@/components/site/operator-logo";
 import { StorageImage } from "@/components/site/tour-image";
 import { TourCard } from "@/components/site/tour-card";
 import { Badge } from "@/components/ui/badge";
@@ -17,48 +18,53 @@ export default async function OperatorHome({ params }: { params: Promise<{ opera
 
   return (
     <>
-      <section className="relative isolate">
+      <section className="relative isolate overflow-hidden">
         <StorageImage bucket="operator-media" path={op.cover_path} alt={op.name} priority sizes="100vw" className="absolute inset-0 -z-10 h-full w-full" />
-        <div className="absolute inset-0 -z-10 bg-gradient-to-t from-black/70 via-black/30 to-black/10" />
-        <div className="container-page flex min-h-[46vh] flex-col justify-end py-12 text-white sm:min-h-[52vh]">
-          <div className="reveal max-w-2xl space-y-3">
-            {op.is_demo && <Badge tone="amber">Demo operator — not a real business</Badge>}
-            <h1 className="text-4xl leading-tight text-white sm:text-5xl">{op.name}</h1>
-            {op.tagline && <p className="text-lg text-white/90">{op.tagline}</p>}
-            <div className="flex flex-wrap gap-4 pt-1 text-sm text-white/85">
-              {op.location && <span className="inline-flex items-center gap-1.5"><IconPin className="size-4" /> {op.location}</span>}
-              {op.verification_status === "verified" && <span className="inline-flex items-center gap-1.5"><IconShield className="size-4" /> Licensed & verified operator</span>}
+        <div className="absolute inset-0 -z-10" style={{ background: "linear-gradient(to top, color-mix(in srgb, var(--brand) 45%, #1f1c2f) 0%, color-mix(in srgb, var(--brand) 30%, #1f1c2fcc) 35%, transparent 80%)" }} />
+        <div className="container-page flex min-h-[48vh] flex-col justify-end pb-12 pt-24 text-white sm:min-h-[56vh]">
+          <div className="reveal flex max-w-3xl flex-col gap-5 sm:flex-row sm:items-end">
+            <div className="shrink-0 rotate-[-3deg]"><OperatorLogo operator={op} size={84} /></div>
+            <div className="space-y-3">
+              {op.is_demo && <Badge tone="amber">Demo operator — not a real business</Badge>}
+              <h1 className="text-4xl leading-[1.05] text-white sm:text-6xl">{op.name}</h1>
+              {op.tagline && <p className="text-lg text-white/90">{op.tagline}</p>}
+              <div className="flex flex-wrap items-center gap-2 pt-1 text-sm">
+                {op.location && <span className="inline-flex items-center gap-1.5 rounded-full bg-paper/15 px-3 py-1 backdrop-blur"><IconPin className="size-4" /> {op.location}</span>}
+                {op.verification_status === "verified" && <span className="stamp bg-paper/95" style={{ ["--stamp" as string]: "#3b6b4e" }}><IconShield className="size-4" /> Licensed & verified</span>}
+              </div>
             </div>
           </div>
         </div>
       </section>
+      <div className="pakama h-2.5 border-y-2 border-ink-950" />
 
-      <section className="container-page py-12">
-        <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
-          <div>
-            <p className="eyebrow mb-2">Book online</p>
-            <h2 className="text-3xl sm:text-4xl">Our tours</h2>
+      <section className="container-page py-14">
+        <div className="mb-10 flex flex-wrap items-end justify-between gap-4">
+          <div className="space-y-1">
+            <p className="eyebrow text-lg">Book online, pay securely</p>
+            <h2 className="text-3xl sm:text-5xl">Our tours</h2>
           </div>
-          <p className="inline-flex items-center gap-2 text-sm text-ink-500"><IconCard className="size-4" /> {paymentMethodsLine(payOptions)}</p>
+          <p className="inline-flex items-center gap-2 rounded-full border border-ink-300 bg-paper px-3.5 py-1.5 text-sm text-ink-700"><IconCard className="size-4 text-brand" /> {paymentMethodsLine(payOptions)}</p>
         </div>
         {tours.length === 0 ? (
           <div className="card p-10 text-center text-ink-500">New tours are coming soon. {wa && <a href={wa} className="text-brand underline">Message us</a>} to book in the meantime.</div>
         ) : (
-          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="grid gap-x-6 gap-y-8 sm:grid-cols-2 lg:grid-cols-3">
             {tours.map((t, i) => <TourCard key={t.id} tour={t} operatorSlug={op.slug} priority={i < 3} />)}
           </div>
         )}
       </section>
 
       {(op.description || op.cancellation_policy) && (
-        <section className="container-page grid gap-8 py-8 lg:grid-cols-[1.4fr_1fr]">
+        <section className="container-page grid gap-10 py-10 lg:grid-cols-[1.4fr_1fr]">
           {op.description && (
             <div>
-              <h2 className="mb-4 text-2xl">About us</h2>
-              <div className="space-y-3 leading-relaxed text-ink-700">{lines(op.description).map((p, i) => <p key={i}>{p}</p>)}</div>
+              <p className="eyebrow mb-1">Who we are</p>
+              <h2 className="mb-5 text-3xl sm:text-4xl">About us</h2>
+              <div className="space-y-4 text-lg leading-relaxed text-ink-700">{lines(op.description).map((p, i) => <p key={i}>{p}</p>)}</div>
             </div>
           )}
-          <aside className="card h-fit space-y-4 p-6 text-sm">
+          <aside className="card h-fit space-y-5 border-2 border-ink-950 p-6 text-sm">
             {op.cancellation_policy && (
               <div>
                 <h3 className="mb-1 font-sans text-sm font-semibold">Cancellation policy</h3>

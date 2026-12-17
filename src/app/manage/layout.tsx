@@ -47,7 +47,7 @@ export default async function ManageLayout({ children }: { children: React.React
 
   return (
     <div className="min-h-dvh lg:grid lg:grid-cols-[240px_1fr]">
-      <aside className="border-b border-ink-100 bg-white p-4 lg:sticky lg:top-0 lg:h-dvh lg:border-b-0 lg:border-r">
+      <aside className="border-b border-ink-100 bg-paper p-4 lg:sticky lg:top-0 lg:h-dvh lg:border-b-0 lg:border-r">
         <div className="mb-4 lg:mb-8">
           <p className="font-display text-xl leading-tight">{op?.name ?? siteConfig.name}</p>
           <p className="text-xs uppercase tracking-widest text-ink-500">{m.isAdmin ? "Administrator" : tr("Operator dashboard")}</p>

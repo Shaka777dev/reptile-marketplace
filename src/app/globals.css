@@ -1,22 +1,42 @@
 @import "tailwindcss";
 
+/*
+ * "Local & warm" theme.
+ * Rice-paper background, indigo ink (Thai indigo-dyed cloth), chili and turmeric accents.
+ * Signature details: the pha khao ma check (.pakama), stamp labels (.stamp),
+ * handwritten notes (.eyebrow / .note) and printed-looking buttons with an offset shadow.
+ */
 @theme {
-  --color-ink-950: #0b1215;
-  --color-ink-900: #111b20;
-  --color-ink-700: #33434b;
-  --color-ink-500: #64748b;
-  --color-ink-300: #cbd5e1;
-  --color-ink-100: #eef2f4;
-  --color-sand-50: #fbfaf7;
-  --color-sand-100: #f5f2ec;
-  --color-sand-200: #ebe5d9;
-  --color-sea-500: #0f766e;
-  --color-sea-600: #0d6560;
-  --color-sea-50: #ecfdf9;
-  --color-sun-500: #f59e0b;
-  --color-danger: #dc2626;
-  --font-display: var(--font-display-face), var(--font-thai-face), ui-serif, Georgia, serif;
-  --font-sans: var(--font-sans-face), var(--font-thai-face), ui-sans-serif, system-ui, sans-serif;
+  /* Ink: warm indigo, used for text, borders and dark surfaces */
+  --color-ink-950: #1f1c2f;
+  --color-ink-900: #2b2739;
+  --color-ink-700: #4b4659;
+  --color-ink-500: #7b7486;
+  --color-ink-300: #d8cdbb;
+  --color-ink-100: #efe6d7;
+  /* Rice paper */
+  --color-sand-50: #f8f2e7;
+  --color-sand-100: #f2e8d6;
+  --color-sand-200: #e7d8bd;
+  --color-paper: #fffcf5;
+  /* Accents */
+  --color-chili-600: #9f4322;
+  --color-chili-500: #b8532c;
+  --color-chili-50: #fbeee6;
+  --color-turmeric-500: #e2a338;
+  --color-turmeric-100: #fbeccb;
+  --color-indigo-700: #2e3a6e;
+  --color-jungle-600: #3b6b4e;
+  /* Kept for older markup */
+  --color-sea-500: #3b6b4e;
+  --color-sea-600: #305a41;
+  --color-sea-50: #eef5ef;
+  --color-sun-500: #e2a338;
+  --color-danger: #c0392b;
+
+  --font-display: var(--font-display-face), var(--font-sans-face), ui-serif, Georgia, serif;
+  --font-sans: var(--font-sans-face), ui-sans-serif, system-ui, sans-serif;
+  --font-hand: var(--font-hand-face), var(--font-sans-face), ui-sans-serif, sans-serif;
 }
 
 @keyframes fade-up {
@@ -25,44 +45,93 @@
 }
 
 @layer base {
+  :root { --brand: #b8532c; --ink: #1f1c2f; }
   html { -webkit-tap-highlight-color: transparent; }
-  body { @apply bg-sand-50 text-ink-900 font-sans antialiased; }
-  h1, h2, h3 { @apply font-display tracking-tight text-ink-950; }
-  :focus-visible { outline: 2px solid var(--brand, #0f766e); outline-offset: 2px; }
+  body {
+    @apply bg-sand-50 text-ink-900 font-sans antialiased;
+    /* faint paper grain */
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.35 0 0 0 0 0.27 0 0 0 0 0.15 0 0 0 .05 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+  h1, h2, h3 { @apply font-display text-ink-950; letter-spacing: -0.01em; }
+  :lang(th) h1, :lang(th) h2, :lang(th) h3 { letter-spacing: 0; }
+  ::selection { background: color-mix(in srgb, var(--brand) 25%, white); }
+  :focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
 }
 
-/* Operator brand colour — set --brand on a wrapper (defaults to sea green). */
-@utility bg-brand { background-color: var(--brand, #0f766e); }
-@utility text-brand { color: var(--brand, #0f766e); }
-@utility border-brand { border-color: var(--brand, #0f766e); }
-@utility ring-brand { --tw-ring-color: var(--brand, #0f766e); }
-@utility bg-brand-soft { background-color: color-mix(in srgb, var(--brand, #0f766e) 10%, white); }
+/* Operator brand colour — set --brand on a wrapper (platform default: chili). */
+@utility bg-brand { background-color: var(--brand); }
+@utility text-brand { color: var(--brand); }
+@utility border-brand { border-color: var(--brand); }
+@utility ring-brand { --tw-ring-color: var(--brand); }
+@utility bg-brand-soft { background-color: color-mix(in srgb, var(--brand) 10%, #fffcf5); }
+@utility bg-brand-deep { background-color: color-mix(in srgb, var(--brand) 78%, #1f1c2f); }
 
 @layer components {
   .container-page { @apply mx-auto w-full max-w-6xl px-4 sm:px-6 lg:px-8; }
-  .eyebrow { @apply text-xs font-semibold uppercase tracking-[0.18em] text-brand; }
-  .btn { @apply inline-flex items-center justify-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold transition duration-150 disabled:cursor-not-allowed disabled:opacity-50; }
-  .btn-primary { @apply bg-brand text-white shadow-sm hover:brightness-110; }
-  .btn-secondary { @apply border border-ink-300 bg-white text-ink-900 hover:border-ink-500; }
+
+  /* Handwritten label (replaces the usual uppercase "eyebrow") */
+  .eyebrow { @apply inline-block font-hand text-base font-semibold text-brand; transform: rotate(-1.5deg); transform-origin: left; }
+  .note { @apply font-hand text-ink-700; }
+
+  /* Stamp: dashed ring, slightly crooked, like an ink stamp */
+  .stamp {
+    @apply inline-flex items-center gap-1.5 rounded-md border-2 border-dashed px-2.5 py-1 text-xs font-bold uppercase tracking-wider;
+    color: var(--stamp, var(--brand)); border-color: currentColor; transform: rotate(-3deg);
+  }
+
+  /* Printed buttons with an offset ink shadow */
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl px-5 py-2.5 text-sm font-semibold transition duration-150
+      disabled:cursor-not-allowed disabled:opacity-50;
+  }
+  .btn-primary { @apply border-2 border-ink-950 bg-brand text-white; box-shadow: 3px 3px 0 var(--ink); }
+  .btn-primary:not(:disabled):hover { transform: translate(-1px, -1px); box-shadow: 4px 4px 0 var(--ink); }
+  .btn-primary:not(:disabled):active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--ink); }
+  .btn-secondary { @apply border-2 border-ink-950 bg-paper text-ink-950 hover:bg-sand-100; }
   .btn-ghost { @apply text-ink-700 hover:bg-ink-100; }
-  .btn-danger { @apply border border-danger/40 bg-white text-danger hover:bg-danger/5; }
-  .btn-sm { @apply px-3.5 py-1.5 text-xs; }
-  .card { @apply rounded-2xl border border-ink-100 bg-white shadow-[0_1px_2px_rgba(0,0,0,0.04)]; }
-  .label { @apply mb-1.5 block text-sm font-medium text-ink-900; }
+  .btn-danger { @apply border-2 border-danger/50 bg-paper text-danger hover:bg-danger/5; }
+  .btn-sm { @apply rounded-lg px-3.5 py-1.5 text-xs; }
+  .btn-sm.btn-primary { box-shadow: 2px 2px 0 var(--ink); }
+
+  .card { @apply rounded-2xl border border-ink-300/80 bg-paper; box-shadow: 0 1px 0 rgba(31, 28, 47, 0.04), 0 8px 24px -18px rgba(80, 50, 20, 0.35); }
+  .label { @apply mb-1.5 block text-sm font-semibold text-ink-900; }
   .hint { @apply mt-1 text-xs text-ink-500; }
-  .input { @apply w-full rounded-xl border border-ink-300 bg-white px-3.5 py-2.5 text-sm text-ink-950 placeholder:text-ink-500 transition focus:border-brand focus:outline-none focus:ring-2 focus:ring-black/5; }
-  .checkbox { @apply size-4 rounded border-ink-300; accent-color: var(--brand, #0f766e); }
+  .input {
+    @apply w-full rounded-xl border border-ink-300 bg-paper px-3.5 py-2.5 text-sm text-ink-950 placeholder:text-ink-500 transition
+      focus:border-brand focus:outline-none focus:ring-2;
+    --tw-ring-color: color-mix(in srgb, var(--brand) 18%, transparent);
+  }
+  .checkbox { @apply size-4 rounded border-ink-300; accent-color: var(--brand); }
   .table { @apply w-full text-left text-sm; }
-  .table th { @apply border-b border-ink-100 px-3 py-2.5 text-xs font-semibold uppercase tracking-wider text-ink-500; }
+  .table th { @apply border-b border-ink-300/70 px-3 py-2.5 text-xs font-semibold text-ink-500; }
   .table td { @apply border-b border-ink-100 px-3 py-3 align-top; }
   .table tr:hover td { @apply bg-sand-50; }
   .prose-legal { @apply max-w-3xl space-y-4 leading-relaxed text-ink-700; }
   .prose-legal h2 { @apply mt-10 text-2xl; }
   .prose-legal ul { @apply list-disc space-y-1.5 pl-6; }
   .prose-legal strong { @apply text-ink-950; }
+
+  /* Pha khao ma: the Thai check cloth, tinted with the brand colour */
+  .pakama {
+    background-color: var(--brand);
+    background-image:
+      repeating-linear-gradient(0deg, rgba(255, 252, 245, 0.2) 0 10px, transparent 10px 22px, rgba(31, 28, 47, 0.16) 22px 26px, transparent 26px 44px),
+      repeating-linear-gradient(90deg, rgba(255, 252, 245, 0.2) 0 10px, transparent 10px 22px, rgba(31, 28, 47, 0.16) 22px 26px, transparent 26px 44px);
+  }
+  /* Thin woven stripe used under headers and above footers */
+  .weave {
+    height: 6px;
+    background: repeating-linear-gradient(90deg, #b8532c 0 28px, #e2a338 28px 36px, #2e3a6e 36px 64px, #e2a338 64px 72px);
+  }
+  /* Hand-drawn underline for one word in a headline */
+  .scribble {
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 12' preserveAspectRatio='none'%3E%3Cpath d='M2 8c30-5 60-6 98-4s70 3 98-2' stroke='%23e2a338' stroke-width='5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E") bottom / 100% 0.32em no-repeat;
+    padding-bottom: 0.06em;
+  }
 }
 
 .reveal { animation: fade-up 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
 @media (prefers-reduced-motion: reduce) {
   .reveal { animation: none; }
+  .btn-primary:not(:disabled):hover, .btn-primary:not(:disabled):active { transform: none; }
 }

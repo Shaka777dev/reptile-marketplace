@@ -44,9 +44,9 @@ export function ImageManager({ tourId, operatorId, images, altBase, lang = "en" 
         {images.map((img, i) => (
           <div key={img.id} className="group relative aspect-square overflow-hidden rounded-xl bg-ink-100">
             <Image src={publicStorageUrl("tour-images", img.storage_path)!} alt="" fill sizes="200px" className="object-cover" />
-            {i === 0 && <span className="absolute left-2 top-2 rounded-full bg-white px-2 py-0.5 text-[10px] font-semibold">{tr("COVER")}</span>}
+            {i === 0 && <span className="absolute left-2 top-2 rounded-full bg-paper px-2 py-0.5 text-[10px] font-semibold">{tr("COVER")}</span>}
             <div className="absolute inset-x-0 bottom-0 flex gap-1 bg-gradient-to-t from-black/70 p-2 sm:opacity-0 sm:group-hover:opacity-100">
-              {i > 0 && <button type="button" className="btn btn-sm bg-white text-ink-950" onClick={() => startTransition(() => makeCoverImageAction(img.id, tourId))}>{tr("Cover")}</button>}
+              {i > 0 && <button type="button" className="btn btn-sm bg-paper text-ink-950" onClick={() => startTransition(() => makeCoverImageAction(img.id, tourId))}>{tr("Cover")}</button>}
               <button type="button" className="btn btn-sm bg-red-600 text-white" onClick={() => { if (confirm(tr("Delete this photo?"))) startTransition(() => deleteTourImageAction(img.id, tourId)); }}>{tr("Delete")}</button>
             </div>
           </div>

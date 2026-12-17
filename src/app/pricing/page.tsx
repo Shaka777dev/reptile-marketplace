@@ -4,7 +4,7 @@ import { IconCheck } from "@/components/ui/icons";
 import { AD_WINDOW_DAYS, GROWTH_RATE, INVOICE_DUE_DAYS, PLANS, PRO_BREAK_EVEN_THB } from "@/config/pricing";
 import { siteConfig, whatsappLink } from "@/config/site";
 import { getTranslator } from "@/lib/lang";
-import { LangSwitch } from "@/components/ui/lang-switch";
+import { PlatformFooter, PlatformHeader } from "@/components/site/platform-chrome";
 
 export const metadata: Metadata = {
   title: `Pricing · ${siteConfig.name}`,
@@ -34,17 +34,12 @@ export default async function PricingPage() {
   });
 
   return (
-    <div className="min-h-dvh">
-      <header className="border-b border-ink-100 bg-white">
-        <div className="container-page flex h-16 items-center justify-between">
-          <Link href="/" className="font-display text-xl">{siteConfig.name}</Link>
-          <div className="flex items-center gap-2"><LangSwitch lang={lang} /><Link href="/login" className="btn btn-ghost btn-sm">{tr("Operator login")}</Link></div>
-        </div>
-      </header>
+    <div className="flex min-h-dvh flex-col">
+      <PlatformHeader lang={lang} active="pricing" />
 
       <section className="container-page max-w-5xl py-14 text-center sm:py-20">
         <p className="eyebrow mb-3">{tr("Pricing")}</p>
-        <h1 className="text-4xl sm:text-5xl">{tr("Pay when you get paid.")}</h1>
+        <h1 className="text-4xl sm:text-6xl">{tr("Pay when you get paid.")}</h1>
         <p className="mx-auto mt-4 max-w-2xl text-lg text-ink-700">
           {tr("No setup fee and no contract. Start free and only pay a small fee on bookings that are paid. Bookings from Klook and other websites typically cost 20–30%. Yours cost {rate}% or less.", { rate: PLANS.starter.rate })}
         </p>
@@ -61,8 +56,8 @@ export default async function PricingPage() {
           </ul>
         </div>
 
-        <div className="card flex flex-col p-6 ring-2 ring-brand">
-          <p className="eyebrow mb-1">{tr("Best for busy operators")}</p>
+        <div className="card relative flex flex-col border-2 border-ink-950 p-6 md:-mt-4 md:pb-10">
+          <span className="stamp absolute -right-2 -top-4 bg-paper">{tr("Best for busy operators")}</span>
           <h2 className="text-2xl">{PLANS.pro.name}</h2>
           <p className="mt-1 text-sm text-ink-500">{tr(PLANS.pro.blurb)}</p>
           <p className="mt-5"><span className="text-4xl font-semibold">{PLANS.pro.rate}%</span> <span className="text-ink-500">{tr("per paid booking")}</span></p>
@@ -131,6 +126,7 @@ export default async function PricingPage() {
         </div>
         <p className="pt-2 text-xs text-ink-500">{tr("Full details in our")} <Link href="/legal/operator-terms" className="underline">{tr("operator terms")}</Link>.</p>
       </section>
+      <PlatformFooter lang={lang} />
     </div>
   );
 }

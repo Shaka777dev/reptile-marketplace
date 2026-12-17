@@ -100,7 +100,7 @@ export default async function InvoicePage({ params }: { params: Promise<{ id: st
           <div>
             {qr ? (
               <>
-                <div className="rounded-2xl border border-ink-100 bg-white p-3 [&>svg]:h-auto [&>svg]:w-full" dangerouslySetInnerHTML={{ __html: qr.svg }} />
+                <div className="rounded-2xl border border-ink-100 bg-paper p-3 [&>svg]:h-auto [&>svg]:w-full" dangerouslySetInnerHTML={{ __html: qr.svg }} />
                 <p className="mt-2 text-center text-xs text-ink-500">{qr.payee.name} · PromptPay {qr.payee.masked}</p>
               </>
             ) : (

@@ -23,7 +23,7 @@ export default async function OperatorLayout({ children, params }: { children: R
 
   return (
     <div style={{ ["--brand" as string]: op.brand_color }} className="min-h-dvh">
-      <header className="sticky top-0 z-40 border-b border-ink-100 bg-white/90 backdrop-blur">
+      <header className="sticky top-0 z-40 border-b border-ink-300/70 bg-sand-50/90 backdrop-blur">
         <div className="container-page flex h-16 items-center justify-between gap-4">
           <Link href={`/${op.slug}`} className="flex min-w-0 items-center gap-3">
             <OperatorLogo operator={op} size={36} />
@@ -37,16 +37,17 @@ export default async function OperatorLayout({ children, params }: { children: R
         </div>
       </header>
       <main>{children}</main>
-      <footer className="mt-20 border-t border-ink-100 bg-white">
-        <div className="container-page flex flex-col gap-3 py-8 text-xs text-ink-500 sm:flex-row sm:items-center sm:justify-between">
+      <footer className="mt-24 bg-ink-950 text-sand-200/80">
+        <div className="pakama h-2" />
+        <div className="container-page flex flex-col gap-3 py-8 text-xs sm:flex-row sm:items-center sm:justify-between">
           <p>
             © {new Date().getFullYear()} {op.name}
             {op.license_number && <> · Licence {op.license_number}</>}
           </p>
           <p className="flex flex-wrap gap-4">
-            <Link href="/legal/booking-terms" className="hover:text-ink-900">Booking terms</Link>
-            <Link href="/legal/privacy" className="hover:text-ink-900">Privacy</Link>
-            <span>Secure booking by <Link href="/" className="font-medium text-ink-700 hover:text-ink-950">{siteConfig.name}</Link></span>
+            <Link href="/legal/booking-terms" className="hover:text-white">Booking terms</Link>
+            <Link href="/legal/privacy" className="hover:text-white">Privacy</Link>
+            <span>Secure booking by <Link href="/" className="font-medium text-sand-50 hover:text-white">{siteConfig.name}</Link></span>
           </p>
         </div>
       </footer>
