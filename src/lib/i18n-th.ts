@@ -1,1 +1,132 @@
-export const TH: Record<string, string> = {};
+/**
+ * Thai translations for operator-facing pages. Keys are the exact English
+ * strings passed to t()/tr(); keep {slots} unchanged. Missing keys fall back
+ * to English. Please have a native speaker review before relying on wording.
+ */
+export const TH: Record<string, string> = {
+  // Navigation & layout
+  "Operator dashboard": "แดชบอร์ดผู้ประกอบการ",
+  "Overview": "ภาพรวม",
+  "Bookings": "การจอง",
+  "Calendar": "ปฏิทิน",
+  "Tours": "ทัวร์",
+  "Enquiries": "ข้อความสอบถาม",
+  "Invoices": "ใบแจ้งหนี้",
+  "Statements": "รายการสรุปยอด",
+  "Settings & payments": "ตั้งค่าและการชำระเงิน",
+  "My account": "บัญชีของฉัน",
+  "Sign out": "ออกจากระบบ",
+  "View my booking page": "ดูหน้าจองของฉัน",
+
+  // Overdue / paused banners
+  "Online booking is paused.": "ระบบจองออนไลน์ถูกระงับชั่วคราว",
+  "Customers can't book on your page until your BeyondStride invoice is paid. Tap here to pay. It reopens as soon as we confirm payment.":
+    "ลูกค้าจะจองผ่านหน้าของคุณไม่ได้จนกว่าจะชำระใบแจ้งหนี้ BeyondStride แตะที่นี่เพื่อชำระเงิน ระบบจะเปิดอีกครั้งทันทีที่เรายืนยันการชำระเงิน",
+  "You have an overdue invoice.": "คุณมีใบแจ้งหนี้ที่เกินกำหนดชำระ",
+  "Please pay {numbers} to keep your booking page open. Tap here to pay by PromptPay.":
+    "กรุณาชำระ {numbers} เพื่อให้หน้าจองของคุณเปิดใช้งานต่อ แตะที่นี่เพื่อชำระผ่านพร้อมเพย์",
+
+  // Overview
+  "Your bookings at a glance": "สรุปการจองของคุณ",
+  "Sales this month": "ยอดขายเดือนนี้",
+  "Total sales": "ยอดขายรวม",
+  "Fees owed": "ค่าธรรมเนียมค้างชำระ",
+  "Next 14 days": "14 วันข้างหน้า",
+  "Upcoming bookings": "การจองที่กำลังจะมาถึง",
+  "No upcoming bookings yet.": "ยังไม่มีการจองที่กำลังจะมาถึง",
+  "{n} paid bookings": "ชำระแล้ว {n} รายการ",
+  "{n} guests": "{n} คน",
+  "{n} PromptPay payment(s) reported. Check your bank account and confirm":
+    "มีการแจ้งชำระผ่านพร้อมเพย์ {n} รายการ กรุณาตรวจสอบบัญชีธนาคารแล้วกดยืนยัน",
+  "Came from": "มาจาก",
+  "Your own customers (direct)": "ลูกค้าของคุณเอง (โดยตรง)",
+  "BeyondStride ads": "โฆษณาของ BeyondStride",
+
+  // Bookings list
+  "All bookings": "การจองทั้งหมด",
+  "All statuses": "ทุกสถานะ",
+  "Name, email, phone, reference": "ชื่อ อีเมล เบอร์โทร หรือเลขอ้างอิง",
+  "Tour date from": "วันทัวร์ตั้งแต่",
+  "Tour date to": "วันทัวร์ถึง",
+  "Filter": "กรอง",
+  "Export CSV": "ส่งออก CSV",
+  "{n} shown": "แสดง {n} รายการ",
+  "No bookings found.": "ไม่พบการจอง",
+  "Booking": "การจอง",
+  "Booked": "วันที่จอง",
+  "Tour": "ทัวร์",
+  "Tour date": "วันทัวร์",
+  "Date": "วันที่",
+  "Guests": "จำนวนผู้เข้าร่วม",
+  "Total": "ยอดรวม",
+  "Status": "สถานะ",
+  "Payment": "การชำระเงิน",
+  "Action": "การดำเนินการ",
+  "View": "ดู",
+  "Active": "ใช้งานอยู่",
+
+  // Booking detail
+  "← Bookings": "← การจอง",
+  "Trip": "ทริป",
+  "Lead guest": "ผู้ติดต่อหลัก",
+  "Country": "ประเทศ",
+  "Pickup": "จุดรับ",
+  "Note": "หมายเหตุ",
+  "Prices": "ราคา",
+  "adult": "ผู้ใหญ่",
+  "child": "เด็ก",
+  "Platform fee": "ค่าธรรมเนียมแพลตฟอร์ม",
+  "Paid by": "ชำระโดย",
+  "Card": "บัตร",
+  "Card (Stripe)": "บัตร (Stripe)",
+  "Manual": "บันทึกด้วยตนเอง",
+  "Transfer ref": "เลขอ้างอิงการโอน",
+  "Slip": "สลิป",
+  "supporting evidence only. Check your account": "ใช้เป็นหลักฐานประกอบเท่านั้น กรุณาตรวจสอบบัญชีของคุณ",
+  "{amount} paid": "ชำระแล้ว {amount}",
+  "customer paid": "ลูกค้าชำระแล้ว",
+  "No payment recorded yet.": "ยังไม่มีการบันทึกการชำระเงิน",
+  "Spots held until": "กันที่ไว้ถึง",
+  "Confirm payment received": "ยืนยันว่าได้รับเงินแล้ว",
+  "Only confirm after you've seen the money in your account. A screenshot alone isn't proof.":
+    "กรุณายืนยันหลังจากเห็นเงินเข้าบัญชีแล้วเท่านั้น ภาพหน้าจออย่างเดียวไม่ถือเป็นหลักฐาน",
+  "Amount received (THB)": "จำนวนเงินที่ได้รับ (บาท)",
+  "e.g. Seen in KBank 14:20": "เช่น เห็นยอดเข้า KBank เวลา 14:20",
+  "The money is in my account.": "เงินเข้าบัญชีของฉันแล้ว",
+  "Confirm payment": "ยืนยันการชำระเงิน",
+  "Confirming…": "กำลังยืนยัน…",
+  "Confirm {amount} is in your account? The customer will be emailed a confirmation.":
+    "ยืนยันว่ายอด {amount} เข้าบัญชีของคุณแล้วใช่ไหม ลูกค้าจะได้รับอีเมลยืนยัน",
+  "Payment not received: reject report": "ยังไม่ได้รับเงิน: ปฏิเสธการแจ้งชำระ",
+  "Check Stripe for payment": "ตรวจสอบการชำระเงินใน Stripe",
+  "Checking Stripe…": "กำลังตรวจสอบ Stripe…",
+  "Change booking": "แก้ไขการจอง",
+  "Update booking": "อัปเดตการจอง",
+  "Mark tour completed": "ทำเครื่องหมายว่าทัวร์เสร็จสิ้น",
+  "Cancel booking": "ยกเลิกการจอง",
+  "Cancel booking (unpaid)": "ยกเลิกการจอง (ยังไม่ชำระ)",
+  "Reason (kept in history)": "เหตุผล (บันทึกไว้ในประวัติ)",
+  "Mark refunded (after refunding the customer)": "ทำเครื่องหมายว่าคืนเงินแล้ว (หลังจากคืนเงินให้ลูกค้าแล้ว)",
+  "Card refunds are made in your Stripe dashboard (Payments → find {ref} → Refund). Then mark it refunded here so no fee is charged.":
+    "การคืนเงินผ่านบัตรทำได้ในแดชบอร์ด Stripe ของคุณ (Payments → ค้นหา {ref} → Refund) จากนั้นกลับมาทำเครื่องหมายว่าคืนเงินแล้วที่นี่ เพื่อไม่ให้ถูกคิดค่าธรรมเนียม",
+  "Private notes": "บันทึกส่วนตัว",
+  "Only visible to you and the admin": "เห็นได้เฉพาะคุณและผู้ดูแลระบบ",
+  "Save notes": "บันทึก",
+  "History": "ประวัติ",
+
+  // Status labels (badges, filters, history)
+  "Awaiting payment": "รอชำระเงิน",
+  "Payment reported": "แจ้งชำระแล้ว",
+  "Confirmed": "ยืนยันแล้ว",
+  "Completed": "เสร็จสิ้น",
+  "Cancelled": "ยกเลิกแล้ว",
+  "Refunded": "คืนเงินแล้ว",
+  "Expired": "หมดอายุ",
+  "Draft": "ฉบับร่าง",
+  "Live": "เปิดใช้งาน",
+  "Archived": "เก็บถาวร",
+  "Paid": "ชำระแล้ว",
+  "Overdue": "เกินกำหนด",
+  "Outstanding": "ค้างชำระ",
+  "Void": "ยกเลิก",
+};
