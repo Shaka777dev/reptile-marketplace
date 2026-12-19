@@ -11,7 +11,7 @@ import { useEffect, useState } from "react";
 const PIXEL_ID = process.env.NEXT_PUBLIC_META_PIXEL_ID ?? "";
 const GA_ID = process.env.NEXT_PUBLIC_GA_ID ?? "";
 const CONSENT_KEY = "bs_consent";
-const PRIVATE = ["/manage", "/login", "/auth", "/forgot-password"];
+const PRIVATE = ["/manage", "/k/", "/login", "/auth", "/forgot-password"];
 
 type Win = Window & {
   fbq?: ((...a: unknown[]) => void) & { callMethod?: (...a: unknown[]) => void; queue?: unknown[]; loaded?: boolean; version?: string; push?: unknown };

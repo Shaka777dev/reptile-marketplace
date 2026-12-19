@@ -2,6 +2,7 @@
 
 import { redirect } from "next/navigation";
 import { siteConfig } from "@/config/site";
+import { adminDoorEnabled, isAdminDoor } from "@/lib/admin-door";
 import { createClient } from "@/lib/supabase/server";
 import { attemptWait, clientIp, recordAttempt, waitMessage } from "@/lib/rate-limit";
 import type { ActionState } from "@/lib/types";
@@ -35,7 +36,13 @@ export async function signInAction(_prev: ActionState, formData: FormData): Prom
 
   const supabase = await createClient();
   const { data, error } = await supabase.auth.signInWithPassword({ email, password });
-  if (error || !data.user) {
+  const { data: profile } = data.user
+    ? await supabase.from("profiles").select("role").eq("id", data.user.id).single()
+    : { data: null };
+  // An admin password on the public page gets the same answer as a wrong password.
+  const wrongDoor = profile?.role === "admin" && adminDoorEnabled() && !isAdminDoor(formData.get("door"));
+  if (wrongDoor) await supabase.auth.signOut({ scope: "local" });
+  if (error || !data.user || wrongDoor) {
     await recordAttempt("login", email, ip, false);
     const left = await attemptWait("login", email, ip);
     return {
@@ -47,7 +54,6 @@ export async function signInAction(_prev: ActionState, formData: FormData): Prom
   }
   await recordAttempt("login", email, ip, true);
 
-  const { data: profile } = await supabase.from("profiles").select("role").eq("id", data.user.id).single();
   const next = safeNext(formData.get("next"));
   if (profile?.role === "admin" || profile?.role === "operator") redirect(next.startsWith("/manage") ? next : "/manage");
   await supabase.auth.signOut();

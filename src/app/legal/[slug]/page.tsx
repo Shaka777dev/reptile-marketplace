@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
+import { PageShell } from "@/components/site/chrome";
 import { siteConfig } from "@/config/site";
 import { legalPages } from "@/content/legal";
 
@@ -14,13 +14,8 @@ export default async function LegalPage({ params }: { params: Params }) {
   const page = legalPages[(await params).slug];
   if (!page) notFound();
   return (
-    <div className="min-h-dvh">
-      <header className="border-b border-ink-100 bg-white"><div className="container-page flex h-16 items-center"><Link href="/" className="font-display text-xl">{siteConfig.name}</Link></div></header>
-      <article className="container-page py-12">
-        <h1 className="mb-2 text-4xl">{page.title}</h1>
-        <p className="mb-10 text-sm text-ink-500">Last updated {page.updated}</p>
-        <div className="prose-legal">{page.body}</div>
-      </article>
-    </div>
+    <PageShell name={siteConfig.name} title={page.title} lead={`Last updated ${page.updated}`} activity="island" switcher={false}>
+      <article className="mx-auto w-full max-w-[1320px] px-[max(5vw,16px)] pb-20 pt-6"><div className="prose-legal text-[17px]">{page.body}</div></article>
+    </PageShell>
   );
 }

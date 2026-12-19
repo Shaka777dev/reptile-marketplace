@@ -22,12 +22,12 @@ export default async function OperatorLayout({ children, params }: { children: R
   const wa = whatsappLink(`Hi ${op.name}, I have a question about a booking.`, op.whatsapp ?? "");
 
   return (
-    <div style={{ ["--brand" as string]: op.brand_color }} className="min-h-dvh">
-      <header className="sticky top-0 z-40 border-b border-ink-100 bg-white/90 backdrop-blur">
+    <div style={{ ["--brand" as string]: op.brand_color, ["--brand-ink" as string]: "#fff" }} className="min-h-dvh">
+      <header className="sticky top-0 z-40 bg-brand text-white">
         <div className="container-page flex h-16 items-center justify-between gap-4">
           <Link href={`/${op.slug}`} className="flex min-w-0 items-center gap-3">
             <OperatorLogo operator={op} size={36} />
-            <span className="truncate font-display text-xl text-ink-950">{op.name}</span>
+            <span className="truncate font-display text-xl font-bold italic">{op.name}</span>
           </Link>
           {wa && (
             <a href={wa} target="_blank" rel="noopener noreferrer" className="btn btn-secondary btn-sm shrink-0">
@@ -37,16 +37,16 @@ export default async function OperatorLayout({ children, params }: { children: R
         </div>
       </header>
       <main>{children}</main>
-      <footer className="mt-20 border-t border-ink-100 bg-white">
-        <div className="container-page flex flex-col gap-3 py-8 text-xs text-ink-500 sm:flex-row sm:items-center sm:justify-between">
+      <footer className="mt-20 bg-deep text-white">
+        <div className="container-page flex flex-col gap-3 py-8 text-sm sm:flex-row sm:items-center sm:justify-between">
           <p>
             © {new Date().getFullYear()} {op.name}
             {op.license_number && <> · Licence {op.license_number}</>}
           </p>
           <p className="flex flex-wrap gap-4">
-            <Link href="/legal/booking-terms" className="hover:text-ink-900">Booking terms</Link>
-            <Link href="/legal/privacy" className="hover:text-ink-900">Privacy</Link>
-            <span>Secure booking by <Link href="/" className="font-medium text-ink-700 hover:text-ink-950">{siteConfig.name}</Link></span>
+            <Link href="/legal/booking-terms" className="hover:underline">Booking terms</Link>
+            <Link href="/legal/privacy" className="hover:underline">Privacy</Link>
+            <span>Secure booking by <Link href="/" className="font-semibold underline">{siteConfig.name}</Link></span>
           </p>
         </div>
       </footer>

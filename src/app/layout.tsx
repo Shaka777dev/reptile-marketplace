@@ -1,12 +1,12 @@
 import type { Metadata, Viewport } from "next";
-import { DM_Serif_Display, Inter, Noto_Sans_Thai } from "next/font/google";
+import { Anuphan, Kanit } from "next/font/google";
 import { Analytics } from "@/components/site/analytics";
 import { siteConfig } from "@/config/site";
 import "./globals.css";
 
-const display = DM_Serif_Display({ subsets: ["latin"], weight: "400", variable: "--font-display-face", display: "swap" });
-const sans = Inter({ subsets: ["latin"], variable: "--font-sans-face", display: "swap" });
-const thai = Noto_Sans_Thai({ subsets: ["thai"], variable: "--font-thai-face", display: "swap" });
+// Both families are drawn for Thai and Latin together, so the two languages match.
+const display = Kanit({ subsets: ["latin", "thai"], weight: ["600", "700", "800"], style: ["normal", "italic"], variable: "--font-display-face", display: "swap" });
+const sans = Anuphan({ subsets: ["latin", "thai"], variable: "--font-sans-face", display: "swap" });
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteConfig.url),
@@ -14,11 +14,11 @@ export const metadata: Metadata = {
   description: siteConfig.description,
 };
 
-export const viewport: Viewport = { themeColor: "#fbfaf7", width: "device-width", initialScale: 1 };
+export const viewport: Viewport = { themeColor: "#005a6b", width: "device-width", initialScale: 1 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${display.variable} ${sans.variable} ${thai.variable}`}>
+    <html lang="en" className={`${display.variable} ${sans.variable}`}>
       <body className="min-h-dvh">{children}<Analytics /></body>
     </html>
   );

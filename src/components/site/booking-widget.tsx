@@ -70,7 +70,7 @@ export function BookingWidget(props: {
         <span className="text-sm font-semibold">{monthLabel}</span>
         <button type="button" className="btn btn-ghost btn-sm" disabled={loading} onClick={() => loadMonth(addMonths(month, 1))} aria-label="Next month">›</button>
       </div>
-      <div className="grid grid-cols-7 gap-1 text-center text-[11px] font-medium uppercase text-ink-500">
+      <div className="grid grid-cols-7 gap-1 text-center text-[11px] font-medium text-ink-500">
         {["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"].map((d) => <span key={d} className="py-1">{d}</span>)}
       </div>
       <div className={`grid grid-cols-7 gap-1 ${loading ? "opacity-50" : ""}`}>

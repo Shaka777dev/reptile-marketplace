@@ -34,7 +34,7 @@ export function JoinForm({ token, lang = "en" }: { token: string; lang?: Lang })
       </div>
 
       <fieldset className="space-y-4">
-        <legend className="mb-2 text-lg font-semibold">{tr("Your business")}</legend>
+        <legend className="mb-3 font-display text-2xl font-semibold">{tr("Your business")}</legend>
         <div>
           <label className="label" htmlFor="business_name">{tr("Business name")}</label>
           <input className="input" id="business_name" name="business_name" required maxLength={120} autoComplete="organization" />
@@ -56,7 +56,7 @@ export function JoinForm({ token, lang = "en" }: { token: string; lang?: Lang })
           <p className="label">{tr("What do you offer?")}</p>
           <div className="grid gap-2 sm:grid-cols-2">
             {ACTIVITIES.map(([k, label]) => (
-              <label key={k} className="flex items-center gap-2 text-sm"><input type="checkbox" className="checkbox" name="activities" value={k} /> {tr(label)}</label>
+              <label key={k} className="flex min-h-11 items-center gap-3 rounded-lg bg-sand-50 px-3 text-[15px] has-checked:bg-sunny"><input type="checkbox" className="checkbox" name="activities" value={k} /> {tr(label)}</label>
             ))}
           </div>
         </div>
@@ -74,7 +74,7 @@ export function JoinForm({ token, lang = "en" }: { token: string; lang?: Lang })
       </fieldset>
 
       <fieldset className="space-y-4">
-        <legend className="mb-2 text-lg font-semibold">{tr("Contact")}</legend>
+        <legend className="mb-3 font-display text-2xl font-semibold">{tr("Contact")}</legend>
         <div className="grid gap-4 sm:grid-cols-2">
           <div>
             <label className="label" htmlFor="contact_name">{tr("Your name")}</label>
@@ -97,16 +97,16 @@ export function JoinForm({ token, lang = "en" }: { token: string; lang?: Lang })
       </fieldset>
 
       <fieldset className="space-y-4">
-        <legend className="mb-1 text-lg font-semibold">{tr("Documents")}</legend>
+        <legend className="mb-1 font-display text-2xl font-semibold">{tr("Documents")}</legend>
         <p className="text-sm text-ink-500">{tr("We only work with licensed operators. Files are stored privately and only our team can see them. PDF, JPG or PNG, max 5 MB each.")}</p>
         <div className="grid gap-4 sm:grid-cols-2">
           <div>
             <label className="label" htmlFor="licence_file">{tr("Tour business licence")}</label>
-            <input className="input file:mr-3 file:rounded-full file:border-0 file:bg-ink-100 file:px-3 file:py-1 file:text-xs" id="licence_file" name="licence_file" type="file" required accept="application/pdf,image/jpeg,image/png,image/webp" />
+            <input className="input file:mr-3 file:rounded-md file:border-0 file:bg-ink-100 file:px-3 file:py-1 file:text-xs" id="licence_file" name="licence_file" type="file" required accept="application/pdf,image/jpeg,image/png,image/webp" />
           </div>
           <div>
             <label className="label" htmlFor="insurance_file">{tr("Insurance certificate")} <span className="font-normal text-ink-500">{tr("(if you have it)")}</span></label>
-            <input className="input file:mr-3 file:rounded-full file:border-0 file:bg-ink-100 file:px-3 file:py-1 file:text-xs" id="insurance_file" name="insurance_file" type="file" accept="application/pdf,image/jpeg,image/png,image/webp" />
+            <input className="input file:mr-3 file:rounded-md file:border-0 file:bg-ink-100 file:px-3 file:py-1 file:text-xs" id="insurance_file" name="insurance_file" type="file" accept="application/pdf,image/jpeg,image/png,image/webp" />
           </div>
         </div>
       </fieldset>

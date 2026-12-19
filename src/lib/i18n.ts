@@ -1,4 +1,5 @@
 import { TH } from "./i18n-th";
+import { LANG_COOKIE } from "./lang-cookie";
 
 /**
  * Tiny translation helper for operator-facing pages. Strings are written in
@@ -7,7 +8,7 @@ import { TH } from "./i18n-th";
  * filled from `vars`.
  */
 export type Lang = "en" | "th";
-export const LANG_COOKIE = "lang";
+export { LANG_COOKIE };
 
 export function t(lang: Lang, text: string, vars?: Record<string, string | number>): string {
   let out = lang === "th" ? (TH[text] ?? text) : text;

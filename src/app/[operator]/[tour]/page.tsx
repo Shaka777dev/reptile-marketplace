@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { BookingWidget } from "@/components/site/booking-widget";
 import { Gallery } from "@/components/site/gallery";
+import { StorageImage } from "@/components/site/tour-image";
 import { Badge } from "@/components/ui/badge";
 import { IconCheck, IconClock, IconPin, IconUsers } from "@/components/ui/icons";
 import { addDays, bangkokToday, formatTHB, lines, weekdayShort } from "@/lib/format";
@@ -52,7 +53,7 @@ export default async function TourPage({ params }: { params: Params }) {
         <div className="min-w-0 space-y-8">
           <div className="space-y-3">
             {tour.category && <p className="eyebrow">{tour.category}</p>}
-            <h1 className="text-3xl leading-tight sm:text-4xl">{tour.title}</h1>
+            <h1 className="text-4xl leading-tight sm:text-5xl">{tour.title}</h1>
             {tour.summary && <p className="text-lg text-ink-700">{tour.summary}</p>}
             <div className="flex flex-wrap gap-x-5 gap-y-2 text-sm text-ink-700">
               {tour.duration_text && <span className="inline-flex items-center gap-1.5"><IconClock className="size-4 text-brand" /> {tour.duration_text}</span>}
@@ -62,7 +63,7 @@ export default async function TourPage({ params }: { params: Params }) {
             </div>
           </div>
 
-          <Gallery images={images} fallbackAlt={tour.title} />
+          {images.length > 0 ? <Gallery images={images} /> : <StorageImage path={null} alt={tour.title} about={`${tour.category ?? ""} ${tour.title}`} className="aspect-[16/10] rounded-xl" />}
 
           {/* Booking widget sits here on mobile */}
           <div className="lg:hidden">

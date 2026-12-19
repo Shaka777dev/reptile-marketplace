@@ -1,13 +1,12 @@
 "use client";
 import Image from "next/image";
 import { useState } from "react";
-import { StorageImage } from "./tour-image";
 
 type Img = { id: string; url: string; alt: string };
 
-export function Gallery({ images, fallbackAlt }: { images: Img[]; fallbackAlt: string }) {
+export function Gallery({ images }: { images: Img[] }) {
   const [active, setActive] = useState(0);
-  if (images.length === 0) return <StorageImage path={null} alt={fallbackAlt} className="aspect-[4/3] rounded-2xl" />;
+  if (images.length === 0) return null; // the page shows a drawing instead
   const current = images[Math.min(active, images.length - 1)];
   return (
     <div className="space-y-3">

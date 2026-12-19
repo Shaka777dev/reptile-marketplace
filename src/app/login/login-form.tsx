@@ -7,13 +7,14 @@ import { SubmitButton } from "@/components/ui/submit-button";
 import { useKeepFormValues } from "@/components/ui/use-keep-form-values";
 import { translator, type Lang } from "@/lib/i18n";
 
-export function LoginForm({ next, lang = "en" }: { next?: string; lang?: Lang }) {
+export function LoginForm({ next, lang = "en", door }: { next?: string; lang?: Lang; door?: string }) {
   const tr = translator(lang);
   const [state, action] = useActionState(signInAction, null);
   const { formRef, onSubmit } = useKeepFormValues(state);
   return (
     <form ref={formRef} onSubmit={onSubmit} action={action} className="space-y-4">
       <input type="hidden" name="next" value={next ?? ""} />
+      {door && <input type="hidden" name="door" value={door} />}
       <div>
         <label className="label" htmlFor="email">{tr("Email")}</label>
         <input className="input" id="email" name="email" type="email" autoComplete="email" required />
@@ -21,7 +22,7 @@ export function LoginForm({ next, lang = "en" }: { next?: string; lang?: Lang })
       <div>
         <div className="flex items-baseline justify-between">
           <label className="label" htmlFor="password">{tr("Password")}</label>
-          <Link href="/forgot-password" className="text-xs text-ink-500 hover:text-ink-950">{tr("Forgot password?")}</Link>
+          <Link href="/forgot-password" className="text-sm text-ink-500 underline hover:text-ink-950">{tr("Forgot password?")}</Link>
         </div>
         <input className="input" id="password" name="password" type="password" autoComplete="current-password" required />
       </div>

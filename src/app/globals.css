@@ -1,22 +1,20 @@
 @import "tailwindcss";
 
 @theme {
-  --color-ink-950: #0b1215;
-  --color-ink-900: #111b20;
-  --color-ink-700: #33434b;
-  --color-ink-500: #64748b;
-  --color-ink-300: #cbd5e1;
-  --color-ink-100: #eef2f4;
-  --color-sand-50: #fbfaf7;
-  --color-sand-100: #f5f2ec;
-  --color-sand-200: #ebe5d9;
-  --color-sea-500: #0f766e;
-  --color-sea-600: #0d6560;
-  --color-sea-50: #ecfdf9;
-  --color-sun-500: #f59e0b;
+  --color-ink-950: #06262e;
+  --color-ink-900: #0c2f38;
+  --color-ink-700: #27454e;
+  --color-ink-500: #4c666e;
+  --color-ink-300: #b4cdd0;
+  --color-ink-100: #e3efee;
+  --color-sand-50: #f4f9f9;
+  --color-sand-100: #e9f2f2;
+  --color-deep: #005a6b;
+  --color-sunny: #ffd23c;
+  --color-sea-500: #007787;
   --color-danger: #dc2626;
-  --font-display: var(--font-display-face), var(--font-thai-face), ui-serif, Georgia, serif;
-  --font-sans: var(--font-sans-face), var(--font-thai-face), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-display-face), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-sans-face), ui-sans-serif, system-ui, sans-serif;
 }
 
 @keyframes fade-up {
@@ -26,34 +24,35 @@
 
 @layer base {
   html { -webkit-tap-highlight-color: transparent; }
-  body { @apply bg-sand-50 text-ink-900 font-sans antialiased; }
-  h1, h2, h3 { @apply font-display tracking-tight text-ink-950; }
-  :focus-visible { outline: 2px solid var(--brand, #0f766e); outline-offset: 2px; }
+  body { @apply bg-white text-ink-900 font-sans antialiased; }
+  h1, h2, h3 { @apply font-display font-semibold text-ink-950; }
+  h1 { @apply font-bold italic tracking-tight; }
+  :focus-visible { outline: 2px solid var(--brand, #007787); outline-offset: 2px; }
 }
 
 /* Operator brand colour — set --brand on a wrapper (defaults to sea green). */
-@utility bg-brand { background-color: var(--brand, #0f766e); }
-@utility text-brand { color: var(--brand, #0f766e); }
-@utility border-brand { border-color: var(--brand, #0f766e); }
-@utility ring-brand { --tw-ring-color: var(--brand, #0f766e); }
-@utility bg-brand-soft { background-color: color-mix(in srgb, var(--brand, #0f766e) 10%, white); }
+@utility bg-brand { background-color: var(--brand, #007787); }
+@utility text-brand { color: var(--brand, #007787); }
+@utility border-brand { border-color: var(--brand, #007787); }
+@utility ring-brand { --tw-ring-color: var(--brand, #007787); }
+@utility bg-brand-soft { background-color: color-mix(in srgb, var(--brand, #007787) 10%, white); }
 
 @layer components {
   .container-page { @apply mx-auto w-full max-w-6xl px-4 sm:px-6 lg:px-8; }
-  .eyebrow { @apply text-xs font-semibold uppercase tracking-[0.18em] text-brand; }
-  .btn { @apply inline-flex items-center justify-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold transition duration-150 disabled:cursor-not-allowed disabled:opacity-50; }
-  .btn-primary { @apply bg-brand text-white shadow-sm hover:brightness-110; }
+  .eyebrow { @apply text-sm font-semibold text-brand; }
+  .btn { @apply inline-flex items-center justify-center gap-2 rounded-lg px-5 py-2.5 text-sm font-semibold transition duration-150 disabled:cursor-not-allowed disabled:opacity-50; }
+  .btn-primary { background-color: var(--brand, #ff5a1f); color: var(--brand-ink, #06262e); @apply hover:brightness-110; }
   .btn-secondary { @apply border border-ink-300 bg-white text-ink-900 hover:border-ink-500; }
   .btn-ghost { @apply text-ink-700 hover:bg-ink-100; }
   .btn-danger { @apply border border-danger/40 bg-white text-danger hover:bg-danger/5; }
   .btn-sm { @apply px-3.5 py-1.5 text-xs; }
-  .card { @apply rounded-2xl border border-ink-100 bg-white shadow-[0_1px_2px_rgba(0,0,0,0.04)]; }
+  .card { @apply rounded-xl border border-ink-300/70 bg-white; }
   .label { @apply mb-1.5 block text-sm font-medium text-ink-900; }
   .hint { @apply mt-1 text-xs text-ink-500; }
-  .input { @apply w-full rounded-xl border border-ink-300 bg-white px-3.5 py-2.5 text-sm text-ink-950 placeholder:text-ink-500 transition focus:border-brand focus:outline-none focus:ring-2 focus:ring-black/5; }
-  .checkbox { @apply size-4 rounded border-ink-300; accent-color: var(--brand, #0f766e); }
+  .input { @apply min-h-12 w-full rounded-lg border border-ink-300 bg-white px-3.5 py-2.5 text-base text-ink-950 placeholder:text-ink-500 transition focus:border-brand focus:outline-none focus:ring-2 focus:ring-black/5; }
+  .checkbox { @apply size-4 rounded border-ink-300; accent-color: var(--brand, #007787); }
   .table { @apply w-full text-left text-sm; }
-  .table th { @apply border-b border-ink-100 px-3 py-2.5 text-xs font-semibold uppercase tracking-wider text-ink-500; }
+  .table th { @apply border-b border-ink-100 px-3 py-2.5 text-sm font-semibold text-ink-500; }
   .table td { @apply border-b border-ink-100 px-3 py-3 align-top; }
   .table tr:hover td { @apply bg-sand-50; }
   .prose-legal { @apply max-w-3xl space-y-4 leading-relaxed text-ink-700; }

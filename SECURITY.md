@@ -18,6 +18,10 @@ up to date when you change anything below.
   grants it explicitly.
 
 ## Sign-in
+- The administrator signs in at a private address, `/k/{ADMIN_LOGIN_KEY}`. Once
+  that setting exists, an admin password on the public `/login` page gets the
+  same answer as a wrong password. The address is an extra layer, not a
+  replacement for a strong password. Change the setting if it ever leaks.
 - Passwords are hashed by Supabase Auth (bcrypt). Rules: 10+ characters with a
   letter and a number.
 - Limiter (`auth_attempts` table): 5 wrong passwords per email / 30 per IP in

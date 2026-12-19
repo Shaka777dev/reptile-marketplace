@@ -47,17 +47,17 @@ export default async function ManageLayout({ children }: { children: React.React
 
   return (
     <div className="min-h-dvh lg:grid lg:grid-cols-[240px_1fr]">
-      <aside className="border-b border-ink-100 bg-white p-4 lg:sticky lg:top-0 lg:h-dvh lg:border-b-0 lg:border-r">
+      <aside className="bg-deep p-4 text-white lg:sticky lg:top-0 lg:h-dvh lg:overflow-y-auto">
         <div className="mb-4 lg:mb-8">
-          <p className="font-display text-xl leading-tight">{op?.name ?? siteConfig.name}</p>
-          <p className="text-xs uppercase tracking-widest text-ink-500">{m.isAdmin ? "Administrator" : tr("Operator dashboard")}</p>
+          <p className="font-display text-xl font-bold italic leading-tight">{op?.name ?? siteConfig.name}</p>
+          <p className="text-sm">{m.isAdmin ? "Administrator" : tr("Operator dashboard")}</p>
         </div>
         <ManageNav items={items} />
-        <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-ink-100 pt-4 text-xs text-ink-500 lg:mt-6 lg:block lg:space-y-2 lg:pt-6">
+        <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-white/25 pt-4 text-sm lg:mt-6 lg:block lg:space-y-2 lg:pt-6">
           <LangSwitch lang={lang} />
           <p className="hidden truncate lg:block">{m.email}</p>
-          {op?.slug && <Link href={`/${op.slug}`} target="_blank" className="block hover:text-ink-950">{tr("View my booking page")} ↗</Link>}
-          <form action="/auth/signout" method="post"><button className="hover:text-ink-950">{tr("Sign out")}</button></form>
+          {op?.slug && <Link href={`/${op.slug}`} target="_blank" className="block hover:underline">{tr("View my booking page")} ↗</Link>}
+          <form action="/auth/signout" method="post"><button className="hover:underline">{tr("Sign out")}</button></form>
         </div>
       </aside>
       <main className="min-w-0 p-4 sm:p-8">

@@ -44,7 +44,7 @@ export default async function BookPage({ params, searchParams }: Props) {
       <div className="grid gap-8 md:grid-cols-[1fr_1.3fr]">
         <aside className="h-fit space-y-4 md:sticky md:top-24 md:order-2">
           <div className="card overflow-hidden">
-            <StorageImage path={tour.images[0]?.storage_path} alt={tour.title} className="aspect-[16/9]" />
+            <StorageImage path={tour.images[0]?.storage_path} alt={tour.title} about={`${tour.category ?? ""} ${tour.title}`} className="aspect-[16/9]" />
             <div className="space-y-2 p-5 text-sm">
               <p className="font-display text-xl text-ink-950">{tour.title}</p>
               <p className="text-ink-700">{formatDay(date, { weekday: "long", day: "numeric", month: "long", year: "numeric" })}</p>
