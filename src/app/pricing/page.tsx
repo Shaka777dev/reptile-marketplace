@@ -33,12 +33,12 @@ export default async function PricingPage() {
     const questions: [string, string][] = [
         [tr("Do I pay anything if I get no bookings?"), tr("No. On {plan} you only pay when a customer has paid you.", { plan: PLANS.starter.name })],
         [tr("How do I pay you?"), tr("You get one invoice at the start of each month for the month before, payable within {days} days by PromptPay. Scan the QR code in your dashboard.", { days: INVOICE_DUE_DAYS })],
-        [tr("What counts as a booking from your ads?"), tr("A booking made within {days} days of a customer clicking an ad we paid for. Bookings from your own Facebook page, Google listing, hotels, Klook or repeat customers are always at your plan rate.", { days: AD_WINDOW_DAYS })],
+        [tr("What counts as a booking from your ads?"), tr("A booking made within {days} days of a customer clicking an ad we paid for. Bookings from your own Facebook page, Google listing, hotels, other websites or repeat customers are always at your plan rate.", { days: AD_WINDOW_DAYS })],
         [tr("What about refunds?"), tr("If you refund a booking in full before it's invoiced, there's no fee on it.")],
         [tr("Can I change plans?"), tr("Yes, any time. Message us and we'll switch you from the next booking.")],
         [tr("What do I need to join?"), tr("A valid tourism licence and insurance for your activities in Thailand.")],
     ];
-    return <PageShell name={siteConfig.name} lang={lang} title={tr("Pay when you get paid.")} activity="market" lead={tr("No setup fee and no contract. Start free and only pay a small fee on bookings that are paid. Bookings from Klook and other websites typically cost 20–30%. Yours cost {rate}% or less.", { rate: PLANS.starter.rate })}>
+    return <PageShell name={siteConfig.name} lang={lang} title={tr("Pay when you get paid.")} activity="island" lead={tr("No setup fee and no contract. Start free, then pay {rate}% only when a customer has paid you.", { rate: PLANS.starter.rate })}>
     <section className={`${wrap} grid gap-x-16 gap-y-12 pb-16 pt-4 md:grid-cols-2`}>
       <div className="border-t-[5px] border-sea-500 pt-6">
         <h2 className="text-3xl">{PLANS.starter.name}</h2>
@@ -86,7 +86,7 @@ export default async function PricingPage() {
             <span className="text-lg">{tr("only on bookings our ads bring you")}</span>
           </p>
         </div>
-        <Points items={["No cost unless a customer from our ads books and pays", "Every booking from our ads is marked in your dashboard", "Your other bookings stay at your plan rate", "About half what the big booking websites charge"].map((t) => tr(t))} />
+        <Points items={["No cost unless a customer from our ads books and pays", "Every booking from our ads is marked in your dashboard", "Your other bookings stay at your plan rate"].map((t) => tr(t))} />
       </div>
     </section>
     <section className={`${wrap} py-20`}>

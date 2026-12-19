@@ -59,8 +59,8 @@
 @media(max-width:560px){.over>main{padding-top:130px}}
 
 /* Islands: a living photo. The canvas fills the header; the seats ride on the boat. */
-.hp .hero.on-island:not(.slim){background:#0a5b72;min-height:min(100svh,980px)}
-.hp .hero.on-island:not(.slim) .ripples,.hp .hero.on-island:not(.slim).sea-on .shore,.hp .hero.on-island:not(.slim).sea-on .live-boat{display:none}
+.hp .hero.on-island{background:#0a5b72;min-height:min(100svh,980px)}
+.hp .hero.on-island .ripples,.hp .hero.on-island.sea-on .shore,.hp .hero.on-island.sea-on .live-boat{display:none}
 .hp .live{height:clamp(230px,25vw,350px)}
 .hp .live-sea{position:absolute;inset:0;width:100%;height:100%;z-index:-1;opacity:0;transition:opacity .5s}
 .hp .sea-on .live-sea{opacity:1}
@@ -97,3 +97,7 @@
 .hp .lit .say :is(h1,p){text-shadow:0 1px 16px #0009}.hp .lit .acts .cta{text-shadow:none}
 .hp .lit .desk{box-shadow:0 22px 50px -14px #000a}
 @media(max-width:860px){.hp .photo{height:82vw;border-radius:0}.hp .places{width:100%;margin-bottom:10px}.hp .lit .sea{margin:6px 0 0!important}}
+/* Inside pages: the same living scenes, in a shorter header. */
+.hp .hero.slim{min-height:0}
+.hp .slim .say{padding-block:clamp(14px,3vw,44px) 0}
+.hp .slim .sea{margin:0!important;padding-bottom:clamp(64px,8vw,120px)}

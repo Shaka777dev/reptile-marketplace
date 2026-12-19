@@ -3,6 +3,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import type { ReactNode } from "react";
 import { COPY } from "@/components/home/copy";
+import { LiveScene } from "@/components/home/live-scene";
 import { PhotoScene } from "@/components/home/photo-scene";
 import "@/components/home/home.css";
 import type { Kind, Scene } from "@/config/scenes";
@@ -63,14 +64,19 @@ export function Foot({ name, lang = "en", year }: { name: string; lang?: Lang; y
   </footer>;
 }
 const YEAR = () => new Date().getFullYear();
-/** Inside pages: a coloured band with the page title, then the page's own content on white. */
+/** Inside pages: the same living scene as the homepage in a shorter header, then the page's own content on white. */
 export function PageShell({ name, lang, title, lead, activity = "island", switcher, children }: { name: string; lang?: Lang; title: string; lead?: string; activity?: Scene; switcher?: boolean; children: ReactNode }) {
     return <div className="min-h-dvh bg-white" lang={lang}>
     <div className="hp" lang={lang}>
-      <div className={`hero slim on-${activity}`}>
+      <div className={`hero slim on-${activity}${activity === "island" ? "" : " lit"}`}>
         <Ripples />
         <TopBar name={name} lang={lang} switcher={switcher} />
         <div className="wrap say"><h1>{title}</h1>{lead && <p className="sub">{lead}</p>}</div>
+        <div className="wrap"><div className="sea" aria-hidden="true">
+          {activity === "island"
+            ? <LiveScene taken={9} held={0} arrivals={false} label="" />
+            : <PhotoScene kind={activity} taken={9} />}
+        </div></div>
         <Shore />
       </div>
     </div>
@@ -78,7 +84,7 @@ export function PageShell({ name, lang, title, lead, activity = "island", switch
     <div className="hp"><Foot name={name} lang={lang} year={YEAR()} /></div>
   </div>;
 }
-/** Sign-in, password and message pages: one card over a living photo. */
+/** Sign-in, password and message pages: one card over a moving scene. */
 export function CardShell({ name, lang, activity = "dive", switcher, bare, wide, children }: { name: string; lang?: Lang; activity?: Kind; switcher?: boolean; bare?: boolean; wide?: boolean; children: ReactNode }) {
     return <div className="over" lang={lang}>
     <div className="hp" lang={lang}>
