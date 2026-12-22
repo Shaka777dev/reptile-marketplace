@@ -97,10 +97,6 @@
   /* Phuang malai: a marigold garland hung from the top edge of a block. */
   .garland { position: absolute; inset: 0 0 auto; height: 99px; pointer-events: none; background: url("/images/thai/garland.svg") center top / 228px auto repeat-x; }
   @media (min-width: 768px) { .garland { height: 148px; background-size: 342px auto; } }
-
-  /* A photo under a Thai gabled roof. */
-  .gable { position: relative; aspect-ratio: 33 / 50; background: var(--roof, #c81552); -webkit-mask: url("/images/thai/gable.svg") 0 0 / 100% 100%; mask: url("/images/thai/gable.svg") 0 0 / 100% 100%; }
-  .gable > img { -webkit-mask: url("/images/thai/gable-inner.svg") 0 0 / 100% 100%; mask: url("/images/thai/gable-inner.svg") 0 0 / 100% 100%; }
 }
 
 /* Thai stacks marks above and below the letters, so headings need more room and no tightening. */

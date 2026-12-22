@@ -1,6 +1,6 @@
 "use client";
 import { useState } from "react";
-import { Gable } from "@/components/site/chrome";
+import { Shot } from "@/components/site/chrome";
 import { IconCheck } from "@/components/ui/icons";
 import { GROUND, SCENES, type Scene } from "@/config/scenes";
 import type { Lang } from "@/lib/i18n";
@@ -25,12 +25,12 @@ export function ActivityPicker({ lang, activity, onActivity }: { lang: Lang; act
         <h2 className="display text-2xl md:text-3xl">{c.try}</h2>
         <a href="#contact" className="link text-[15px]">{c.other}</a>
       </div>
-      <div role="group" aria-label={c.try} className="-mx-5 mt-5 flex snap-x scroll-px-5 gap-3 overflow-x-auto px-5 pt-1 pb-3 sm:-mx-8 sm:scroll-px-8 sm:px-8 lg:mx-0 lg:grid lg:grid-cols-11 lg:overflow-visible lg:px-0">
+      <div role="group" aria-label={c.try} className="-mx-5 mt-5 flex snap-x scroll-px-5 gap-3 overflow-x-auto px-5 pt-1.5 pb-3 sm:-mx-8 sm:scroll-px-8 sm:px-8 lg:mx-0 lg:grid lg:grid-cols-11 lg:overflow-visible lg:px-0">
         {SCENES.map((a) => {
           const on = a === activity;
           return (
-            <button key={a} type="button" aria-pressed={on} onClick={() => onActivity(a)} className="group w-[86px] shrink-0 snap-start rounded-md text-center lg:w-auto">
-              <Gable of={a} decorative sizes="220px" roof={on ? "#c81552" : "#dbc4d0"} />
+            <button key={a} type="button" aria-pressed={on} onClick={() => onActivity(a)} className="group w-[86px] shrink-0 snap-start rounded-xl text-center lg:w-auto">
+              <Shot of={a} decorative sizes="160px" className={`aspect-square rounded-xl ${on ? "ring-[3px] ring-hibiscus ring-offset-2" : ""}`} />
               <span className={`mt-2 block text-[15px] ${on ? "font-semibold text-hibiscus" : "text-ink-700 group-hover:text-ink-950"}`}>{c.acts[a].tab}</span>
             </button>
           );

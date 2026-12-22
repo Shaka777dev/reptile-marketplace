@@ -42,7 +42,7 @@ export default async function PricingPage() {
         [tr("What do I need to join?"), tr("A valid tourism licence and insurance for your activities in Thailand.")],
     ];
     return (
-      <PageShell name={siteConfig.name} lang={lang} title={tr("Pay when you get paid.")} activity="market" lead={tr("No setup fee and no contract. Start free, then pay {rate}% only when a customer has paid you.", { rate: PLANS.starter.rate })}>
+      <PageShell name={siteConfig.name} lang={lang} title={tr("Pay when you get paid.")} ground="bg-lotus" lead={tr("No setup fee and no contract. Start free, then pay {rate}% only when a customer has paid you.", { rate: PLANS.starter.rate })}>
         <section className="container-page grid gap-6 py-14 md:grid-cols-2 md:gap-8 md:py-24">
           <div className="rounded-2xl bg-mango p-6 sm:p-10">
             <h2 className="display text-3xl">{PLANS.starter.name}</h2>

@@ -1,9 +1,9 @@
 "use client";
 import Link from "next/link";
 import { useEffect, useState, type ReactNode } from "react";
-import { Foot, Gable, saveLang, Shot, TopBar } from "@/components/site/chrome";
+import { Foot, saveLang, Shot, TopBar } from "@/components/site/chrome";
 import { EnquiryForm } from "@/components/site/enquiry-form";
-import { GROUND, SCENES, type Scene } from "@/config/scenes";
+import { GROUND, type Scene } from "@/config/scenes";
 import type { Lang } from "@/lib/i18n";
 import { LANG_COOKIE } from "@/lib/lang-cookie";
 import { ActivityPicker, BookingDemo } from "./booking-demo";
@@ -28,8 +28,6 @@ export function HomePage({ name, wa, starter, pro, year, operators }: { name: st
   const c = COPY[lang];
   const [activity, setActivity] = useState<Scene>("island");
   const act = c.acts[activity];
-  const at = SCENES.indexOf(activity);
-  const beside = [SCENES[(at + SCENES.length - 1) % SCENES.length], SCENES[(at + 1) % SCENES.length]];
 
   return (
     <div lang={lang}>
@@ -37,7 +35,7 @@ export function HomePage({ name, wa, starter, pro, year, operators }: { name: st
       <main>
         <section className={`yam overflow-hidden text-ink-950 transition-colors duration-300 ${GROUND[activity]}`}>
           <div className="garland" />
-          <div className="container-page grid gap-x-10 lg:grid-cols-[minmax(0,1fr)_auto]">
+          <div className="container-page grid gap-x-14 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
             <div className="pt-28 pb-10 md:pt-40 lg:self-center lg:pb-16">
               {/* Room for the longest headline, so the page doesn't jump when the activity changes. */}
               <h1 className="flex min-h-[3.4em] items-end text-[2.55rem] sm:text-6xl lg:text-[3.3rem] [&:lang(th)]:min-h-[2.7em] [&:lang(th)]:text-[2.2rem] sm:[&:lang(th)]:text-5xl"><span><Phrases lang={lang}>{act.h1}</Phrases></span></h1>
@@ -48,11 +46,7 @@ export function HomePage({ name, wa, starter, pro, year, operators }: { name: st
               </p>
               <p className="mt-4 text-[15px]">{fill(c.free, { rate: starter.rate })}</p>
             </div>
-            <div className="-mx-5 flex items-end justify-center gap-3 overflow-hidden sm:-mx-8 sm:gap-4 lg:mx-0 lg:justify-end lg:overflow-visible lg:pt-32">
-              <Gable of={beside[0]} decorative priority roof="#fffdf6" sizes="380px" className="-mb-px w-[118px] shrink-0 sm:w-[132px] lg:hidden xl:block" />
-              <Gable of={activity} lang={lang} priority sizes="(min-width: 640px) 760px, 500px" className="-mb-px w-[212px] shrink-0 sm:w-[322px]" />
-              <Gable of={beside[1]} decorative priority roof="#fffdf6" sizes="380px" className="-mb-px w-[118px] shrink-0 sm:w-[132px] lg:hidden xl:block" />
-            </div>
+            <Shot of={activity} lang={lang} priority sizes="(min-width: 1024px) 600px, 100vw" className="mb-12 aspect-[4/3] rounded-2xl lg:mt-44 lg:mb-16 lg:aspect-auto lg:min-h-[420px]" />
           </div>
         </section>
 
@@ -140,7 +134,7 @@ export function HomePage({ name, wa, starter, pro, year, operators }: { name: st
           <div>
             <h2 className={H2}><Phrases lang={lang}>{c.formH}</Phrases></h2>
             <p className="mt-4 max-w-[44ch] text-lg text-ink-700">{c.formP}</p>
-            <Gable of="market" lang={lang} sizes="600px" className="mt-10 hidden w-[250px] lg:block" />
+            <Shot of="market" lang={lang} sizes="480px" className="mt-10 hidden aspect-[4/3] rounded-2xl lg:block" />
           </div>
           <EnquiryForm key={lang} labels={c.f} />
         </section>
