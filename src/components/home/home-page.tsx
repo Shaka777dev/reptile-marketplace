@@ -11,8 +11,18 @@ import { baht, COPY, fill } from "./copy";
 import { CostSlider, type PlanPrice } from "./cost-slider";
 import { Phrases } from "./phrases";
 
-const CARDS = ["Visa", "Mastercard", "Apple Pay", "Google Pay", "Alipay", "WeChat Pay"];
+const CARDS = [["Visa", "visa.svg"], ["Mastercard", "mastercard.svg"], ["Apple Pay", "apple-pay.svg"], ["Google Pay", "google-pay.svg"], ["Alipay", "alipay.svg"], ["WeChat Pay", "wechat-pay.svg"]] as const;
 const H2 = "display text-[2rem] md:text-[2.9rem]";
+
+/** A payment logo with its name beside it. */
+function PayMark({ name, file }: { name: string; file: string }) {
+  return (
+    <span className="flex items-center gap-2.5 text-[15px] font-medium whitespace-nowrap text-ink-950 min-[380px]:gap-3 min-[380px]:text-[17px]">
+      <img src={`/images/pay/${file}`} alt="" width={57} height={36} loading="lazy" className="h-9 w-[57px] shrink-0" />
+      {name}
+    </span>
+  );
+}
 
 export function HomePage({ name, line, starter, pro, year, operators }: { name: string; line: string | null; starter: PlanPrice; pro: PlanPrice; year: number; operators?: ReactNode }) {
   // The page is cached for everyone, so the language is applied in the browser.
@@ -119,11 +129,11 @@ export function HomePage({ name, line, starter, pro, year, operators }: { name: 
           <dl className="border-t border-ink-300">
             <div className="border-b border-ink-300 py-7">
               <dt className="text-ink-500">{c.viaStripe}</dt>
-              <dd className="mt-3"><ul className="flex flex-wrap gap-x-8 gap-y-2 text-xl font-semibold text-ink-950 md:text-2xl">{CARDS.map((m) => <li key={m}>{m}</li>)}</ul></dd>
+              <dd className="mt-5"><ul className="grid grid-cols-2 gap-x-3 gap-y-5 sm:grid-cols-3 sm:gap-x-4">{CARDS.map(([n, f]) => <li key={n}><PayMark name={n} file={f} /></li>)}</ul></dd>
             </div>
             <div className="border-b border-ink-300 py-7">
               <dt className="text-ink-500">{c.viaQr}</dt>
-              <dd className="mt-3 text-xl font-semibold text-ink-950 md:text-2xl">PromptPay</dd>
+              <dd className="mt-5"><PayMark name="PromptPay" file="promptpay.webp" /></dd>
             </div>
           </dl>
         </section>
