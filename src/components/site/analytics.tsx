@@ -1,6 +1,7 @@
 "use client";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { REF_RE, TOKEN_RE, TRACKED_COOKIE } from "@/lib/booking-link";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 
 /**
@@ -14,8 +15,26 @@ const CONSENT_KEY = "bs_consent";
 const OPEN_EVENT = "bs-cookie-settings";
 const PRIVATE = ["/manage", "/k/", "/login", "/auth", "/forgot-password"];
 
+/**
+ * A booking link carries a private code (?t=...). Take it out of the address bar before any ad script can read it;
+ * the page keeps it in its own cookie. Returns false if it can't be hidden, and then nothing may be tracked.
+ */
+function hidePrivateCode(): boolean {
+  if (!location.pathname.startsWith("/b/")) return true;
+  const url = new URL(location.href);
+  const code = url.searchParams.get("t");
+  if (code === null) return true;
+  // Only when the page has the code in its cookie (same test as middleware.ts), or the customer would lose the page.
+  if (!navigator.cookieEnabled || !TOKEN_RE.test(code) || !REF_RE.test(url.pathname.split("/")[2] ?? "")) return false;
+  url.searchParams.delete("t");
+  window.history.replaceState(null, "", url.pathname + url.search);
+  return !new URL(location.href).searchParams.has("t");
+}
+/** The address reported to Google: booking pages without anything after the "?". */
+const pageAddress = () => (location.pathname.startsWith("/b/") ? location.origin + location.pathname : location.href);
+
 type Win = Window & {
-  fbq?: ((...a: unknown[]) => void) & { callMethod?: (...a: unknown[]) => void; queue?: unknown[]; loaded?: boolean; version?: string; push?: unknown };
+  fbq?: ((...a: unknown[]) => void) & { callMethod?: (...a: unknown[]) => void; queue?: unknown[]; disablePushState?: boolean; loaded?: boolean; version?: string; push?: unknown };
   _fbq?: unknown;
   dataLayer?: unknown[];
   gtag?: (...a: unknown[]) => void;
@@ -31,6 +50,7 @@ function saveConsent(v: "yes" | "no") {
 
 /** Removes the cookies Meta and Google set, so saying no later really stops them. */
 function clearAdCookies() {
+  document.cookie = `${TRACKED_COOKIE}=; path=/; max-age=0`;
   const parts = location.hostname.split(".");
   const domains = ["", ...parts.map((_, i) => `; domain=.${parts.slice(i).join(".")}`)];
   for (const c of document.cookie.split(";")) {
@@ -58,15 +78,18 @@ function startTracking() {
         if (f.callMethod) f.callMethod(...args); else (f.queue as unknown[]).push(args);
       } as NonNullable<Win["fbq"]>;
       fbq.queue = []; fbq.loaded = true; fbq.version = "2.0"; fbq.push = fbq;
+      fbq.disablePushState = true; // we report page views ourselves, on public pages only
       w.fbq = fbq; w._fbq = fbq;
       loadScript("https://connect.facebook.net/en_US/fbevents.js");
     }
+    w.fbq!("set", "autoConfig", false, PIXEL_ID); // no automatic button or page-content collection
     w.fbq!("init", PIXEL_ID);
   }
   if (GA_ID) {
     w.dataLayer = w.dataLayer || [];
     w.gtag = function (...args: unknown[]) { w.dataLayer!.push(args); };
     w.gtag("js", new Date());
+    w.gtag("set", "page_location", pageAddress());
     w.gtag("config", GA_ID, { send_page_view: false });
     loadScript(`https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(GA_ID)}`);
   }
@@ -90,9 +113,13 @@ export function Analytics() {
   const enabled = configured && !PRIVATE.some((p) => pathname.startsWith(p));
 
   useEffect(() => { setConsent(readConsent()); }, []);
-  useEffect(() => { if (enabled && consent === "yes") startTracking(); }, [enabled, consent]);
   useEffect(() => {
-    if (enabled && consent === "yes") (window as Win).bsTrack?.("PageView", { page_path: pathname });
+    if (!enabled || consent !== "yes") return;
+    document.cookie = `${TRACKED_COOKIE}=1; path=/; samesite=lax${location.protocol === "https:" ? "; secure" : ""}`;
+    if (!hidePrivateCode()) return;
+    (window as Win).gtag?.("set", "page_location", pageAddress());
+    startTracking();
+    (window as Win).bsTrack?.("PageView", { page_path: pathname });
   }, [enabled, consent, pathname]);
 
   useEffect(() => {
@@ -142,7 +169,7 @@ export function TrackEvent({ event, params, once }: { event: string; params?: Re
   useEffect(() => {
     const fire = () => {
       const w = window as Win;
-      if (!w.bsTrack) return false;
+      if (!w.bsTrack || !hidePrivateCode()) return false;
       if (once) {
         try {
           const key = `bs_evt_${event}_${once}`;

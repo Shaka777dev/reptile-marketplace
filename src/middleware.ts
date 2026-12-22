@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { AD_COOKIE, AD_PARAM, AD_WINDOW_DAYS } from "@/config/pricing";
+import { bookingCookieName, bookingCookieOptions, REF_RE, TOKEN_RE } from "@/lib/booking-link";
 import { updateSession } from "@/lib/supabase/middleware";
 
 // ---------------------------------------------------------------------------
@@ -68,7 +69,15 @@ export async function middleware(request: NextRequest) {
   // later can be charged at the Growth rate. Plain visits never set this.
   const response = NextResponse.next();
   const campaign = request.nextUrl.searchParams.get(AD_PARAM);
-  const operatorSlug = path.split("/")[1] ?? "";
+  const [, operatorSlug = "", reference = ""] = path.split("/");
+
+  // Booking links from emails and Stripe carry a private code. Keep it in a cookie for that page only, so the
+  // page can take it out of the address bar (see hidePrivateCode in analytics.tsx).
+  const code = operatorSlug === "b" ? request.nextUrl.searchParams.get("t") : null;
+  if (code && TOKEN_RE.test(code) && REF_RE.test(reference)) {
+    response.cookies.set(bookingCookieName(reference), code, bookingCookieOptions(reference));
+  }
+
   if (campaign !== null && /^[a-z0-9]+(-[a-z0-9]+)*$/.test(operatorSlug)) {
     const clean = campaign.toLowerCase().replace(/[^a-z0-9_-]/g, "").slice(0, 60) || "ad";
     response.cookies.set(AD_COOKIE, `${operatorSlug}|${clean}`, {

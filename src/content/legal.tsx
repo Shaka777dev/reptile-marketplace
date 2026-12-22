@@ -47,7 +47,7 @@ export const legalPages: Record<string, { title: string; updated: string; body: 
         <h2>Who sees it</h2>
         <p>The tour operator you book with, our administrators, and service providers that host the system or process payments (Stripe, Supabase, Vercel). We do not sell personal data.</p>
         <h2>Cookies and advertising</h2>
-        <p>Booking works without any optional cookies. If you click &ldquo;Accept&rdquo; on the cookie notice, we use the Meta Pixel and Google tag to measure which ads bring visitors and bookings (for example, that a booking was made and its value). We never share your name, email or payment details through them. You can change your mind at any time in <CookieSettingsButton className="font-semibold underline">Cookie settings</CookieSettingsButton>, here or at the bottom of our pages.</p>
+        <p>We use a few necessary cookies: to keep operators signed in, to recognise a device that has signed in before, and to open your booking page. Booking works without any optional cookies. If you click &ldquo;Accept&rdquo; on the cookie notice, we use the Meta Pixel and Google tag to measure which ads bring visitors and bookings (for example, that a booking was made and its value). We never share your name, email or payment details through them. You can change your mind at any time in <CookieSettingsButton className="font-semibold underline">Cookie settings</CookieSettingsButton>, here or at the bottom of our pages.</p>
         <h2>Your rights</h2>
         <p>You can ask to access, correct or delete your data, or object to its use, by contacting the operator or us. Email us at <a href={`mailto:${email}`} className="font-semibold underline">{email}</a>.</p>
       </>
@@ -66,7 +66,7 @@ export const legalPages: Record<string, { title: string; updated: string; body: 
           <li><strong>Bookings from our advertising:</strong> if a customer books within {AD_WINDOW_DAYS} days of clicking an ad that {name} paid for and ran for you, the fee on that booking is {GROWTH_RATE}% (or the rate agreed with you) instead of your plan rate. These bookings are clearly marked in your dashboard and on your invoice. Bookings from your own marketing, other websites and repeat customers are always charged at your plan rate.</li>
           <li><strong>Invoices:</strong> you receive one invoice per month for the previous month&apos;s fees, payable within {INVOICE_DUE_DAYS} days by PromptPay or bank transfer.</li>
           <li><strong>Late payment:</strong> if an invoice is still unpaid {PAUSE_AFTER_DAYS} days after its due date, online booking on your page is paused until it is paid. Existing bookings are not affected, and your page reopens as soon as payment is confirmed.</li>
-          <li><strong>Refunds:</strong> you are responsible for refunds under your cancellation policy. Commission is not charged on bookings you refund in full.</li>
+          <li><strong>Refunds:</strong> you are responsible for refunds under your cancellation policy. Commission is not charged on bookings you refund in full: mark the booking refunded, with the refund reference, and we take the fee off once we have checked it.</li>
           <li><strong>Your responsibility:</strong> you are solely responsible for running your tours safely and as described. {name} provides software only.</li>
           <li><strong>Keys and access:</strong> keep your Stripe restricted key private. You can replace or remove it from your dashboard at any time.</li>
         </ul>

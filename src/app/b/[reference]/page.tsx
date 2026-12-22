@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { cookies } from "next/headers";
 import Link from "next/link";
 import QRCode from "qrcode";
 import { retryCardPaymentAction } from "@/app/actions/public";
@@ -9,6 +10,7 @@ import { BookingStatusBadge } from "@/components/ui/badge";
 import { IconChat, IconCheck } from "@/components/ui/icons";
 import { SubmitButton } from "@/components/ui/submit-button";
 import { lineLink, siteConfig } from "@/config/site";
+import { bookingCookieName } from "@/lib/booking-link";
 import { formatDateTime, formatDay, formatMoney, formatTHB, guestsLabel, lines } from "@/lib/format";
 import { reconcileCardBooking } from "@/lib/payments";
 import { buildPromptPayPayload, maskPromptPayId } from "@/lib/promptpay";
@@ -30,7 +32,7 @@ async function load(reference: string, token: string) {
 export default async function BookingPage({ params, searchParams }: Props) {
   const { reference } = await params;
   const sp = await searchParams;
-  const token = sp.t ?? "";
+  const token = sp.t || (await cookies()).get(bookingCookieName(reference))?.value || "";
   let b = await load(reference, token);
 
   if (!b) {
@@ -87,7 +89,7 @@ export default async function BookingPage({ params, searchParams }: Props) {
             <form action={retryCardPaymentAction} className="mt-4">
               <input type="hidden" name="reference" value={b.reference} />
               <input type="hidden" name="token" value={token} />
-              <SubmitButton className="btn btn-primary" pendingText="Opening…">{`Pay ${formatTHB(b.total_thb)} now`}</SubmitButton>
+              <SubmitButton className="btn btn-primary" pendingText="Opening…">{sp.paid ? "Check again" : `Pay ${formatTHB(b.total_thb)} now`}</SubmitButton>
             </form>
           </div>
         )}

@@ -24,7 +24,7 @@ export interface OperatorPrivate {
   operator_id: string; commission_rate: number; stripe_key_hint: string | null; stripe_mode: "test" | "live" | null;
   stripe_key_encrypted: string | null; stripe_webhook_secret_encrypted: string | null;
   promptpay_id_type: PromptPayIdType | null; promptpay_id: string | null; payment_account_name: string | null;
-  bank_name: string | null; private_email: string | null; admin_notes: string | null;
+  bank_name: string | null; private_email: string | null;
   plan: "starter" | "pro" | "custom"; growth_rate: number; monthly_fee_thb: number; billing_hold_override: boolean;
 }
 
@@ -59,7 +59,8 @@ export interface Payment {
 
 export interface Commission {
   id: string; booking_id: string; operator_id: string; sale_amount_thb: number; rate: number; commission_thb: number;
-  status: CommissionStatus; commission_payment_id: string | null; earned_at: string; paid_at: string | null;
+  status: CommissionStatus; commission_payment_id: string | null; earned_at: string; paid_at: string | null; invoice_id: string | null;
+  refund_claimed_at: string | null; refund_note: string | null; refund_reviewed_at: string | null; refund_approved: boolean | null;
 }
 
 export interface CustomerBookingView {

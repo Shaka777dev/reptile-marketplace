@@ -158,3 +158,18 @@ export async function notifyApplicationRejected(email: string, contactName: stri
     "You're welcome to reply to this email if you have questions.",
   ].join("\n"));
 }
+
+/** An operator marked a paid booking as refunded: the admin checks it before the fee comes off. */
+export async function notifyRefundClaim(bookingId: string) {
+  const { data: b } = await createServiceClient()
+    .from("bookings").select("reference, tour_title, total_thb, operator:operator_id(name), commission:commissions(refund_note)")
+    .eq("id", bookingId)
+    .maybeSingle<{ reference: string; tour_title: string; total_thb: number; operator: { name: string } | null; commission: { refund_note: string | null } | { refund_note: string | null }[] | null }>();
+  if (!b) return;
+  const fee = Array.isArray(b.commission) ? b.commission[0] : b.commission;
+  await sendEmail(process.env.ADMIN_NOTIFY_EMAIL, `[${siteConfig.name}] Refund to check: ${b.reference}`, [
+    `${b.operator?.name ?? "An operator"} marked ${b.reference} (${b.tour_title}, ฿${Number(b.total_thb).toLocaleString("en-US")}) as refunded.`,
+    `Their reference: ${fee?.refund_note ?? "none"}`, "",
+    `Approve or reject it: ${siteConfig.url}/manage/commission`,
+  ].join("\n"));
+}

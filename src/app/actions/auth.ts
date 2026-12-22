@@ -3,6 +3,7 @@
 import { redirect } from "next/navigation";
 import { siteConfig } from "@/config/site";
 import { adminDoorEnabled, isAdminDoor } from "@/lib/admin-door";
+import { limitName, rememberDevice } from "@/lib/login-limit";
 import { createClient } from "@/lib/supabase/server";
 import { attemptWait, clientIp, recordAttempt, waitMessage } from "@/lib/rate-limit";
 import type { ActionState } from "@/lib/types";
@@ -31,7 +32,8 @@ export async function signInAction(_prev: ActionState, formData: FormData): Prom
   if (!email || !password) return { ok: false, message: "Enter your email and password." };
 
   const ip = await clientIp();
-  const wait = await attemptWait("login", email, ip);
+  const who = await limitName(email, isAdminDoor(formData.get("door")));
+  const wait = await attemptWait("login", who, ip);
   if (wait > 0) return { ok: false, message: waitMessage(wait, "failed sign-in attempts") };
 
   const supabase = await createClient();
@@ -43,8 +45,8 @@ export async function signInAction(_prev: ActionState, formData: FormData): Prom
   const wrongDoor = profile?.role === "admin" && adminDoorEnabled() && !isAdminDoor(formData.get("door"));
   if (wrongDoor) await supabase.auth.signOut({ scope: "local" });
   if (error || !data.user || wrongDoor) {
-    await recordAttempt("login", email, ip, false);
-    const left = await attemptWait("login", email, ip);
+    await recordAttempt("login", who, ip, false);
+    const left = await attemptWait("login", who, ip);
     return {
       ok: false,
       message: left > 0
@@ -52,7 +54,8 @@ export async function signInAction(_prev: ActionState, formData: FormData): Prom
         : "Incorrect email or password. Forgot it? Use “Forgot password” below.",
     };
   }
-  await recordAttempt("login", email, ip, true);
+  await recordAttempt("login", who, ip, true);
+  await rememberDevice(email);
 
   const next = safeNext(formData.get("next"));
   if (profile?.role === "admin" || profile?.role === "operator") redirect(next.startsWith("/manage") ? next : "/manage");
@@ -70,9 +73,10 @@ export async function requestPasswordResetAction(_prev: ResetState, formData: Fo
   if (!EMAIL_RE.test(email)) return { ok: false, message: "Enter a valid email address." };
 
   const ip = await clientIp();
-  const wait = await attemptWait("reset_request", email, ip);
+  const who = await limitName(email);
+  const wait = await attemptWait("reset_request", who, ip);
   if (wait > 0) return { ok: false, message: waitMessage(wait, "reset requests") };
-  await recordAttempt("reset_request", email, ip, true);
+  await recordAttempt("reset_request", who, ip, true);
 
   const supabase = await createClient();
   const { error } = await supabase.auth.resetPasswordForEmail(email, {
@@ -103,16 +107,17 @@ export async function confirmPasswordResetAction(_prev: ResetState, formData: Fo
   if (password !== confirm) return { ok: false, message: "The two passwords don't match.", ...keep };
 
   const ip = await clientIp();
-  const wait = await attemptWait("reset_verify", email, ip);
+  const who = await limitName(email);
+  const wait = await attemptWait("reset_verify", who, ip);
   if (wait > 0) return { ok: false, message: waitMessage(wait, "wrong codes"), ...keep };
 
   const supabase = await createClient();
   const { error } = await supabase.auth.verifyOtp({ email, token: code, type: "recovery" });
   if (error) {
-    await recordAttempt("reset_verify", email, ip, false);
+    await recordAttempt("reset_verify", who, ip, false);
     return { ok: false, message: "That code is wrong or has expired. Check the latest email, or request a new code.", ...keep };
   }
-  await recordAttempt("reset_verify", email, ip, true);
+  await recordAttempt("reset_verify", who, ip, true);
 
   const { error: updErr } = await supabase.auth.updateUser({ password });
   if (updErr) return { ok: false, message: updErr.message, ...keep };

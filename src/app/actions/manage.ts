@@ -8,7 +8,7 @@ import { siteConfig } from "@/config/site";
 import { assertAdmin, assertCanManage, assertManager } from "@/lib/auth";
 import { encryptSecret, secretHint } from "@/lib/crypto";
 import { dbErrorMessage } from "@/lib/format";
-import { notifyApplicationRejected, sendBookingConfirmation } from "@/lib/notify";
+import { notifyApplicationRejected, notifyRefundClaim, sendBookingConfirmation } from "@/lib/notify";
 import { reconcileCardBooking } from "@/lib/payments";
 import { normalizePromptPayId } from "@/lib/promptpay";
 import { StripeError, verifyStripeKey } from "@/lib/stripe";
@@ -63,7 +63,7 @@ export async function confirmManualPaymentAction(bookingId: string, _prev: Actio
 }
 
 export async function setBookingStatusAction(bookingId: string, _prev: ActionState, fd: FormData): Promise<ActionState> {
-  await assertManager();
+  const m = await assertManager();
   uuid(bookingId);
   const status = String(fd.get("status"));
   if (!(BOOKING_STATUSES as readonly string[]).includes(status)) return { ok: false, message: "Choose a valid status." };
@@ -75,6 +75,13 @@ export async function setBookingStatusAction(bookingId: string, _prev: ActionSta
   });
   if (error) return { ok: false, message: error.message };
   revalidatePath(`/manage/bookings/${bookingId}`);
+  if (status === "refunded" && !m.isAdmin) {
+    const { data: fee } = await supabase.from("commissions").select("status").eq("booking_id", bookingId).maybeSingle();
+    if (fee?.status === "outstanding") {
+      await notifyRefundClaim(bookingId);
+      return { ok: true, message: "Marked refunded. We'll check it and take our fee off." };
+    }
+  }
   return { ok: true, message: "Booking updated." };
 }
 
@@ -287,15 +294,16 @@ export async function saveOperatorAdminAction(operatorId: string, _prev: ActionS
   if (!Number.isFinite(fee) || fee < 0 || fee > 1_000_000) return { ok: false, message: "Enter a valid monthly fee." };
 
   const supabase = await createClient();
-  const [{ error: e1 }, { error: e2 }] = await Promise.all([
+  const [{ error: e1 }, { error: e2 }, { error: e3 }] = await Promise.all([
     supabase.from("operators").update(parsed.data).eq("id", operatorId),
     supabase.from("operator_private").update({
       plan, commission_rate: rate, monthly_fee_thb: fee, growth_rate: growth,
       billing_hold_override: fd.get("billing_hold_override") === "on",
-      admin_notes: String(fd.get("admin_notes") ?? "").trim().slice(0, 5000) || null,
     }).eq("operator_id", operatorId),
+    // In a table of its own: operators can read their row in operator_private.
+    supabase.from("operator_admin_notes").upsert({ operator_id: operatorId, notes: String(fd.get("admin_notes") ?? "").trim().slice(0, 5000) || null }),
   ]);
-  if (e1 || e2) return { ok: false, message: dbErrorMessage(e1 ?? e2) };
+  if (e1 || e2 || e3) return { ok: false, message: dbErrorMessage(e1 ?? e2 ?? e3) };
   refreshPublic();
   revalidatePath(`/manage/operators/${operatorId}`);
   return { ok: true, message: `Saved. ${plan === "custom" ? "Custom" : PLANS[plan].name} plan: ${rate}% per booking${fee ? ` + ฿${fee.toLocaleString()}/month` : ""}, ${growth}% on bookings from our ads. Applies to new bookings.` };
@@ -450,6 +458,17 @@ export async function recordCommissionPaymentAction(operatorId: string, _prev: A
   if (error) return { ok: false, message: error.message };
   revalidatePath("/manage/commission");
   return { ok: true, message: `Recorded payment for ${ids.length} booking${ids.length > 1 ? "s" : ""}.` };
+}
+
+/** Admin: approve a refund an operator reported (no fee), or reject it (the fee stays). */
+export async function reviewRefundAction(commissionId: string, approve: boolean, _prev: ActionState): Promise<ActionState> {
+  await assertAdmin();
+  uuid(commissionId);
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("review_refund", { p_commission_id: commissionId, p_approve: approve === true });
+  if (error) return { ok: false, message: error.message };
+  revalidatePath("/manage/commission");
+  return { ok: true, message: approve ? "Refund approved. The fee is removed." : "Refund rejected. The fee stays." };
 }
 
 // ---------------------------------------------------------------------------

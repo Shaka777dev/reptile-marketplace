@@ -16,20 +16,26 @@ export default async function ManageLayout({ children }: { children: React.React
   const m = await requireManager();
   const { lang, tr } = await getTranslator();
   const supabase = await createClient();
-  const [{ count: toConfirm }, { count: newEnquiries }, { data: op }, { data: openInvoices }, { count: newApplications }] = await Promise.all([
+  const [{ count: toConfirm }, { count: newEnquiries }, { data: op }, { data: openInvoices }, { count: newApplications }, { count: refundsToCheck }] = await Promise.all([
     supabase.from("bookings").select("id", { count: "exact", head: true }).eq("status", "payment_reported"),
     supabase.from("enquiries").select("id", { count: "exact", head: true }).eq("status", "new"),
     m.operatorId ? supabase.from("operators").select("name, slug").eq("id", m.operatorId).single() : Promise.resolve({ data: null }),
     supabase.from("platform_invoices").select("id, number, due_on, total_thb, status")
-      .in("status", m.isAdmin ? ["payment_reported"] : ["open"]).order("due_on").limit(50),
+      .in("status", m.isAdmin ? ["payment_reported"] : ["open", "payment_reported"]).order("due_on").limit(50),
     m.isAdmin
       ? supabase.from("operator_applications").select("id", { count: "exact", head: true }).eq("status", "submitted")
+      : Promise.resolve({ count: 0 }),
+    m.isAdmin
+      ? supabase.from("commissions").select("id", { count: "exact", head: true }).eq("status", "outstanding").not("refund_claimed_at", "is", null).is("refund_reviewed_at", null)
       : Promise.resolve({ count: 0 }),
   ]);
   const invoices = (openInvoices ?? []) as { id: string; number: string; due_on: string; total_thb: number; status: string }[];
   const today = bangkokToday();
-  const overdue = m.isAdmin ? [] : invoices.filter((i) => i.due_on < today);
-  const paused = overdue.some((i) => addDays(i.due_on, PAUSE_AFTER_DAYS) < today);
+  const overdue = m.isAdmin ? [] : invoices.filter((i) => i.status === "open" && i.due_on < today);
+  const late = (i: { due_on: string }) => addDays(i.due_on, PAUSE_AFTER_DAYS) < today;
+  const paused = overdue.some(late);
+  // They say it's paid and we haven't confirmed it yet: the page stays paused until we do.
+  const checking = !m.isAdmin && !paused ? invoices.find((i) => i.status === "payment_reported" && late(i)) : undefined;
 
   const items = [
     { href: "/manage", label: tr("Overview") },
@@ -39,8 +45,8 @@ export default async function ManageLayout({ children }: { children: React.React
     ...(m.isAdmin
       ? [{ href: "/manage/operators", label: "Operators" }, { href: "/manage/applications", label: "Applications", badge: newApplications ?? 0 }]
       : [{ href: `/manage/operators/${m.operatorId}`, label: tr("Settings & payments") }]),
-    { href: "/manage/commission", label: m.isAdmin ? "Commission" : tr("Statements") },
-    { href: "/manage/invoices", label: tr("Invoices"), badge: invoices.length },
+    { href: "/manage/commission", label: m.isAdmin ? "Commission" : tr("Statements"), badge: refundsToCheck ?? 0 },
+    { href: "/manage/invoices", label: tr("Invoices"), badge: m.isAdmin ? invoices.length : invoices.filter((i) => i.status === "open").length },
     { href: "/manage/enquiries", label: tr("Enquiries"), badge: newEnquiries ?? 0 },
     { href: "/manage/account", label: tr("My account") },
   ];
@@ -61,6 +67,11 @@ export default async function ManageLayout({ children }: { children: React.React
         </div>
       </aside>
       <main className="min-w-0 max-w-[1240px] px-4 py-8 sm:px-10 sm:py-10">
+        {checking && (
+          <Link href={`/manage/invoices/${checking.id}`} className="note note-wait mb-6 block">
+            <strong>{tr("Online booking is paused while we check your payment.")}</strong> {tr("It reopens as soon as we confirm the money has arrived.")}
+          </Link>
+        )}
         {overdue.length > 0 && (
           <Link href={overdue.length === 1 ? `/manage/invoices/${overdue[0].id}` : "/manage/invoices"}
             className={`note mb-6 block ${paused ? "note-bad" : "note-wait"}`}>

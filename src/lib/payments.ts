@@ -33,7 +33,10 @@ export async function getOperatorWebhookSecret(operatorId: string) {
   return data?.stripe_webhook_secret_encrypted ? decryptSecret(data.stripe_webhook_secret_encrypted) : null;
 }
 
-/** Creates the Stripe Checkout page for a freshly created card booking. */
+/** The customer's earlier payment page was already used: check that payment, never open a second one. */
+export class AlreadyPaidError extends Error {}
+
+/** Creates the Stripe Checkout page for a card booking, or returns the one that is still open. */
 export async function startCardCheckout(input: {
   bookingId: string;
   reference: string;
@@ -53,13 +56,13 @@ export async function startCardCheckout(input: {
   const key = await getOperatorStripeKey(input.operatorId);
   if (!key) throw new Error("Card payment is not set up for this operator.");
 
-  // Re-use a still-open session (e.g. customer pressed "back" on Stripe and retried).
+  // One booking, one payment. A new page is opened only when Stripe says the last one can no longer be paid.
   if (input.existingSessionId) {
-    try {
-      const existing = await retrieveCheckoutSession(key, input.existingSessionId);
-      if (existing.status === "open" && existing.url) return existing.url;
-    } catch {
-      /* fall through and create a new session */
+    const existing = await retrieveCheckoutSession(key, input.existingSessionId); // if Stripe can't tell us, stop here
+    if (existing.status === "complete" || existing.payment_status === "paid") throw new AlreadyPaidError();
+    if (existing.status === "open") {
+      if (existing.url) return existing.url;
+      throw new Error("The open payment page has no address.");
     }
   }
 

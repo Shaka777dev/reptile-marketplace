@@ -234,4 +234,64 @@ select auth_attempt_record('application', 'somchai@example.com', '9.9.9.9', true
 select pg_temp.check(public.auth_attempt_check('application', 'somchai@example.com', '1.2.3.4') > 0, 'max 2 applications per email per day');
 reset role;
 
+-- Security fixes (22 Dec 2026) -----------------------------------------------------
+-- private admin notes
+set role authenticated;
+set request.jwt.claim.sub = 'aaaaaaaa-0000-4000-8000-000000000001';  -- admin
+insert into public.operator_admin_notes (operator_id, notes) values ('00000000-0000-4000-8000-0000000000a1', 'PRIVATE');
+select pg_temp.check((select notes = 'PRIVATE' from public.operator_admin_notes), 'admin can read admin notes');
+set request.jwt.claim.sub = 'bbbbbbbb-0000-4000-8000-000000000002';  -- operator
+select pg_temp.check((select count(*) from public.operator_admin_notes) = 0, 'operator cannot read admin notes');
+select pg_temp.check((select count(*) from public.operator_private where admin_notes is not null) = 0, 'no notes left in the operator-readable table');
+select pg_temp.expect_error($q$insert into public.operator_admin_notes (operator_id, notes) values ('00000000-0000-4000-8000-0000000000b2', 'x')$q$, 'operator cannot write admin notes');
+reset role;
+set role anon;
+select pg_temp.expect_error('select count(*) from public.operator_admin_notes', 'visitor cannot read admin notes');
+reset role;
+
+-- refunds need a reference and the admin's approval
+select min(day) as d6 from public.tour_availability(:'dive_tour', public.bangkok_today() + 15, public.bangkok_today() + 90) where bookable and spots_left >= 6 \gset
+set role service_role;
+select booking_id as b_r1 from public.create_booking(:'dive_tour', :'d6', 2, 0, 'promptpay', 'Refund One', 'r1@example.com') \gset
+select booking_id as b_r2 from public.create_booking(:'dive_tour', :'d6', 2, 0, 'promptpay', 'Refund Two', 'r2@example.com') \gset
+reset role;
+set role authenticated;
+set request.jwt.claim.sub = 'bbbbbbbb-0000-4000-8000-000000000002';
+select public.confirm_manual_payment(:'b_r1', 7800);
+select public.confirm_manual_payment(:'b_r2', 7800);
+select pg_temp.expect_error(format($q$select public.set_booking_status(%L, 'refunded')$q$, :'b_r1'), 'refund without a reference refused');
+select public.set_booking_status(:'b_r1', 'refunded', 'KBANK refund 555');
+select public.set_booking_status(:'b_r2', 'refunded', 'KBANK refund 556');
+select pg_temp.check((select status = 'refunded' from public.bookings where id = :'b_r1'), 'booking is refunded straight away');
+select pg_temp.check((select status = 'outstanding' and refund_claimed_at is not null and refund_note = 'KBANK refund 555' from public.commissions where booking_id = :'b_r1'), 'fee stays until the admin checks');
+select id as c_r1 from public.commissions where booking_id = :'b_r1' \gset
+select id as c_r2 from public.commissions where booking_id = :'b_r2' \gset
+select pg_temp.expect_error(format('select public.review_refund(%L, true)', :'c_r1'), 'operator cannot approve own refund');
+update public.commissions set status = 'void' where id = :'c_r1';
+select pg_temp.check((select status = 'outstanding' from public.commissions where id = :'c_r1'), 'operator cannot void the fee directly');
+set request.jwt.claim.sub = 'aaaaaaaa-0000-4000-8000-000000000001';
+select pg_temp.expect_error(format('select public.generate_platform_invoices(%L)', :'this_month'), 'invoices wait until refunds are checked');
+select public.review_refund(:'c_r1', true);
+select public.review_refund(:'c_r2', false);
+select pg_temp.check((select status = 'void' from public.commissions where id = :'c_r1'), 'approved refund removes the fee');
+select pg_temp.check((select status = 'outstanding' and refund_approved = false from public.commissions where id = :'c_r2'), 'rejected refund keeps the fee');
+select pg_temp.expect_error(format('select public.review_refund(%L, true)', :'c_r2'), 'a refund is checked only once');
+select public.generate_platform_invoices(:'this_month');
+reset role;
+
+-- "I've paid" does not lift the pause; the admin's confirmation does
+insert into public.platform_invoices (number, operator_id, period, plan, total_thb, due_on)
+values ('INV-TEST-OLD2', '00000000-0000-4000-8000-0000000000a1', '2026-02', 'pro', 1490, public.bangkok_today() - 20)
+returning id as old_inv2 \gset
+set role authenticated;
+set request.jwt.claim.sub = 'bbbbbbbb-0000-4000-8000-000000000002';
+select public.report_invoice_payment(:'old_inv2', 'nothing paid');
+reset role;
+select pg_temp.check(public.operator_billing_hold('00000000-0000-4000-8000-0000000000a1'), 'saying "I''ve paid" does not lift the pause');
+set role authenticated;
+set request.jwt.claim.sub = 'aaaaaaaa-0000-4000-8000-000000000001';
+select public.mark_invoice_paid(:'old_inv2', 'PromptPay', 'seen');
+reset role;
+select pg_temp.check(not public.operator_billing_hold('00000000-0000-4000-8000-0000000000a1'), 'confirmed payment lifts the pause');
+
 \echo 'ALL TESTS PASSED'

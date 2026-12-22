@@ -38,11 +38,12 @@ export default async function OperatorPage({ params, searchParams }: { params: P
   const { lang, tr } = await getTranslator();
   if (!m.isAdmin && m.operatorId !== id) notFound();
   const supabase = await createClient();
-  const [{ data: op }, { data: priv }, { data: docs }, { data: users }] = await Promise.all([
+  const [{ data: op }, { data: priv }, { data: docs }, { data: users }, { data: notes }] = await Promise.all([
     supabase.from("operators").select("*").eq("id", id).maybeSingle(),
     supabase.from("operator_private").select("*").eq("operator_id", id).maybeSingle(),
     supabase.from("documents").select("*").eq("operator_id", id).order("created_at", { ascending: false }),
     m.isAdmin ? supabase.from("profiles").select("id").eq("operator_id", id) : Promise.resolve({ data: [] }),
+    m.isAdmin ? supabase.from("operator_admin_notes").select("notes").eq("operator_id", id).maybeSingle<{ notes: string | null }>() : Promise.resolve({ data: null }),
   ]);
   if (!op) notFound();
   const o = op as Operator;
@@ -201,7 +202,7 @@ export default async function OperatorPage({ params, searchParams }: { params: P
                 </div>
                 <p className="mt-3 text-sm text-ink-500">Currently: <strong>{planLabel[(p.plan ?? "starter") as PlanId]}</strong>, {Number(p.commission_rate)}% per booking{Number(p.monthly_fee_thb) ? ` + ฿${Number(p.monthly_fee_thb).toLocaleString()}/month` : ""}, {Number(p.growth_rate ?? GROWTH_RATE)}% on bookings from our ads. Changes apply to new bookings.</p>
               </fieldset>
-              <div><label className="label" htmlFor="admin_notes">Admin notes (private)</label><textarea className="input min-h-20" id="admin_notes" name="admin_notes" defaultValue={p.admin_notes ?? ""} /></div>
+              <div><label className="label" htmlFor="admin_notes">Admin notes (private)</label><textarea className="input min-h-20" id="admin_notes" name="admin_notes" defaultValue={notes?.notes ?? ""} /></div>
             </ActionForm>
           </section>
           <section className="card p-6">

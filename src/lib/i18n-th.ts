@@ -108,8 +108,13 @@ export const TH: Record<string, string> = {
   "Cancel booking (unpaid)": "ยกเลิกการจอง (ยังไม่ชำระ)",
   "Reason (kept in history)": "เหตุผล (บันทึกไว้ในประวัติ)",
   "Mark refunded (after refunding the customer)": "ทำเครื่องหมายว่าคืนเงินแล้ว (หลังจากคืนเงินให้ลูกค้าแล้ว)",
-  "Card refunds are made in your Stripe dashboard (Payments → find {ref} → Refund). Then mark it refunded here so no fee is charged.":
-    "การคืนเงินผ่านบัตรทำได้ในแดชบอร์ด Stripe ของคุณ (Payments → ค้นหา {ref} → Refund) จากนั้นกลับมาทำเครื่องหมายว่าคืนเงินแล้วที่นี่ เพื่อไม่ให้ถูกคิดค่าธรรมเนียม",
+  "Card refunds are made in your Stripe dashboard (Payments → find {ref} → Refund). Then mark it refunded here with the refund reference.":
+    "การคืนเงินผ่านบัตรทำได้ในแดชบอร์ด Stripe ของคุณ (Payments → ค้นหา {ref} → Refund) จากนั้นกลับมาทำเครื่องหมายว่าคืนเงินแล้วที่นี่ พร้อมใส่เลขอ้างอิงการคืนเงิน",
+  "Refunded the customer? Write the refund reference in the note. We check it, then take our fee off.":
+    "คืนเงินให้ลูกค้าแล้วใช่ไหม ใส่เลขอ้างอิงการคืนเงินในช่องหมายเหตุ เราจะตรวจสอบแล้วหักค่าธรรมเนียมออกให้",
+  "Refund being checked": "กำลังตรวจสอบการคืนเงิน",
+  "Online booking is paused while we check your payment.": "ระบบจองออนไลน์หยุดชั่วคราวระหว่างที่เราตรวจสอบการชำระเงินของคุณ",
+  "It reopens as soon as we confirm the money has arrived.": "จะเปิดอีกครั้งทันทีที่เรายืนยันว่าเงินเข้าแล้ว",
   "Private notes": "บันทึกส่วนตัว",
   "Only visible to you and the admin": "เห็นได้เฉพาะคุณและผู้ดูแลระบบ",
   "Save notes": "บันทึก",

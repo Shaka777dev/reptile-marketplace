@@ -121,8 +121,11 @@ export default async function BookingDetail({ params }: { params: Promise<{ id: 
             <div><label className="label" htmlFor="status">{tr("Action")}</label><select id="status" name="status" className="input">{transitions.map((t) => <option key={t.value} value={t.value}>{t.label}</option>)}</select></div>
             <div><label className="label" htmlFor="snote">{tr("Note")}</label><input id="snote" name="note" className="input" placeholder={tr("Reason (kept in history)")} /></div>
           </ActionForm>
+          {!m.isAdmin && ["confirmed", "completed"].includes(b.status) && (
+            <p className="hint mt-3">{tr("Refunded the customer? Write the refund reference in the note. We check it, then take our fee off.")}</p>
+          )}
           {b.payment_method === "card" && ["confirmed", "completed"].includes(b.status) && (
-            <p className="hint mt-3">{tr("Card refunds are made in your Stripe dashboard (Payments → find {ref} → Refund). Then mark it refunded here so no fee is charged.", { ref: b.reference })}</p>
+            <p className="hint mt-3">{tr("Card refunds are made in your Stripe dashboard (Payments → find {ref} → Refund). Then mark it refunded here with the refund reference.", { ref: b.reference })}</p>
           )}
         </section>
       )}

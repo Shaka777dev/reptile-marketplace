@@ -63,7 +63,7 @@ const nextConfig: NextConfig = {
     return [
       { source: "/(.*)", headers: securityHeaders },
       { source: "/manage/:path*", headers: [...noIndex, ...noStore] },
-      { source: "/b/:path*", headers: [...noIndex, ...noStore] },
+      { source: "/b/:path*", headers: [...noIndex, ...noStore, { key: "Referrer-Policy", value: "strict-origin" }] }, // never pass a private link on
       { source: "/k/:path*", headers: [...noIndex, ...noStore, { key: "Referrer-Policy", value: "no-referrer" }] },
       { source: "/images/:path*", headers: [{ key: "Cache-Control", value: "public, max-age=86400, stale-while-revalidate=604800" }] },
       { source: "/login", headers: noIndex },

@@ -4,10 +4,11 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { AD_COOKIE } from "@/config/pricing";
 import { siteConfig } from "@/config/site";
+import { bookingCookieName, bookingCookieOptions, REF_RE, TOKEN_RE, TRACKED_COOKIE } from "@/lib/booking-link";
 import { EXTENSION, sniffFileType } from "@/lib/file-check";
 import { formatDay, formatTHB, guestsLabel } from "@/lib/format";
 import { notifyBooking, notifyOperatorEnquiry } from "@/lib/notify";
-import { startCardCheckout } from "@/lib/payments";
+import { AlreadyPaidError, reconcileCardBooking, startCardCheckout } from "@/lib/payments";
 import { attemptWait, clientIp, recordAttempt, waitMessage } from "@/lib/rate-limit";
 import { createServiceClient } from "@/lib/supabase/admin";
 import { createPublicClient } from "@/lib/supabase/public";
@@ -18,8 +19,13 @@ import { bookingSchema, enquirySchema, firstError, formToObject, paymentReportSc
 // never the request's Host header (which a client can influence).
 const SITE = siteConfig.url.replace(/\/+$/, "");
 
-const REF_RE = /^[A-Z0-9-]{4,40}$/i;
-const TOKEN_RE = /^[A-Za-z0-9_-]{10,200}$/;
+/** The customer's booking page. Their private code stays out of the address when ad scripts could read it there. */
+async function bookingPath(reference: string, token: string, flag?: string) {
+  const jar = await cookies();
+  jar.set(bookingCookieName(reference), token, bookingCookieOptions(reference));
+  const q = [jar.has(TRACKED_COOKIE) ? "" : `t=${token}`, flag ?? ""].filter(Boolean).join("&");
+  return `/b/${reference}${q ? `?${q}` : ""}`;
+}
 
 /** Customer books: reserves the spots, then sends them to Stripe (card) or the PromptPay page. */
 export async function createBookingAction(_prev: ActionState, fd: FormData): Promise<ActionState> {
@@ -90,11 +96,11 @@ export async function createBookingAction(_prev: ActionState, fd: FormData): Pro
       });
     } catch (err) {
       console.error("startCardCheckout failed", data.reference, err instanceof Error ? err.message : "unknown");
-      redirect(`/b/${data.reference}?t=${data.access_token}&checkout_error=1`);
+      redirect(await bookingPath(data.reference, data.access_token, "checkout_error=1"));
     }
     redirect(checkoutUrl);
   }
-  redirect(`/b/${data.reference}?t=${data.access_token}&new=1`);
+  redirect(await bookingPath(data.reference, data.access_token, "new=1"));
 }
 
 /** Customer returns from a cancelled/failed Stripe page and tries again (within the hold). */
@@ -102,15 +108,23 @@ export async function retryCardPaymentAction(fd: FormData) {
   const reference = String(fd.get("reference") ?? "");
   const token = String(fd.get("token") ?? "");
   if (!REF_RE.test(reference) || !TOKEN_RE.test(token)) redirect("/");
+  const page = (flag?: string) => bookingPath(reference, token, flag);
 
   const ip = await clientIp();
-  if ((await attemptWait("checkout_retry", reference, ip)) > 0) redirect(`/b/${reference}?t=${token}&checkout_error=1`);
+  if ((await attemptWait("checkout_retry", reference, ip)) > 0) redirect(await page("checkout_error=1"));
   await recordAttempt("checkout_retry", reference, ip, true);
 
   const supabase = createPublicClient();
   const { data } = await supabase.rpc("get_booking_for_customer", { p_reference: reference, p_token: token });
   const b = data as CustomerBookingView | null;
-  if (!b || b.status !== "pending_payment" || b.payment_method !== "card") redirect(`/b/${reference}?t=${token}`);
+  if (!b || b.status !== "pending_payment" || b.payment_method !== "card") redirect(await page());
+
+  // This page may be an old tab: ask Stripe first whether the booking has been paid in the meantime.
+  const now = await reconcileCardBooking({
+    id: b.id, operator_id: b.operator.id, stripe_session_id: b.stripe_session_id, status: b.status, payment_method: b.payment_method,
+  });
+  if (now !== "pending_payment") redirect(await page("paid=1"));
+
   let url: string;
   try {
     url = await startCardCheckout({
@@ -120,8 +134,9 @@ export async function retryCardPaymentAction(fd: FormData) {
       existingSessionId: b.stripe_session_id,
     });
   } catch (err) {
+    if (err instanceof AlreadyPaidError) redirect(await page("paid=1")); // Stripe is still finishing that payment
     console.error("retryCardPayment failed", reference, err instanceof Error ? err.message : "unknown");
-    redirect(`/b/${reference}?t=${token}&checkout_error=1`);
+    redirect(await page("checkout_error=1"));
   }
   redirect(url);
 }
