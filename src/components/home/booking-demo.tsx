@@ -12,7 +12,7 @@ type Guest = { name: string; n: number; by: string };
 const BOOKED: Guest[][] = [
   [{ name: "Anna", n: 2, by: "Visa" }, { name: "Kenji", n: 2, by: "Apple Pay" }, { name: "Marta", n: 1, by: "PromptPay" }],
   [{ name: "Lukas", n: 4, by: "Mastercard" }, { name: "Priya", n: 2, by: "Google Pay" }, { name: "Sophie", n: 2, by: "Visa" }],
-  [{ name: "Wei", n: 4, by: "Alipay" }, { name: "Oliver", n: 3, by: "Visa" }, { name: "Emma", n: 3, by: "Apple Pay" }, { name: "Somchai", n: 2, by: "PromptPay" }],
+  [{ name: "Wei", n: 4, by: "Mastercard" }, { name: "Oliver", n: 3, by: "Visa" }, { name: "Emma", n: 3, by: "Apple Pay" }, { name: "Somchai", n: 2, by: "PromptPay" }],
 ];
 const seats = (list: Guest[]) => list.reduce((sum, g) => sum + g.n, 0);
 

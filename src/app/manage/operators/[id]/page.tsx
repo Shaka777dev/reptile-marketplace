@@ -85,7 +85,7 @@ export default async function OperatorPage({ params, searchParams }: { params: P
             <li>{rich(tr("Go to **Developers → API keys → Create restricted key**. Name it \"Booking page\"."))}</li>
             <li>{rich(tr("Set **Checkout Sessions** to **Write**. Leave everything else as None. Create the key."))}</li>
             <li>{rich(tr("Copy the key (starts with rk_live_) and paste it below."))}</li>
-            <li>{rich(tr("Recommended: in **Settings → Payment methods** turn on Apple Pay, Google Pay, Alipay and WeChat Pay, and in **Settings → Checkout** turn on **Adaptive Pricing** so tourists pay in their own currency."))}</li>
+            <li>{rich(tr("Recommended: in **Settings → Payment methods** turn on Apple Pay and Google Pay, and in **Settings → Checkout** turn on **Adaptive Pricing** so tourists pay in their own currency."))}</li>
           </ol>
           <p className="mt-3">{rich(tr("Optional, for instant confirmations even if the customer closes their browser: **Developers → Webhooks → Add endpoint** with this URL and the events checkout.session.completed and checkout.session.async_payment_succeeded, then paste the signing secret below."))} <code className="block break-all">{webhookUrl}</code></p>
         </details>

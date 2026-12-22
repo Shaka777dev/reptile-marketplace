@@ -3,7 +3,7 @@
 Online booking and payment pages for tour operators in Thailand. One app serves many operators. Each operator gets
 their **own branded booking page** (`/{operator}`) with a live calendar, and customers pay the operator **directly**:
 
-- **Card / Apple Pay / Google Pay / Alipay / WeChat Pay**, in the tourist's own currency, through the operator's own **Stripe** account
+- **Card / Apple Pay / Google Pay**, in the tourist's own currency, through the operator's own **Stripe** account
 - **PromptPay QR** for Thai customers, confirmed by the operator
 
 The platform never holds customer money. It records its commission (default 15%, set per operator) on every paid

@@ -55,7 +55,7 @@ export function BookForm(props: {
             <input type="radio" name="method" value="card" checked={method === "card"} onChange={() => setMethod("card")} className="mt-1" style={{ accentColor: "var(--brand)" }} />
             <span>
               <span className="flex items-center gap-2 font-medium text-ink-950"><IconCard className="size-4" /> Card, Apple Pay or Google Pay</span>
-              <span className="mt-1 block text-[15px] text-ink-700">Visa, Mastercard, Amex and more. Pay in your own currency. Instant confirmation.</span>
+              <span className="mt-1 block text-[15px] text-ink-700">Visa, Mastercard and more. Pay in your own currency. Instant confirmation.</span>
             </span>
           </label>
         )}

@@ -11,7 +11,7 @@ import { baht, COPY, fill } from "./copy";
 import { CostSlider, type PlanPrice } from "./cost-slider";
 import { Phrases } from "./phrases";
 
-const CARDS = [["Visa", "visa.svg"], ["Mastercard", "mastercard.svg"], ["Apple Pay", "apple-pay.svg"], ["Google Pay", "google-pay.svg"], ["Alipay", "alipay.svg"], ["WeChat Pay", "wechat-pay.svg"]] as const;
+const CARDS = [["Visa", "visa.svg"], ["Mastercard", "mastercard.svg"], ["Apple Pay", "apple-pay.svg"], ["Google Pay", "google-pay.svg"]] as const;
 const H2 = "display text-[2rem] md:text-[2.9rem]";
 
 /** A payment logo with its name beside it. */
@@ -129,7 +129,7 @@ export function HomePage({ name, line, starter, pro, year, operators }: { name: 
           <dl className="border-t border-ink-300">
             <div className="border-b border-ink-300 py-7">
               <dt className="text-ink-500">{c.viaStripe}</dt>
-              <dd className="mt-5"><ul className="grid grid-cols-2 gap-x-3 gap-y-5 sm:grid-cols-3 sm:gap-x-4">{CARDS.map(([n, f]) => <li key={n}><PayMark name={n} file={f} /></li>)}</ul></dd>
+              <dd className="mt-5"><ul className="grid grid-cols-2 gap-x-3 gap-y-5 sm:gap-x-4">{CARDS.map(([n, f]) => <li key={n}><PayMark name={n} file={f} /></li>)}</ul></dd>
             </div>
             <div className="border-b border-ink-300 py-7">
               <dt className="text-ink-500">{c.viaQr}</dt>

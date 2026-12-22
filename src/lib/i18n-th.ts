@@ -365,7 +365,7 @@ export const TH: Record<string, string> = {
   "Rate": "อัตรา",
   "Re-open": "เปิดอีกครั้ง",
   "Reason (private)": "เหตุผล (ส่วนตัว)",
-  "Recommended: in **Settings → Payment methods** turn on Apple Pay, Google Pay, Alipay and WeChat Pay, and in **Settings → Checkout** turn on **Adaptive Pricing** so tourists pay in their own currency.": "แนะนำ: ใน **Settings → Payment methods** ให้เปิด Apple Pay, Google Pay, Alipay และ WeChat Pay และใน **Settings → Checkout** ให้เปิด **Adaptive Pricing** เพื่อให้นักท่องเที่ยวจ่ายเป็นสกุลเงินของตัวเองได้",
+  "Recommended: in **Settings → Payment methods** turn on Apple Pay and Google Pay, and in **Settings → Checkout** turn on **Adaptive Pricing** so tourists pay in their own currency.": "แนะนำ: ใน **Settings → Payment methods** ให้เปิด Apple Pay และ Google Pay และใน **Settings → Checkout** ให้เปิด **Adaptive Pricing** เพื่อให้นักท่องเที่ยวจ่ายเป็นสกุลเงินของตัวเองได้",
   "Reference": "เลขอ้างอิง",
   "Rejected": "ไม่ผ่าน",
   "Repeat new password": "ยืนยันรหัสผ่านใหม่",
