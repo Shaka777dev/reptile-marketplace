@@ -5,6 +5,7 @@ import type { ReactNode } from "react";
 import { COPY } from "@/components/home/copy";
 import { LiveScene } from "@/components/home/live-scene";
 import { PhotoScene } from "@/components/home/photo-scene";
+import { CookieSettingsButton } from "@/components/site/analytics";
 import "@/components/home/home.css";
 import type { Kind, Scene } from "@/config/scenes";
 import type { Lang } from "@/lib/i18n";
@@ -53,11 +54,15 @@ export function Foot({ name, lang = "en", year }: { name: string; lang?: Lang; y
     const c = COPY[lang];
     return <footer>
     <div className="wrap">
-      <span className="logo">{name}</span>
-      <nav>
+      <Link className="logo" href="/">{name}</Link>
+      <nav aria-label="Footer">
+        <Link href="/">{c.home}</Link>
+        <Link href="/pricing">{c.pricing}</Link>
+        <Link href="/#contact">{c.contact}</Link>
         <Link href="/legal/booking-terms">{c.terms}</Link>
         <Link href="/legal/privacy">{c.privacy}</Link>
         <Link href="/legal/operator-terms">{c.opTerms}</Link>
+        <CookieSettingsButton>{c.cookies}</CookieSettingsButton>
       </nav>
       <span>{"© "}{year}</span>
     </div>

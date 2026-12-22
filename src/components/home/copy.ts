@@ -4,7 +4,7 @@ import type { Lang } from "@/lib/i18n";
 type Pair = [string, string];
 type Act = { tab: string; h1: string; tour: string; price: number };
 type Words = "pricing" | "login" | "apply" | "wa" | "other" | "sub" | "free" | "try" | "day" | "left" | "full" | "guests" | "less" | "more" | "pay" | "idle" | "paid" | "fee" | "fullMsg" | "again" | "boat"
-  | "chatH" | "chatP" | "now" | "withUs" | "times" | "got" | "gotNote" | "stepH" | "payH" | "payP" | "priceH" | "sales" | "starter" | "pro" | "sDetail" | "pDetail" | "best" | "zero" | "more2" | "ops" | "formH" | "formP" | "terms" | "privacy" | "opTerms";
+  | "chatH" | "chatP" | "now" | "withUs" | "times" | "got" | "gotNote" | "stepH" | "payH" | "payP" | "priceH" | "sales" | "starter" | "pro" | "sDetail" | "pDetail" | "best" | "zero" | "more2" | "ops" | "formH" | "formP" | "terms" | "privacy" | "opTerms" | "home" | "contact" | "cookies";
 export type Copy = Record<Words, string> & {
   acts: Record<Scene, Act>; days: string[]; chat: [string, string, 0 | 1][]; rows: Pair[]; steps: Pair[];
   f: Record<"name" | "phone" | "email" | "hint" | "message" | "send" | "sending", string>;
@@ -49,7 +49,7 @@ export const COPY: Record<Lang, Copy> = {
         zero: "No bookings that month? Starter costs nothing.", more2: "See full pricing",
         ops: "Book with our operators", formH: "Ask us anything", formP: "Want to see it with your own tours first? Send a message and we'll get back to you.",
         f: { name: "Name", phone: "Phone", email: "Email", hint: "Phone or email, whichever you prefer.", message: "Message", send: "Send message", sending: "Sending…" },
-        terms: "Booking terms", privacy: "Privacy", opTerms: "Operator terms",
+        terms: "Booking terms", privacy: "Privacy", opTerms: "Operator terms", home: "Home", contact: "Contact", cookies: "Cookie settings",
     },
     th: {
         pricing: "ราคา", login: "เข้าสู่ระบบ", apply: "สมัครหน้าจองของคุณ", wa: "ทัก WhatsApp",
@@ -88,7 +88,7 @@ export const COPY: Record<Lang, Copy> = {
         zero: "เดือนไหนไม่มีการจอง Starter ไม่เสียเงิน", more2: "ดูราคาทั้งหมด",
         ops: "จองกับร้านของเรา", formH: "สอบถามเราได้เลย", formP: "อยากเห็นหน้าจองกับทัวร์ของคุณก่อนไหม ส่งข้อความมา แล้วเราจะติดต่อกลับ",
         f: { name: "ชื่อ", phone: "โทรศัพท์", email: "อีเมล", hint: "ใส่เบอร์โทรหรืออีเมลอย่างใดอย่างหนึ่ง", message: "ข้อความ", send: "ส่งข้อความ", sending: "กำลังส่ง…" },
-        terms: "เงื่อนไขการจอง", privacy: "ความเป็นส่วนตัว", opTerms: "เงื่อนไขสำหรับร้าน",
+        terms: "เงื่อนไขการจอง", privacy: "ความเป็นส่วนตัว", opTerms: "เงื่อนไขสำหรับร้าน", home: "หน้าแรก", contact: "ติดต่อเรา", cookies: "ตั้งค่าคุกกี้",
     },
 };
 

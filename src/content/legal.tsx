@@ -1,8 +1,10 @@
 import { AD_WINDOW_DAYS, GROWTH_RATE, INVOICE_DUE_DAYS, PAUSE_AFTER_DAYS, PLANS } from "@/config/pricing";
+import { CookieSettingsButton } from "@/components/site/analytics";
 import { siteConfig } from "@/config/site";
 
 // TEMPLATE POLICIES — have a Thai lawyer review these before launch.
 const name = siteConfig.name;
+const email = siteConfig.contactEmail || "beyondstride.ai@gmail.com";
 
 export const legalPages: Record<string, { title: string; updated: string; body: React.ReactNode }> = {
   "booking-terms": {
@@ -45,9 +47,9 @@ export const legalPages: Record<string, { title: string; updated: string; body: 
         <h2>Who sees it</h2>
         <p>The tour operator you book with, our administrators, and service providers that host the system or process payments (Stripe, Supabase, Vercel). We do not sell personal data.</p>
         <h2>Cookies and advertising</h2>
-        <p>Booking works without any optional cookies. If you click &ldquo;Accept&rdquo; on the cookie notice, we use the Meta Pixel and Google tag to measure which ads bring visitors and bookings (for example, that a booking was made and its value). We never share your name, email or payment details through them. You can change your mind by clearing this site&apos;s data in your browser.</p>
+        <p>Booking works without any optional cookies. If you click &ldquo;Accept&rdquo; on the cookie notice, we use the Meta Pixel and Google tag to measure which ads bring visitors and bookings (for example, that a booking was made and its value). We never share your name, email or payment details through them. You can change your mind at any time in <CookieSettingsButton className="font-semibold underline">Cookie settings</CookieSettingsButton>, here or at the bottom of our pages.</p>
         <h2>Your rights</h2>
-        <p>You can ask to access, correct or delete your data, or object to its use, by contacting the operator or us.</p>
+        <p>You can ask to access, correct or delete your data, or object to its use, by contacting the operator or us. Email us at <a href={`mailto:${email}`} className="font-semibold underline">{email}</a>.</p>
       </>
     ),
   },

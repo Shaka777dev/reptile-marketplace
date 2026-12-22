@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 
 /**
  * Meta Pixel + Google tag for ad measurement, on public pages only.
@@ -11,6 +11,7 @@ import { useEffect, useState } from "react";
 const PIXEL_ID = process.env.NEXT_PUBLIC_META_PIXEL_ID ?? "";
 const GA_ID = process.env.NEXT_PUBLIC_GA_ID ?? "";
 const CONSENT_KEY = "bs_consent";
+const OPEN_EVENT = "bs-cookie-settings";
 const PRIVATE = ["/manage", "/k/", "/login", "/auth", "/forgot-password"];
 
 type Win = Window & {
@@ -26,6 +27,17 @@ function readConsent(): string | null {
 }
 function saveConsent(v: "yes" | "no") {
   try { localStorage.setItem(CONSENT_KEY, v); } catch { /* storage blocked: ask again next visit */ }
+}
+
+/** Removes the cookies Meta and Google set, so saying no later really stops them. */
+function clearAdCookies() {
+  const parts = location.hostname.split(".");
+  const domains = ["", ...parts.map((_, i) => `; domain=.${parts.slice(i).join(".")}`)];
+  for (const c of document.cookie.split(";")) {
+    const name = c.split("=")[0].trim();
+    if (!/^(_fbp|_fbc|_ga|_gid|_gat)/.test(name)) continue;
+    for (const d of domains) document.cookie = `${name}=; path=/; max-age=0${d}`;
+  }
 }
 
 function loadScript(src: string) {
@@ -72,7 +84,10 @@ function startTracking() {
 export function Analytics() {
   const pathname = usePathname();
   const [consent, setConsent] = useState<string | null | undefined>(undefined);
-  const enabled = !!(PIXEL_ID || GA_ID) && !PRIVATE.some((p) => pathname.startsWith(p));
+  const [reopened, setReopened] = useState(false);
+  const box = useRef<HTMLDivElement>(null);
+  const configured = !!(PIXEL_ID || GA_ID);
+  const enabled = configured && !PRIVATE.some((p) => pathname.startsWith(p));
 
   useEffect(() => { setConsent(readConsent()); }, []);
   useEffect(() => { if (enabled && consent === "yes") startTracking(); }, [enabled, consent]);
@@ -80,16 +95,46 @@ export function Analytics() {
     if (enabled && consent === "yes") (window as Win).bsTrack?.("PageView", { page_path: pathname });
   }, [enabled, consent, pathname]);
 
-  if (!enabled || consent !== null) return null;
+  useEffect(() => {
+    const open = () => { setConsent(readConsent()); setReopened(true); };
+    window.addEventListener(OPEN_EVENT, open);
+    return () => window.removeEventListener(OPEN_EVENT, open);
+  }, []);
+  useEffect(() => {
+    if (!reopened) return;
+    box.current?.focus();
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") setReopened(false); };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [reopened]);
+
+  const choose = (v: "yes" | "no") => {
+    saveConsent(v);
+    setConsent(v);
+    setReopened(false);
+    if (v === "no") {
+      clearAdCookies();
+      // Scripts that already started can only be stopped by loading the page afresh.
+      if ((window as Win).bsTrack) location.reload();
+    }
+  };
+
+  if (!reopened && (!enabled || consent !== null)) return null;
+  const current = consent === "yes" ? " You chose: Accept." : consent === "no" ? " You chose: No thanks." : "";
   return (
-    <div role="dialog" aria-label="Cookie choice" className="fixed inset-x-3 bottom-3 z-50 mx-auto max-w-xl rounded-2xl border border-ink-100 bg-white p-4 text-sm shadow-lg sm:flex sm:items-center sm:gap-4">
-      <p className="text-ink-700">We use cookies to measure our advertising. Your booking works either way. <Link href="/legal/privacy" className="underline">Privacy</Link></p>
+    <div ref={box} tabIndex={-1} role="dialog" aria-label="Cookie choice" className="fixed inset-x-3 bottom-3 z-50 mx-auto max-w-xl rounded-2xl border border-ink-100 bg-white p-4 text-sm shadow-lg sm:flex sm:items-center sm:gap-4">
+      <p className="text-ink-700">{configured ? "We use cookies to measure our advertising." : "Advertising cookies are switched off on this site right now. We will follow your choice if that changes."} Your booking works either way.{reopened && current} <Link href="/legal/privacy" className="underline">Privacy</Link></p>
       <div className="mt-3 flex shrink-0 gap-2 sm:mt-0">
-        <button type="button" className="btn btn-secondary btn-sm" onClick={() => { saveConsent("no"); setConsent("no"); }}>No thanks</button>
-        <button type="button" className="btn btn-primary btn-sm" onClick={() => { saveConsent("yes"); setConsent("yes"); }}>Accept</button>
+        <button type="button" className="btn btn-secondary btn-sm" onClick={() => choose("no")}>No thanks</button>
+        <button type="button" className="btn btn-primary btn-sm" onClick={() => choose("yes")}>Accept</button>
       </div>
     </div>
   );
+}
+
+/** Reopens the cookie choice, so it is as easy to say no later as it was to accept. */
+export function CookieSettingsButton({ className, children = "Cookie settings" }: { className?: string; children?: ReactNode }) {
+  return <button type="button" className={className} onClick={() => window.dispatchEvent(new Event(OPEN_EVENT))}>{children}</button>;
 }
 
 /** Fires one tracking event when the page shows (only if the visitor accepted). `once` stops repeats, e.g. per booking. */

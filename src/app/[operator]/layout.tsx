@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { CookieSettingsButton } from "@/components/site/analytics";
 import { OperatorLogo } from "@/components/site/operator-logo";
 import { IconWhatsApp } from "@/components/ui/icons";
 import { siteConfig, whatsappLink } from "@/config/site";
@@ -44,8 +45,10 @@ export default async function OperatorLayout({ children, params }: { children: R
             {op.license_number && <> · Licence {op.license_number}</>}
           </p>
           <p className="flex flex-wrap gap-4">
+            <Link href={`/${op.slug}`} className="hover:underline">Home</Link>
             <Link href="/legal/booking-terms" className="hover:underline">Booking terms</Link>
             <Link href="/legal/privacy" className="hover:underline">Privacy</Link>
+            <CookieSettingsButton className="hover:underline" />
             <span>Secure booking by <Link href="/" className="font-semibold underline">{siteConfig.name}</Link></span>
           </p>
         </div>
