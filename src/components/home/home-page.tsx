@@ -1,18 +1,18 @@
 "use client";
 import Link from "next/link";
 import { useEffect, useState, type ReactNode } from "react";
-import { Foot, saveLang, Shot, TopBar } from "@/components/site/chrome";
+import { Foot, Gable, saveLang, Shot, TopBar } from "@/components/site/chrome";
 import { EnquiryForm } from "@/components/site/enquiry-form";
-import type { Scene } from "@/config/scenes";
+import { GROUND, SCENES, type Scene } from "@/config/scenes";
 import type { Lang } from "@/lib/i18n";
 import { LANG_COOKIE } from "@/lib/lang-cookie";
-import { BookingDemo } from "./booking-demo";
+import { ActivityPicker, BookingDemo } from "./booking-demo";
 import { baht, COPY, fill } from "./copy";
 import { CostSlider, type PlanPrice } from "./cost-slider";
 import { Phrases } from "./phrases";
 
 const CARDS = ["Visa", "Mastercard", "Apple Pay", "Google Pay", "Alipay", "WeChat Pay"];
-const H2 = "text-3xl md:text-[2.5rem]";
+const H2 = "display text-[2rem] md:text-[2.75rem]";
 
 export function HomePage({ name, wa, starter, pro, year, operators }: { name: string; wa: string | null; starter: PlanPrice; pro: PlanPrice; year: number; operators?: ReactNode }) {
   // The page is cached for everyone, so the language is applied in the browser.
@@ -28,34 +28,42 @@ export function HomePage({ name, wa, starter, pro, year, operators }: { name: st
   const c = COPY[lang];
   const [activity, setActivity] = useState<Scene>("island");
   const act = c.acts[activity];
+  const at = SCENES.indexOf(activity);
+  const beside = [SCENES[(at + SCENES.length - 1) % SCENES.length], SCENES[(at + 1) % SCENES.length]];
 
   return (
     <div lang={lang}>
       <TopBar name={name} lang={lang} onLang={choose} />
       <main>
-        <section className="container-page pt-9 pb-20 md:pt-12 md:pb-28">
-          <div className="grid items-end gap-x-16 gap-y-7 lg:grid-cols-[1.25fr_1fr]">
-            {/* Room for three lines, so the page doesn't jump when the activity changes. */}
-            <h1 className="flex min-h-[3.4em] leading-[1.08] max-w-[13ch] items-end text-[2.75rem] sm:text-6xl lg:text-[4.5rem] [&:lang(th)]:max-w-none [&:lang(th)]:min-h-[2.7em] [&:lang(th)]:text-[2.35rem] sm:[&:lang(th)]:text-5xl lg:[&:lang(th)]:text-[3.6rem]">
-              <span><Phrases lang={lang}>{act.h1}</Phrases></span>
-            </h1>
-            <div>
-              <p className="max-w-[52ch] text-lg text-ink-700">{c.sub}</p>
-              <p className="mt-6 flex flex-wrap gap-3">
-                <Link className="btn btn-primary grow px-5 py-3.5 text-base sm:grow-0 sm:px-6" href="/join">{c.apply}</Link>
-                {wa && <a className="btn btn-secondary grow px-5 py-3.5 text-base sm:grow-0 sm:px-6" href={wa} target="_blank" rel="noopener noreferrer">{c.wa}</a>}
+        <section className={`yam overflow-hidden text-ink-950 transition-colors duration-300 ${GROUND[activity]}`}>
+          <div className="garland" />
+          <div className="container-page grid gap-x-10 lg:grid-cols-[minmax(0,1fr)_auto]">
+            <div className="pt-28 pb-10 md:pt-40 lg:self-center lg:pb-16">
+              {/* Room for the longest headline, so the page doesn't jump when the activity changes. */}
+              <h1 className="flex min-h-[3.4em] items-end text-[2.55rem] sm:text-6xl lg:text-[3.3rem] [&:lang(th)]:min-h-[2.7em] [&:lang(th)]:text-[2.2rem] sm:[&:lang(th)]:text-5xl"><span><Phrases lang={lang}>{act.h1}</Phrases></span></h1>
+              <p className="mt-5 max-w-[46ch] text-lg">{c.sub}</p>
+              <p className="mt-7 flex flex-wrap gap-3">
+                <Link className="btn btn-primary grow px-5 py-3.5 text-base sm:grow-0 sm:px-7" href="/join">{c.apply}</Link>
+                {wa && <a className="btn btn-secondary grow border-transparent px-5 py-3.5 text-base hover:border-ink-950 sm:grow-0 sm:px-7" href={wa} target="_blank" rel="noopener noreferrer">{c.wa}</a>}
               </p>
-              <p className="mt-4 text-[15px] text-ink-500">{fill(c.free, { rate: starter.rate })}</p>
+              <p className="mt-4 text-[15px]">{fill(c.free, { rate: starter.rate })}</p>
             </div>
-          </div>
-          <div className="mt-10">
-            <BookingDemo lang={lang} rate={starter.rate} activity={activity} onActivity={setActivity} />
+            <div className="-mx-5 flex items-end justify-center gap-3 overflow-hidden sm:-mx-8 sm:gap-4 lg:mx-0 lg:justify-end lg:overflow-visible lg:pt-32">
+              <Gable of={beside[0]} decorative priority roof="#fffdf6" sizes="380px" className="-mb-px w-[118px] shrink-0 sm:w-[132px] lg:hidden xl:block" />
+              <Gable of={activity} lang={lang} priority sizes="(min-width: 640px) 760px, 500px" className="-mb-px w-[212px] shrink-0 sm:w-[322px]" />
+              <Gable of={beside[1]} decorative priority roof="#fffdf6" sizes="380px" className="-mb-px w-[118px] shrink-0 sm:w-[132px] lg:hidden xl:block" />
+            </div>
           </div>
         </section>
 
-        <section className="bg-porcelain py-20 md:py-28">
+        <section className="container-page pt-14 pb-20 md:pt-16 md:pb-28">
+          <ActivityPicker lang={lang} activity={activity} onActivity={setActivity} />
+          <div className="mt-8"><BookingDemo key={activity} lang={lang} rate={starter.rate} activity={activity} /></div>
+        </section>
+
+        <section className="yam bg-mango py-20 text-ink-950 [--yam:.028] md:py-28">
           <div className="container-page">
-            <h2 className={`${H2} max-w-[18ch] [&:lang(th)]:max-w-none`}><Phrases lang={lang}>{c.chatH}</Phrases></h2>
+            <h2 className={`${H2} max-w-[20ch] [&:lang(th)]:max-w-none`}><Phrases lang={lang}>{c.chatH}</Phrases></h2>
             <p className="mt-4 max-w-[60ch] text-lg text-ink-700">{c.chatP}</p>
             <div className="mt-12 grid items-start gap-x-16 gap-y-14 lg:grid-cols-[1.15fr_1fr]">
               <figure>
@@ -63,7 +71,7 @@ export function HomePage({ name, wa, starter, pro, year, operators }: { name: st
                 <ol className="mt-5 space-y-2.5">
                   {c.chat.map(([time, text, me]) => (
                     <li key={time} className={`flex items-baseline gap-3 ${me ? "flex-row-reverse" : ""}`}>
-                      <span className={`max-w-[78%] rounded-xl px-3.5 py-2 ${me ? "rounded-br-sm bg-cobalt-soft text-ink-950" : "rounded-bl-sm border border-ink-100 bg-white text-ink-950"}`}>{text}</span>
+                      <span className={`max-w-[78%] rounded-xl px-3.5 py-2 ${me ? "rounded-br-sm bg-[#a8e26f] text-ink-950" : "rounded-bl-sm border border-ink-100 bg-white text-ink-950"}`}>{text}</span>
                       <time className="nums text-sm text-ink-500">{time}</time>
                     </li>
                   ))}
@@ -72,7 +80,7 @@ export function HomePage({ name, wa, starter, pro, year, operators }: { name: st
               </figure>
               <figure>
                 <figcaption className="border-b border-ink-300 pb-3 text-lg font-semibold text-ink-950">{c.withUs}</figcaption>
-                <div className="mt-5 rounded-xl border border-ink-300 bg-white p-6">
+                <div className="mt-5 rounded-2xl border border-ink-300 bg-white p-6 sm:p-7">
                   <h3 className="text-xl text-paid">{c.got}</h3>
                   <dl className="mt-4 divide-y divide-ink-100 border-y border-ink-100">
                     {c.rows.map(([k, v]) => (
@@ -91,12 +99,16 @@ export function HomePage({ name, wa, starter, pro, year, operators }: { name: st
 
         <section className="container-page py-20 md:py-28">
           <h2 className={H2}><Phrases lang={lang}>{c.stepH}</Phrases></h2>
-          <ol className="mt-12 grid gap-x-8 gap-y-10 sm:grid-cols-2 lg:grid-cols-4">
+          <ol className="relative mt-12 grid gap-x-8 gap-y-10 sm:grid-cols-2 lg:grid-cols-4">
+            {/* The thread the flowers are strung on. */}
+            <span aria-hidden="true" className="absolute left-0 right-[calc(25%-3rem)] top-[37px] hidden h-[3px] bg-[#5f9c3a] lg:block" />
             {c.steps.map(([h, p], i) => (
-              <li key={h} className="border-t-2 border-cobalt pt-5">
-                <span className="nums text-3xl font-semibold text-cobalt" aria-hidden="true">{i + 1}</span>
-                <h3 className="mt-3 text-xl">{h}</h3>
-                <p className="mt-2 text-ink-700">{p}</p>
+              <li key={h} className="relative grid grid-cols-[76px_1fr] gap-x-5 sm:block">
+                <span className="nums grid size-[76px] place-items-center bg-[url(/images/thai/marigold-number.svg)] bg-contain text-3xl font-bold text-ink-950" aria-hidden="true">{i + 1}</span>
+                <div>
+                  <h3 className="text-xl sm:mt-4">{h}</h3>
+                  <p className="mt-2 text-ink-700">{p}</p>
+                </div>
               </li>
             ))}
           </ol>
@@ -104,17 +116,17 @@ export function HomePage({ name, wa, starter, pro, year, operators }: { name: st
 
         <section className="lg:grid lg:grid-cols-2">
           <Shot of="elephants" lang={lang} sizes="(min-width: 1024px) 50vw, 100vw" className="aspect-[3/2] lg:aspect-auto lg:min-h-[560px]" />
-          <div className="flex flex-col justify-center px-5 py-16 sm:px-8 lg:py-24 lg:pr-[max(2rem,calc((100vw-1200px)/2+2rem))] lg:pl-16">
+          <div className="yam flex flex-col justify-center bg-leaf px-5 py-16 text-ink-950 sm:px-8 lg:py-24 lg:pr-[max(2rem,calc((100vw-1200px)/2+2rem))] lg:pl-16">
             <h2 className={H2}><Phrases lang={lang}>{c.payH}</Phrases></h2>
-            <p className="mt-4 text-lg text-ink-700">{c.payP}</p>
-            <dl className="mt-10 space-y-8">
+            <p className="mt-4 text-lg">{c.payP}</p>
+            <dl className="mt-9 space-y-7">
               <div>
-                <dt className="text-ink-500">{c.viaStripe}</dt>
-                <dd className="mt-2"><ul className="flex flex-wrap gap-x-6 gap-y-1 text-xl font-semibold text-ink-950">{CARDS.map((m) => <li key={m}>{m}</li>)}</ul></dd>
+                <dt>{c.viaStripe}</dt>
+                <dd className="mt-3"><ul className="grid grid-cols-2 gap-2.5 sm:grid-cols-3">{CARDS.map((m) => <li key={m} className="rounded-lg bg-white px-4 py-3 text-lg font-semibold">{m}</li>)}</ul></dd>
               </div>
-              <div className="border-t border-ink-300 pt-8">
-                <dt className="text-ink-500">{c.viaQr}</dt>
-                <dd className="mt-2 text-xl font-semibold text-ink-950">PromptPay</dd>
+              <div>
+                <dt>{c.viaQr}</dt>
+                <dd className="mt-3 rounded-lg bg-white px-4 py-3 text-lg font-semibold">PromptPay</dd>
               </div>
             </dl>
           </div>
@@ -128,7 +140,7 @@ export function HomePage({ name, wa, starter, pro, year, operators }: { name: st
           <div>
             <h2 className={H2}><Phrases lang={lang}>{c.formH}</Phrases></h2>
             <p className="mt-4 max-w-[44ch] text-lg text-ink-700">{c.formP}</p>
-            <Shot of="dive" lang={lang} sizes="(min-width: 1024px) 480px, 100vw" className="mt-8 hidden aspect-[4/3] rounded-lg lg:block" />
+            <Gable of="market" lang={lang} sizes="600px" className="mt-10 hidden w-[250px] lg:block" />
           </div>
           <EnquiryForm key={lang} labels={c.f} />
         </section>

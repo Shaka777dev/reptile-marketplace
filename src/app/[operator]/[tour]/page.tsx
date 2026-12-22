@@ -51,7 +51,7 @@ export default async function TourPage({ params }: { params: Params }) {
       <div className="grid gap-x-16 gap-y-10 lg:grid-cols-[1.6fr_1fr]">
         <div className="min-w-0 space-y-10">
           <div>
-            <h1 className="text-4xl leading-[1.08] sm:text-5xl">{tour.title}</h1>
+            <h1 className="text-4xl sm:text-5xl">{tour.title}</h1>
             {tour.summary && <p className="mt-4 max-w-[60ch] text-lg text-ink-700">{tour.summary}</p>}
             <div className="mt-5 flex flex-wrap gap-x-6 gap-y-2 text-ink-700">
               {tour.duration_text && <span className="inline-flex items-center gap-2"><IconClock className="size-[18px] shrink-0 text-brand" /> {tour.duration_text}</span>}
@@ -61,7 +61,7 @@ export default async function TourPage({ params }: { params: Params }) {
             </div>
           </div>
 
-          {images.length > 0 ? <Gallery images={images} /> : <StorageImage path={null} alt={tour.title} className="aspect-[16/10] rounded-lg" />}
+          {images.length > 0 ? <Gallery images={images} /> : <StorageImage path={null} alt={tour.title} className="aspect-[16/10] rounded-2xl" />}
 
           {/* Booking widget sits here on mobile */}
           <div className="lg:hidden">
@@ -74,7 +74,7 @@ export default async function TourPage({ params }: { params: Params }) {
 
           {tour.description && (
             <section>
-              <h2 className="mb-3 text-2xl">About this tour</h2>
+              <h2 className="display mb-3 text-2xl">About this tour</h2>
               <div className="max-w-[68ch] space-y-3 leading-relaxed text-ink-700">{lines(tour.description).map((l, i) => <p key={i}>{l}</p>)}</div>
             </section>
           )}

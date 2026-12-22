@@ -17,7 +17,7 @@ export function JoinForm({ token, lang = "en" }: { token: string; lang?: Lang })
     return (
       <div className="space-y-3 self-start">
         <TrackEvent event="Lead" params={{ content_name: "operator_application" }} />
-        <h2 className="text-2xl">{tr("Application received")}</h2>
+        <h2 className="display text-3xl">{tr("Application received")}</h2>
         <p className="text-ink-700">{state.message}</p>
         <p className="text-sm text-ink-500">{tr("Keep an eye on your email, including the spam folder.")}</p>
         <Link href="/" className="btn btn-secondary mt-2">{tr("Back to home")}</Link>
@@ -34,7 +34,7 @@ export function JoinForm({ token, lang = "en" }: { token: string; lang?: Lang })
       </div>
 
       <fieldset className="space-y-5">
-        <legend className="mb-5 text-2xl font-semibold text-ink-950">{tr("Your business")}</legend>
+        <legend className="display mb-5 text-2xl text-ink-950">{tr("Your business")}</legend>
         <div>
           <label className="label" htmlFor="business_name">{tr("Business name")}</label>
           <input className="input" id="business_name" name="business_name" required maxLength={120} autoComplete="organization" />
@@ -56,7 +56,7 @@ export function JoinForm({ token, lang = "en" }: { token: string; lang?: Lang })
           <p className="label">{tr("What do you offer?")}</p>
           <div className="grid gap-2 sm:grid-cols-2">
             {ACTIVITIES.map(([k, label]) => (
-              <label key={k} className="flex min-h-11 items-center gap-3 cursor-pointer rounded-md border border-ink-300 px-3 py-2 text-[15px] hover:border-ink-500 has-checked:border-cobalt has-checked:bg-cobalt-soft"><input type="checkbox" className="checkbox" name="activities" value={k} /> {tr(label)}</label>
+              <label key={k} className="flex min-h-11 items-center gap-3 cursor-pointer rounded-md border border-ink-300 px-3 py-2 text-[15px] hover:border-ink-500 has-checked:border-ink-950 has-checked:bg-marigold"><input type="checkbox" className="checkbox" name="activities" value={k} /> {tr(label)}</label>
             ))}
           </div>
         </div>
@@ -74,7 +74,7 @@ export function JoinForm({ token, lang = "en" }: { token: string; lang?: Lang })
       </fieldset>
 
       <fieldset className="space-y-5">
-        <legend className="mb-5 text-2xl font-semibold text-ink-950">{tr("Contact")}</legend>
+        <legend className="display mb-5 text-2xl text-ink-950">{tr("Contact")}</legend>
         <div className="grid gap-4 sm:grid-cols-2">
           <div>
             <label className="label" htmlFor="contact_name">{tr("Your name")}</label>
@@ -97,7 +97,7 @@ export function JoinForm({ token, lang = "en" }: { token: string; lang?: Lang })
       </fieldset>
 
       <fieldset className="space-y-5">
-        <legend className="mb-2 text-2xl font-semibold text-ink-950">{tr("Documents")}</legend>
+        <legend className="display mb-2 text-2xl text-ink-950">{tr("Documents")}</legend>
         <p className="text-sm text-ink-500">{tr("We only work with licensed operators. Files are stored privately and only our team can see them. PDF, JPG or PNG, max 5 MB each.")}</p>
         <div className="grid gap-4 sm:grid-cols-2">
           <div>

@@ -18,11 +18,11 @@ export default async function JoinPage() {
     return <PageShell name={siteConfig.name} lang={lang} title={tr("Get your booking page")} activity="raft" lead={tr("Apply in 3 minutes. We check your licence, set up your page with you, and you can start taking bookings and payments from tourists.")}>
       <div className="container-page grid gap-x-20 gap-y-12 py-14 md:grid-cols-[1fr_1.8fr] md:py-20">
         <aside className="h-fit md:sticky md:top-10">
-          <h2 className="text-2xl">{tr("What happens next")}</h2>
+          <h2 className="display text-2xl">{tr("What happens next")}</h2>
           <ol className="mt-6 space-y-5">
             {["Send this form with your licence.", "We review it within 2 working days.", "You get an email to set your password and add your tours."].map((step, i) => (
-              <li key={step} className="grid grid-cols-[1.75rem_1fr] items-baseline">
-                <span className="nums text-xl font-semibold text-cobalt" aria-hidden="true">{i + 1}</span>
+              <li key={step} className="grid grid-cols-[44px_1fr] items-center gap-x-4">
+                <span className="nums grid size-11 place-items-center bg-[url(/images/thai/marigold-number.svg)] bg-contain text-lg font-bold text-ink-950" aria-hidden="true">{i + 1}</span>
                 <span className="text-ink-700">{tr(step)}</span>
               </li>
             ))}

@@ -62,7 +62,7 @@ export default async function InvoicesPage({ searchParams }: { searchParams: Pro
       <div className="flex flex-wrap gap-2 text-sm">
         {[["", "All"], ["open", "Awaiting payment"], ["payment_reported", "Payment reported"], ["paid", "Paid"], ["void", "Cancelled"]].map(([v, label]) => (
           <Link key={v} href={v ? `/manage/invoices?status=${v}` : "/manage/invoices"}
-            className={`rounded-md px-3 py-2 ${(sp.status ?? "") === v ? "bg-cobalt-soft font-semibold text-cobalt-deep" : "text-ink-700 hover:bg-ink-100"}`}>{tr(label)}</Link>
+            className={`rounded-md px-3 py-2 ${(sp.status ?? "") === v ? "bg-marigold font-semibold text-ink-950" : "text-ink-700 hover:bg-ink-100"}`}>{tr(label)}</Link>
         ))}
       </div>
 
@@ -80,7 +80,7 @@ export default async function InvoicesPage({ searchParams }: { searchParams: Pro
                 const pausesOn = addDays(r.due_on, PAUSE_AFTER_DAYS + 1);
                 return (
                   <tr key={r.id} className="hover:bg-ink-100/50">
-                    <td className="p-4"><Link href={`/manage/invoices/${r.id}`} className="font-medium text-cobalt hover:underline">{r.number}</Link></td>
+                    <td className="p-4"><Link href={`/manage/invoices/${r.id}`} className="font-medium text-hibiscus hover:underline">{r.number}</Link></td>
                     {m.isAdmin && <td className="p-4">{r.operator?.name}</td>}
                     <td className="p-4">{formatPeriod(r.period)}</td>
                     <td className="p-4 text-right font-medium">{formatTHB(r.total_thb)}</td>

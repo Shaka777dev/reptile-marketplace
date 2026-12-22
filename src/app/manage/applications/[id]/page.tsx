@@ -56,7 +56,7 @@ export default async function ApplicationPage({ params }: { params: Promise<{ id
         <div><p className="text-ink-500">TAT licence number</p><p className="font-medium">{a.licence_number}</p>
           <p className="mt-2 text-sm text-ink-500">Check it on the Department of Tourism licence search before approving.</p></div>
         <div><p className="text-ink-500">Activities</p><p>{activityNames.length ? activityNames.join(", ") : "Not given"}</p></div>
-        <div><p className="text-ink-500">Website / Facebook</p>{website ? <a href={website} target="_blank" rel="noopener noreferrer nofollow" className="break-all text-cobalt underline">{website}</a> : <p>Not given</p>}</div>
+        <div><p className="text-ink-500">Website / Facebook</p>{website ? <a href={website} target="_blank" rel="noopener noreferrer nofollow" className="break-all text-hibiscus underline">{website}</a> : <p>Not given</p>}</div>
         {a.message && <div className="sm:col-span-2"><p className="text-ink-500">Message</p><p className="whitespace-pre-line">{a.message}</p></div>}
         <div className="flex flex-wrap gap-2 sm:col-span-2">
           {a.licence_path && <ApplicationFileLink applicationId={a.id} which="licence" label="View licence" />}

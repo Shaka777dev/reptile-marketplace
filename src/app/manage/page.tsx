@@ -32,7 +32,7 @@ export default async function Overview() {
       </PageHeader>
 
       {(reported?.length ?? 0) > 0 && (
-        <Link href="/manage/bookings?status=payment_reported" className="note mb-6 block bg-cobalt-soft font-medium text-cobalt-deep hover:underline">
+        <Link href="/manage/bookings?status=payment_reported" className="note mb-6 block bg-marigold font-medium text-ink-950 hover:underline">
           {tr("{n} PromptPay payment(s) reported. Check your bank account and confirm", { n: reported!.length })}
         </Link>
       )}
@@ -58,7 +58,7 @@ export default async function Overview() {
                 <tr key={b.id}>
                   <td className="whitespace-nowrap font-medium">{formatDay(b.tour_date)}</td>
                   <td>{b.tour_title}</td>
-                  <td><Link href={`/manage/bookings/${b.id}`} className="text-cobalt hover:underline">{b.customer_name}</Link><div className="text-sm text-ink-500">{b.customer_country}</div></td>
+                  <td><Link href={`/manage/bookings/${b.id}`} className="text-hibiscus hover:underline">{b.customer_name}</Link><div className="text-sm text-ink-500">{b.customer_country}</div></td>
                   <td>{guestsLabel(b.adults, b.children)}</td>
                   <td className="text-ink-500">{b.pickup_location ?? ""}</td>
                   <td><BookingStatusBadge status={b.status} lang={lang} /></td>

@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import type { ReactNode } from "react";
 import { COPY } from "@/components/home/copy";
 import { CookieSettingsButton } from "@/components/site/analytics";
-import { ALT, FOCUS, photo, type Photo } from "@/config/scenes";
+import { ALT, FOCUS, GROUND, photo, type Photo } from "@/config/scenes";
 import type { Lang } from "@/lib/i18n";
 import { LANG_COOKIE } from "@/lib/lang-cookie";
 
@@ -25,8 +25,23 @@ export function Shot({ of, lang = "en", className = "", sizes, priority, decorat
   );
 }
 
+/** The same photos framed by a Thai gabled roof. Set the width; the height follows. */
+export function Gable({ of, lang = "en", roof, className = "", sizes, priority, decorative }: { of: Photo; lang?: Lang; roof?: string; className?: string; sizes: string; priority?: boolean; decorative?: boolean }) {
+  return (
+    <div className={`gable ${className}`} style={roof ? { ["--roof" as string]: roof } : undefined}>
+      <Image key={of} src={photo(of)} alt={decorative ? "" : ALT[of][lang === "th" ? 1 : 0]} fill sizes={sizes} priority={priority} className="object-cover" style={{ objectPosition: FOCUS[of] }} />
+    </div>
+  );
+}
+
 function Wordmark({ name }: { name: string }) {
-  return <Link href="/" className="py-1 text-lg font-semibold tracking-[-0.02em] whitespace-nowrap text-ink-950">{name}</Link>;
+  return (
+    <Link href="/" className="inline-flex items-center gap-2 py-1 text-lg font-semibold tracking-[-0.02em] whitespace-nowrap text-ink-950">
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src="/images/thai/marigold.svg" alt="" width={26} height={26} />
+      {name}
+    </Link>
+  );
 }
 
 /** Site header. Pages rendered per visitor refresh on a language change; the cached homepage passes onLang. */
@@ -34,17 +49,17 @@ export function TopBar({ name, lang = "en", onLang, switcher = true, bare = fals
   const router = useRouter();
   const c = COPY[lang];
   const choose = onLang ?? ((l: Lang) => { saveLang(l); router.refresh(); });
-  if (bare) return <header className="container-page flex min-h-16 items-center"><Wordmark name={name} /></header>;
+  if (bare) return <header className="bg-white"><div className="container-page flex min-h-16 items-center"><Wordmark name={name} /></div></header>;
   const link = "py-2 text-[15px] font-medium text-ink-700 hover:text-ink-950";
   return (
-    <header className="border-b border-ink-100">
+    <header className="relative z-10 bg-white">
       <div className="container-page flex flex-wrap items-center gap-x-7 pt-2 md:min-h-[72px] md:flex-nowrap md:pt-0">
         <Wordmark name={name} />
         {switcher && (
           <span className="ml-auto inline-flex text-[15px] md:order-3 md:ml-0" role="group" aria-label={lang === "th" ? "ภาษา" : "Language"}>
             {(["en", "th"] as const).map((l) => (
               <button key={l} type="button" lang={l} aria-pressed={lang === l} onClick={() => choose(l)}
-                className={`min-h-11 px-2 ${lang === l ? "font-semibold text-ink-950 underline decoration-cobalt decoration-2 underline-offset-[6px]" : "text-ink-500 hover:text-ink-950"}`}>
+                className={`min-h-11 px-2 ${lang === l ? "font-semibold text-ink-950 underline decoration-hibiscus decoration-2 underline-offset-[6px]" : "text-ink-500 hover:text-ink-950"}`}>
                 {l === "en" ? "EN" : "ไทย"}
               </button>
             ))}
@@ -63,13 +78,13 @@ export function TopBar({ name, lang = "en", onLang, switcher = true, bare = fals
 
 export function Foot({ name, lang = "en", year }: { name: string; lang?: Lang; year: number }) {
   const c = COPY[lang];
-  const link = "inline-block py-1.5 text-ink-700 hover:text-ink-950 hover:underline";
+  const link = "inline-block py-1.5 text-ink-950 underline-offset-4 hover:underline";
   return (
-    <footer className="border-t border-ink-100 bg-porcelain" lang={lang}>
+    <footer className="yam bg-marigold text-ink-950" lang={lang}>
       <div className="container-page grid grid-cols-2 gap-x-6 gap-y-8 py-12 text-[15px] sm:grid-cols-[1fr_auto_auto] sm:gap-x-16">
         <div className="col-span-2 flex flex-col items-start gap-1 sm:col-span-1">
           <Wordmark name={name} />
-          <span className="text-ink-500">{"© "}{year}</span>
+          <span className="pl-[34px] text-ink-700">{"© "}{year}</span>
         </div>
         <nav aria-label="Footer" className="contents">
           <ul>
@@ -92,17 +107,26 @@ export function Foot({ name, lang = "en", year }: { name: string; lang?: Lang; y
 
 const YEAR = () => new Date().getFullYear();
 
-/** Inside pages: the title beside a photo (when the page has one), then the page's own content. */
+const LEFT = "md:pl-[max(2rem,calc((100vw-1200px)/2+2rem))]";
+
+/** Inside pages: the title on a colour block under a garland (beside a photo when the page has one), then the page's own content. */
 export function PageShell({ name, lang = "en", title, lead, activity, switcher, children }: { name: string; lang?: Lang; title: string; lead?: string; activity?: Photo; switcher?: boolean; children: ReactNode }) {
   return (
     <div className="flex min-h-dvh flex-col bg-white" lang={lang}>
       <TopBar name={name} lang={lang} switcher={switcher} />
-      <div className={activity ? "md:grid md:grid-cols-[minmax(0,1fr)_minmax(0,0.85fr)]" : ""}>
-        <div className={activity ? "px-5 py-12 sm:px-8 md:flex md:flex-col md:justify-center md:py-20 md:pl-[max(2rem,calc((100vw-1200px)/2+2rem))]" : "container-page pt-12 pb-2 md:pt-16"}>
-          <h1 className="text-[2.5rem] md:text-[3.25rem]">{title}</h1>
-          {lead && <p className="mt-5 max-w-[52ch] text-lg text-ink-700">{lead}</p>}
+      <div className={`yam overflow-hidden text-ink-950 ${activity ? GROUND[activity] : "bg-marigold"}`}>
+        <div className="garland" />
+        <div className={`container-page ${activity ? "grid gap-x-12 md:grid-cols-[1.35fr_1fr]" : ""}`}>
+          <div className={activity ? "pt-28 pb-10 md:self-center md:pt-44 md:pb-20" : "pt-28 pb-10 md:pt-44 md:pb-14"}>
+            <h1 className="text-[2.6rem] md:text-6xl">{title}</h1>
+            {lead && <p className="mt-5 max-w-[46ch] text-lg">{lead}</p>}
+          </div>
+          {activity && (
+            <div className="flex items-end justify-center gap-4 md:pt-24">
+              <Gable of={activity} lang={lang} priority sizes="(min-width: 768px) 700px, 500px" className="-mb-px w-[210px] md:w-[300px]" />
+            </div>
+          )}
         </div>
-        {activity && <Shot of={activity} lang={lang} priority sizes="(min-width: 768px) 46vw, 100vw" className="h-52 md:h-auto md:min-h-[380px]" />}
       </div>
       <main className="flex-1">{children}</main>
       <Foot name={name} lang={lang} year={YEAR()} />
@@ -110,16 +134,19 @@ export function PageShell({ name, lang = "en", title, lead, activity, switcher, 
   );
 }
 
-/** Sign-in, password and message pages: the form on one side, a photo on the other. */
+/** Sign-in, password and message pages: the form on one side, a photo on a colour block on the other. */
 export function CardShell({ name, lang = "en", activity = "dive", switcher, bare, children }: { name: string; lang?: Lang; activity?: Photo; switcher?: boolean; bare?: boolean; children: ReactNode }) {
   return (
     <div className="flex min-h-dvh flex-col bg-white" lang={lang}>
       <TopBar name={name} lang={lang} switcher={switcher} bare={bare} />
       <div className="flex flex-1 flex-col md:grid md:grid-cols-2">
-        <main className="flex items-center px-5 py-12 sm:px-8 md:pl-[max(2rem,calc((100vw-1200px)/2+2rem))]">
+        <main className={`flex items-center px-5 py-12 sm:px-8 ${LEFT}`}>
           <div className="w-full max-w-[420px]">{children}</div>
         </main>
-        <Shot of={activity} lang={lang} priority sizes="(min-width: 768px) 50vw, 100vw" className="min-h-56 flex-1" />
+        <div className={`yam flex flex-1 items-end justify-center overflow-hidden pt-28 text-ink-950 md:pt-40 ${GROUND[activity]}`}>
+          <div className="garland" />
+          <Gable of={activity} lang={lang} priority sizes="(min-width: 768px) 820px, 500px" className="-mb-px w-[210px] md:w-[min(360px,34vw)]" />
+        </div>
       </div>
     </div>
   );

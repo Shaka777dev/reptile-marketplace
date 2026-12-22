@@ -69,10 +69,10 @@ export default async function InvoicePage({ params }: { params: Promise<{ id: st
             {items.map((l) => (
               <tr key={l.id}>
                 <td className="p-4">
-                  {l.booking ? <Link href={`/manage/bookings/${l.booking.id}`} className="font-medium text-cobalt hover:underline">{l.booking.reference}</Link> : "—"}
+                  {l.booking ? <Link href={`/manage/bookings/${l.booking.id}`} className="font-medium text-hibiscus hover:underline">{l.booking.reference}</Link> : "—"}
                   <span className="block text-sm text-ink-500">{l.booking?.tour_title}, {formatDay(l.booking?.tour_date)}</span>
                 </td>
-                <td className="p-4">{l.booking?.source === "ads" ? <span className="text-cobalt">{tr("Our ads")}{l.booking.source_detail ? ` (${l.booking.source_detail})` : ""}</span> : tr("Direct")}</td>
+                <td className="p-4">{l.booking?.source === "ads" ? <span className="text-hibiscus">{tr("Our ads")}{l.booking.source_detail ? ` (${l.booking.source_detail})` : ""}</span> : tr("Direct")}</td>
                 <td className="p-4 text-right">{formatTHB(l.sale_amount_thb)}</td>
                 <td className="p-4 text-right">{Number(l.rate)}%</td>
                 <td className="p-4 text-right">{formatTHB(l.commission_thb)}</td>

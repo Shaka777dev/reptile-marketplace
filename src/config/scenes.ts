@@ -8,12 +8,11 @@ export type Photo = Scene | "boat";
  * The zipline and ATV photos were not taken in Thailand, so never caption them with a Thai place.
  */
 export const photo = (p: Photo) => `/images/photos/${p}.webp`;
-export const thumb = (p: Photo) => `/images/photos/thumbs/${p}.webp`;
 
 /** Which part of each photo to keep when it is cropped. */
 export const FOCUS: Record<Photo, string> = {
-  island: "60% 60%", boat: "50% 70%", temple: "50% 40%", elephants: "62% 60%", market: "45% 70%", trek: "62% 50%",
-  show: "28% 45%", cooking: "50% 50%", raft: "60% 100%", zip: "46% 62%", atv: "58% 62%", dive: "50% 70%",
+  island: "60% 60%", boat: "50% 70%", temple: "50% 40%", elephants: "76% 60%", market: "45% 70%", trek: "62% 50%",
+  show: "28% 45%", cooking: "50% 50%", raft: "60% 100%", zip: "46% 62%", atv: "57% 62%", dive: "50% 70%",
 };
 
 /** What each photo shows, for people who can't see it. */
@@ -30,4 +29,10 @@ export const ALT: Record<Photo, [en: string, th: string]> = {
   zip: ["A person on a zipline between tall trees", "คนโหนซิปไลน์ระหว่างต้นไม้สูง"],
   atv: ["A blue ATV parked in the forest", "รถ ATV สีน้ำเงินจอดในป่า"],
   dive: ["A coral reef just below the surface", "แนวปะการังใต้ผิวน้ำ"],
+};
+
+/** The colour block each photo stands on. */
+export const GROUND: Record<Photo, string> = {
+  island: "bg-marigold", boat: "bg-marigold", temple: "bg-lotus", elephants: "bg-leaf", market: "bg-lotus", trek: "bg-leaf",
+  show: "bg-papaya", cooking: "bg-marigold", raft: "bg-sky", zip: "bg-leaf", atv: "bg-papaya", dive: "bg-sky",
 };

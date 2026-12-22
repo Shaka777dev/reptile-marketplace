@@ -24,7 +24,7 @@ export default async function OperatorLayout({ children, params }: { children: R
 
   return (
     <div style={{ ["--brand" as string]: op.brand_color }} className="flex min-h-dvh flex-col">
-      <header className="sticky top-0 z-40 border-b border-ink-100 bg-white">
+      <header className="sticky top-0 z-40 bg-white shadow-[0_1px_0_#f0e5eb]">
         <div className="container-page flex h-16 items-center justify-between gap-4">
           <Link href={`/${op.slug}`} className="flex min-w-0 items-center gap-3">
             <OperatorLogo operator={op} size={36} />
@@ -37,8 +37,8 @@ export default async function OperatorLayout({ children, params }: { children: R
           )}
         </div>
       </header>
-      <main className="flex-1">{children}</main>
-      <footer className="mt-20 border-t border-ink-100 bg-porcelain text-ink-700">
+      <main className="flex-1 pb-20">{children}</main>
+      <footer className="yam bg-mango text-ink-950 [--yam:.028]">
         <div className="container-page flex flex-col gap-4 py-10 text-[15px] md:flex-row md:justify-between">
           <p>
             © {new Date().getFullYear()} {op.name}

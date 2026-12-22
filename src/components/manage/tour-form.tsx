@@ -61,7 +61,7 @@ export function TourForm({ tour, operators, fixedOperatorId, lang = "en" }: { to
           <span className="label">{tr("Runs on")}</span>
           <div className="flex flex-wrap gap-2">
             {[1, 2, 3, 4, 5, 6, 0].map((d) => (
-              <label key={d} className="flex cursor-pointer items-center gap-2 rounded-md border border-ink-300 px-3 py-2 text-[15px] hover:border-ink-500 has-[:checked]:border-cobalt has-[:checked]:bg-cobalt-soft">
+              <label key={d} className="flex cursor-pointer items-center gap-2 rounded-md border border-ink-300 px-3 py-2 text-[15px] hover:border-ink-500 has-[:checked]:border-ink-950 has-[:checked]:bg-marigold">
                 <input type="checkbox" name="operating_days" value={d} defaultChecked={days.includes(d)} className="sr-only" />
                 {tr(weekdayShort[d])}
               </label>

@@ -10,7 +10,7 @@ export function StorageImage({ bucket = "tour-images", path, alt, sizes = "(min-
     <div className={`relative overflow-hidden bg-brand-soft ${className}`}>
       {url
         ? <Image src={url} alt={alt} fill sizes={sizes} priority={priority} className="object-cover" />
-        : <p className="absolute inset-0 grid place-items-center p-4 text-[15px] text-ink-700">Photo coming soon</p>}
+        : <div className="yam absolute inset-0 grid place-items-center text-brand [--yam:.16]"><p className="rounded-md bg-white px-3 py-1.5 text-[15px] text-ink-950">Photo coming soon</p></div>}
     </div>
   );
 }

@@ -1,7 +1,7 @@
 /** A row of figures in one frame. Put <Stat> items inside. */
 export function Stats({ children, cols = 4 }: { children: React.ReactNode; cols?: 3 | 4 }) {
   return (
-    <div className="overflow-hidden rounded-lg border border-ink-100">
+    <div className="overflow-hidden rounded-xl border border-ink-100">
       <dl className={`-mr-px -mb-px grid grid-cols-2 ${cols === 3 ? "sm:grid-cols-3" : "xl:grid-cols-4"}`}>{children}</dl>
     </div>
   );

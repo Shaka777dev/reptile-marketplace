@@ -55,7 +55,7 @@ export default async function BookingDetail({ params }: { params: Promise<{ id: 
           <p><span className="text-ink-500">{tr("Prices")}:</span> {formatTHB(b.adult_price_thb)} {tr("adult")}{b.children ? `, ${formatTHB(b.child_price_thb)} ${tr("child")}` : ""}</p>
           <p><span className="text-ink-500">{tr("Total")}:</span> <strong>{formatTHB(b.total_thb)}</strong>, {b.payment_method === "card" ? tr("Card (Stripe)") : "PromptPay"}</p>
           <p><span className="text-ink-500">{tr("Came from")}:</span> {b.source === "ads"
-            ? <span className="rounded bg-cobalt-soft px-2 py-0.5 text-cobalt-deep">{tr("BeyondStride ads")}{b.source_detail ? `, ${b.source_detail}` : ""}</span>
+            ? <span className="rounded bg-[#dff3f7] px-2 py-0.5 text-[#0f4a58]">{tr("BeyondStride ads")}{b.source_detail ? `, ${b.source_detail}` : ""}</span>
             : tr("Your own customers (direct)")}</p>
           <p><span className="text-ink-500">{tr("Platform fee")} ({Number(b.commission_rate)}%):</span> {formatTHB(c?.commission_thb ?? Math.round(b.total_thb * b.commission_rate) / 100)}{c && <>, {tr(commissionStatusLabel[c.status])}</>}</p>
           {b.hold_expires_at && awaiting && <p className="text-amber-700">{tr("Spots held until")} {formatDateTime(b.hold_expires_at)}</p>}
@@ -63,11 +63,11 @@ export default async function BookingDetail({ params }: { params: Promise<{ id: 
         <section className="card space-y-2 p-6 text-sm">
           <h2 className="mb-2 text-lg">{tr("Lead guest")}</h2>
           <p className="text-base font-medium">{b.customer_name}</p>
-          <p><a className="text-cobalt" href={`mailto:${b.customer_email}`}>{b.customer_email}</a></p>
-          {b.customer_phone && <p><a className="text-cobalt" href={`tel:${b.customer_phone}`}>{b.customer_phone}</a>{phoneDigits && <>, <a className="text-cobalt" href={`https://wa.me/${phoneDigits}`} target="_blank" rel="noopener noreferrer">WhatsApp</a></>}</p>}
+          <p><a className="text-hibiscus" href={`mailto:${b.customer_email}`}>{b.customer_email}</a></p>
+          {b.customer_phone && <p><a className="text-hibiscus" href={`tel:${b.customer_phone}`}>{b.customer_phone}</a>{phoneDigits && <>, <a className="text-hibiscus" href={`https://wa.me/${phoneDigits}`} target="_blank" rel="noopener noreferrer">WhatsApp</a></>}</p>}
           {b.customer_country && <p><span className="text-ink-500">{tr("Country")}:</span> {b.customer_country}</p>}
           {b.pickup_location && <p><span className="text-ink-500">{tr("Pickup")}:</span> {b.pickup_location}</p>}
-          {b.customer_notes && <p className="whitespace-pre-line rounded-lg bg-porcelain p-3">{b.customer_notes}</p>}
+          {b.customer_notes && <p className="whitespace-pre-line rounded-lg bg-mango p-3">{b.customer_notes}</p>}
         </section>
       </div>
 
@@ -100,7 +100,7 @@ export default async function BookingDetail({ params }: { params: Promise<{ id: 
         )}
 
         {awaiting && (
-          <div className="mt-6 rounded-lg border border-ink-300 bg-porcelain p-5">
+          <div className="mt-6 rounded-lg border border-ink-300 bg-mango p-5">
             <h3 className="mb-1 font-sans font-semibold">{tr("Confirm payment received")}</h3>
             <p className="mb-4 text-sm text-ink-700">{tr("Only confirm after you've seen the money in your account. A screenshot alone isn't proof.")}</p>
             <ActionForm action={confirmManualPaymentAction.bind(null, b.id)} submitLabel={tr("Confirm payment")} pendingText={tr("Confirming…")}

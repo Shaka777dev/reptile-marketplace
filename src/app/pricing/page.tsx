@@ -24,11 +24,11 @@ const thb = (n: number) => `฿${n.toLocaleString("en-US")}`;
 function Points({ items }: { items: string[] }) {
   return (
     <ul className="mt-7 space-y-3">
-      {items.map((t) => <li key={t} className="flex gap-3 text-ink-700"><IconCheck className="mt-1 size-4 shrink-0 text-cobalt" />{t}</li>)}
+      {items.map((t) => <li key={t} className="flex gap-3"><IconCheck className="mt-1 size-4 shrink-0" />{t}</li>)}
     </ul>
   );
 }
-const BIG = "nums text-7xl font-semibold leading-none tracking-[-0.045em] text-ink-950 md:text-8xl";
+const BIG = "display text-7xl leading-none text-hibiscus md:text-8xl";
 
 export default async function PricingPage() {
     const { lang, tr } = await getTranslator();
@@ -43,9 +43,9 @@ export default async function PricingPage() {
     ];
     return (
       <PageShell name={siteConfig.name} lang={lang} title={tr("Pay when you get paid.")} activity="market" lead={tr("No setup fee and no contract. Start free, then pay {rate}% only when a customer has paid you.", { rate: PLANS.starter.rate })}>
-        <section className="container-page grid gap-y-14 py-16 md:grid-cols-2 md:py-24">
-          <div className="md:pr-14">
-            <h2 className="text-2xl">{PLANS.starter.name}</h2>
+        <section className="container-page grid gap-6 py-14 md:grid-cols-2 md:gap-8 md:py-24">
+          <div className="rounded-2xl bg-mango p-6 sm:p-10">
+            <h2 className="display text-3xl">{PLANS.starter.name}</h2>
             <p className="mt-1 text-ink-700">{tr(PLANS.starter.blurb)}</p>
             <p className="mt-8 flex flex-wrap items-end gap-x-4 gap-y-2">
               <span className={BIG}>{PLANS.starter.rate}%</span>{" "}
@@ -53,8 +53,8 @@ export default async function PricingPage() {
             </p>
             <Points items={included.map((t) => tr(t))} />
           </div>
-          <div className="border-ink-300 max-md:border-t max-md:pt-14 md:border-l md:pl-14">
-            <h2 className="text-2xl">{PLANS.pro.name}</h2>
+          <div className="rounded-2xl bg-[#eef6d3] p-6 sm:p-10">
+            <h2 className="display text-3xl">{PLANS.pro.name}</h2>
             <p className="mt-1 text-ink-700">{tr(PLANS.pro.blurb)}</p>
             <p className="mt-8 flex flex-wrap items-end gap-x-4 gap-y-2">
               <span className={BIG}>{PLANS.pro.rate}%</span>{" "}
@@ -64,22 +64,22 @@ export default async function PricingPage() {
           </div>
         </section>
         <CostSlider lang={lang} starter={PLANS.starter} pro={PLANS.pro} />
-        <section className="container-page grid gap-x-16 gap-y-4 py-16 md:grid-cols-2 md:py-24">
+        <section className="yam bg-papaya text-ink-950"><div className="container-page grid gap-x-16 gap-y-6 py-16 md:grid-cols-2 md:py-24">
           <div>
-            <h2 className="text-3xl md:text-[2.5rem]">{tr("Growth")} <span className="text-lg font-normal tracking-normal text-ink-500">({tr("Add-on")})</span></h2>
-            <p className="mt-4 max-w-[44ch] text-lg text-ink-700">{tr("We advertise your tours to tourists on Facebook and Google.")} {tr("We pay for the ads")}.</p>
+            <h2 className="display text-[2rem] md:text-[2.75rem]">{tr("Growth")} <span className="font-sans text-lg">({tr("Add-on")})</span></h2>
+            <p className="mt-4 max-w-[44ch] text-lg">{tr("We advertise your tours to tourists on Facebook and Google.")} {tr("We pay for the ads")}.</p>
           </div>
           <div>
             <p className="flex flex-wrap items-end gap-x-4 gap-y-2">
-              <span className={BIG}>{GROWTH_RATE}%</span>{" "}
+              <span className={`${BIG} !text-ink-950`}>{GROWTH_RATE}%</span>{" "}
               <span className="max-w-[16ch] text-lg leading-snug">{tr("only on bookings our ads bring you")}</span>
             </p>
             <Points items={["No cost unless a customer from our ads books and pays", "Every booking from our ads is marked in your dashboard", "Your other bookings stay at your plan rate"].map((t) => tr(t))} />
           </div>
-        </section>
-        <section className="border-t border-ink-100">
+        </div></section>
+        <section>
           <div className="container-page py-16 md:py-24">
-            <h2 className="text-3xl md:text-[2.5rem]">{tr("Questions")}</h2>
+            <h2 className="display text-[2rem] md:text-[2.75rem]">{tr("Questions")}</h2>
             <dl className="mt-10 grid gap-x-16 gap-y-10 md:grid-cols-2">
               {questions.map(([q, a]) => (
                 <div key={q}>

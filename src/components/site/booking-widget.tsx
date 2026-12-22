@@ -62,7 +62,7 @@ export function BookingWidget(props: {
   const canGoBack = month > monthStart(props.today);
 
   return (
-    <div className="rounded-lg border border-ink-300 bg-white p-5 sm:p-6">
+    <div className="rounded-2xl border border-ink-300 bg-white p-5 sm:p-6">
       <p className="mb-4"><span className="nums text-3xl font-semibold tracking-[-0.02em] text-ink-950">{fmtTHB(props.price)}</span> <span className="ml-1 text-ink-700">per adult</span></p>
 
       <div className="mb-2 flex items-center justify-between">

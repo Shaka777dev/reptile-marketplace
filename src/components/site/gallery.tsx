@@ -10,7 +10,7 @@ export function Gallery({ images }: { images: Img[] }) {
   const current = images[Math.min(active, images.length - 1)];
   return (
     <div className="space-y-3">
-      <div className="relative aspect-[4/3] overflow-hidden rounded-lg bg-ink-100">
+      <div className="relative aspect-[4/3] overflow-hidden rounded-2xl bg-ink-100">
         <Image key={current.id} src={current.url} alt={current.alt} fill priority sizes="(min-width: 1024px) 55vw, 100vw" className="object-cover" />
       </div>
       {images.length > 1 && (

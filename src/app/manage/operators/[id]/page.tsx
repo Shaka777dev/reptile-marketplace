@@ -65,7 +65,7 @@ export default async function OperatorPage({ params, searchParams }: { params: P
       <section className="card p-6">
         <h2 className="mb-1 text-xl">{tr("Your booking link")}</h2>
         <p className="mb-3 text-sm text-ink-500">{tr("Share this on Facebook, Google Maps, LINE or your own website.")}</p>
-        <p className="rounded-lg bg-porcelain px-4 py-3 nums text-sm break-all">{pageUrl}</p>
+        <p className="rounded-lg bg-mango px-4 py-3 nums text-sm break-all">{pageUrl}</p>
       </section>
 
       <section className="card p-6">

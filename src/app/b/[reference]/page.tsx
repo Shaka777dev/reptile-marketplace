@@ -67,11 +67,12 @@ export default async function BookingPage({ params, searchParams }: Props) {
         </div>
       </header>
 
-      <main className="container-page max-w-3xl space-y-8 py-12">
+      <main className="container-page max-w-3xl space-y-8 pt-8 pb-12">
         {confirmed && (
-          <div>
-            <h1 className="text-5xl text-paid">You&apos;re booked</h1>
-            <p className="mt-4 text-lg text-ink-700">We sent the confirmation to {b.customer_email}. Keep this page: it shows your booking reference.</p>
+          <div className="yam relative -mx-5 -mt-8 overflow-hidden bg-marigold px-5 pt-28 pb-10 text-ink-950 sm:mx-0 sm:mt-0 sm:rounded-2xl sm:px-10 md:pt-40">
+            <div className="garland" />
+            <h1 className="text-5xl">You&apos;re booked</h1>
+            <p className="mt-4 text-lg">We sent the confirmation to {b.customer_email}. Keep this page: it shows your booking reference.</p>
           </div>
         )}
         {b.status === "pending_payment" && b.payment_method === "card" && (

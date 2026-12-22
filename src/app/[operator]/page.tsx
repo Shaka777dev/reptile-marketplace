@@ -16,21 +16,22 @@ export default async function OperatorHome({ params }: { params: Promise<{ opera
   const wa = whatsappLink(`Hi ${op.name}, I'd like to ask about your tours.`, op.whatsapp ?? "");
 
   return (
-    <>
+    <div className="relative">
+      <div className="garland z-10" />
       {op.cover_path && <StorageImage bucket="operator-media" path={op.cover_path} alt={op.name} priority sizes="100vw" className="h-[34vh] min-h-56 md:h-[52vh]" />}
-      <section className="container-page pt-10 md:pt-14">
+      <section className="yam bg-brand-soft text-brand [--yam:.065]"><div className={`container-page pb-10 md:pb-14 ${op.cover_path ? "pt-10 md:pt-14" : "pt-28 md:pt-44"}`}>
         {op.is_demo && <p className="mb-4"><Badge tone="amber">Demo operator, not a real business</Badge></p>}
-        <h1 className="max-w-[18ch] text-[2.75rem] leading-[1.06] sm:text-6xl">{op.name}</h1>
+        <h1 className="max-w-[18ch] text-[2.6rem] sm:text-6xl">{op.name}</h1>
         {op.tagline && <p className="mt-4 max-w-[56ch] text-lg text-ink-700">{op.tagline}</p>}
         <div className="mt-5 flex flex-wrap gap-x-6 gap-y-2 text-ink-700">
           {op.location && <span className="inline-flex items-center gap-2"><IconPin className="size-[18px] text-brand" /> {op.location}</span>}
           {op.verification_status === "verified" && <span className="inline-flex items-center gap-2"><IconShield className="size-[18px] text-brand" /> Licensed & verified operator</span>}
           <span className="inline-flex items-center gap-2"><IconCard className="size-[18px] text-brand" /> {paymentMethodsLine(payOptions)}</span>
         </div>
-      </section>
+      </div></section>
 
       <section className="container-page py-12 md:py-16">
-        <h2 className="mb-6 text-3xl">Our tours</h2>
+        <h2 className="display mb-6 text-3xl md:text-4xl">Our tours</h2>
         {tours.length === 0 ? (
           <p className="note">New tours are coming soon.{wa && <> <a href={wa} className="link">Message us on WhatsApp</a> to book in the meantime.</>}</p>
         ) : (
@@ -44,7 +45,7 @@ export default async function OperatorHome({ params }: { params: Promise<{ opera
         <section className="container-page"><div className="grid gap-x-16 gap-y-10 border-t border-ink-100 py-12 lg:grid-cols-[1.4fr_1fr]">
           {op.description && (
             <div>
-              <h2 className="mb-4 text-2xl">About us</h2>
+              <h2 className="display mb-4 text-2xl md:text-3xl">About us</h2>
               <div className="max-w-[68ch] space-y-3 leading-relaxed text-ink-700">{lines(op.description).map((p, i) => <p key={i}>{p}</p>)}</div>
             </div>
           )}
@@ -66,6 +67,6 @@ export default async function OperatorHome({ params }: { params: Promise<{ opera
           </aside>
         </div></section>
       )}
-    </>
+    </div>
   );
 }
