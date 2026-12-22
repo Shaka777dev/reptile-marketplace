@@ -14,7 +14,7 @@ import { Phrases } from "./phrases";
 const CARDS = ["Visa", "Mastercard", "Apple Pay", "Google Pay", "Alipay", "WeChat Pay"];
 const H2 = "display text-[2rem] md:text-[2.9rem]";
 
-export function HomePage({ name, wa, starter, pro, year, operators }: { name: string; wa: string | null; starter: PlanPrice; pro: PlanPrice; year: number; operators?: ReactNode }) {
+export function HomePage({ name, line, starter, pro, year, operators }: { name: string; line: string | null; starter: PlanPrice; pro: PlanPrice; year: number; operators?: ReactNode }) {
   // The page is cached for everyone, so the language is applied in the browser.
   const [lang, setLang] = useState<Lang>("en");
   useEffect(() => {
@@ -41,7 +41,7 @@ export function HomePage({ name, wa, starter, pro, year, operators }: { name: st
               <p className="max-w-[52ch] text-[17px] leading-relaxed md:text-lg">{c.sub}</p>
               <p className="mt-6 flex flex-wrap gap-3">
                 <Link className="btn btn-primary btn-lg grow sm:grow-0" href="/join">{c.apply}</Link>
-                {wa ? <a className="btn btn-over btn-lg grow sm:grow-0" href={wa} target="_blank" rel="noopener noreferrer">{c.wa}</a>
+                {line ? <a className="btn btn-over btn-lg grow sm:grow-0" href={line} target="_blank" rel="noopener noreferrer">{c.line}</a>
                   : <a className="btn btn-over btn-lg grow sm:grow-0" href="#example">{c.tryIt}</a>}
               </p>
               <p className="mt-4 text-[15px]">{fill(c.free, { rate: starter.rate })}</p>

@@ -11,6 +11,8 @@ export function OperatorProfileFields({ op, lang = "en" }: { op?: Operator; lang
   );
   return (
     <div className="space-y-5">
+      {/* We use LINE. Any WhatsApp number saved earlier is kept, not shown. */}
+      <input type="hidden" name="whatsapp" value={op?.whatsapp ?? ""} />
       <div className="grid gap-5 sm:grid-cols-2">
         {f("name", tr("Business name"), { required: true })}
         {f("tagline", tr("Tagline"), { placeholder: "Small-group diving around Koh Phi Phi" })}
@@ -20,8 +22,7 @@ export function OperatorProfileFields({ op, lang = "en" }: { op?: Operator; lang
           <input className="h-11 w-full cursor-pointer rounded-lg border border-ink-300 bg-white p-1" type="color" id="brand_color" name="brand_color" defaultValue={op?.brand_color ?? "#0f766e"} />
         </div>
         {f("contact_phone", tr("Phone"), { type: "tel" })}
-        {f("whatsapp", tr("WhatsApp number"), { type: "tel", placeholder: "+66…" })}
-        {f("line_id", tr("LINE ID"))}
+        {f("line_id", tr("LINE ID"), { placeholder: "@yourbusiness" })}
         {f("public_email", tr("Public email"), { type: "email" })}
         {f("website", tr("Website"), { type: "url", placeholder: "https://" })}
         {f("license_number", tr("Tour licence number (shown publicly)"), { placeholder: "TAT 00/00000" })}

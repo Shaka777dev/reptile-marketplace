@@ -10,7 +10,7 @@ import { addDays, bangkokToday, formatTHB, lines, weekdayShort } from "@/lib/for
 import { getAvailability, getOperatorBySlug, getOperatorPaused, getPaymentOptions, getTour } from "@/lib/queries";
 import { BookingPaused } from "@/components/site/booking-paused";
 import { TrackEvent } from "@/components/site/analytics";
-import { whatsappLink } from "@/config/site";
+import { lineLink } from "@/config/site";
 import { paymentMethodsLine } from "@/lib/format";
 import { publicStorageUrl } from "@/lib/storage";
 
@@ -34,7 +34,7 @@ export default async function TourPage({ params }: { params: Params }) {
   const [payOptions, paused] = await Promise.all([getPaymentOptions(op.id), getOperatorPaused(op.id)]);
   const payNote = paymentMethodsLine(payOptions);
   const pausedBox = paused
-    ? <BookingPaused operatorName={op.name} whatsappUrl={whatsappLink(`Hi ${op.name}, I'd like to book ${tour?.title ?? "a tour"}.`, op.whatsapp ?? "")} email={op.public_email} />
+    ? <BookingPaused operatorName={op.name} lineUrl={lineLink(op.line_id)} email={op.public_email} />
     : null;
   if (!tour) notFound();
 

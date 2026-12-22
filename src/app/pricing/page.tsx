@@ -4,7 +4,7 @@ import { CostSlider } from "@/components/home/cost-slider";
 import { PageShell } from "@/components/site/chrome";
 import { IconCheck } from "@/components/ui/icons";
 import { AD_WINDOW_DAYS, GROWTH_RATE, INVOICE_DUE_DAYS, PLANS, PRO_BREAK_EVEN_THB } from "@/config/pricing";
-import { siteConfig, whatsappLink } from "@/config/site";
+import { lineLink, siteConfig } from "@/config/site";
 import { getTranslator } from "@/lib/lang";
 
 export const metadata: Metadata = {
@@ -32,7 +32,7 @@ const BIG = "display text-7xl leading-none text-ink-950 md:text-[6.5rem]";
 
 export default async function PricingPage() {
     const { lang, tr } = await getTranslator();
-    const wa = whatsappLink("Hi, I run tours in Thailand and I'd like to know more about your pricing.");
+    const line = lineLink();
     const questions: [string, string][] = [
         [tr("Do I pay anything if I get no bookings?"), tr("No. On {plan} you only pay when a customer has paid you.", { plan: PLANS.starter.name })],
         [tr("How do I pay you?"), tr("You get one invoice at the start of each month for the month before, payable within {days} days by PromptPay. Scan the QR code in your dashboard.", { days: INVOICE_DUE_DAYS })],
@@ -60,7 +60,7 @@ export default async function PricingPage() {
               <span className={BIG}>{PLANS.pro.rate}%</span>{" "}
               <span className="pb-1 text-lg leading-snug">{tr("per paid booking")}<br />{tr("+ {fee} a month", { fee: thb(PLANS.pro.monthlyFee) })}</span>
             </p>
-            <Points items={[tr("Everything in Starter"), tr("Priority support on WhatsApp and LINE"), tr("Cheaper than Starter once you sell more than about {amount} a month online", { amount: thb(PRO_BREAK_EVEN_THB) })]} />
+            <Points items={[tr("Everything in Starter"), tr("Priority support on LINE"), tr("Cheaper than Starter once you sell more than about {amount} a month online", { amount: thb(PRO_BREAK_EVEN_THB) })]} />
           </div>
         </section>
         <CostSlider lang={lang} starter={PLANS.starter} pro={PLANS.pro} />
@@ -94,7 +94,7 @@ export default async function PricingPage() {
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
               <Link href="/join" className="btn btn-primary btn-lg">{tr("Get your booking page")}</Link>
-              {wa && <a href={wa} target="_blank" rel="noopener noreferrer" className="btn btn-secondary btn-lg">{tr("WhatsApp us")}</a>}
+              {line && <a href={line} target="_blank" rel="noopener noreferrer" className="btn btn-secondary btn-lg">{tr("Chat on LINE")}</a>}
             </div>
           </div>
         </section>

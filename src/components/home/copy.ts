@@ -3,7 +3,7 @@ import type { Lang } from "@/lib/i18n";
 
 type Pair = [string, string];
 type Act = { tab: string; h1: string; tour: string; price: number };
-type Words = "tryIt" | "applyNow" | "each" | "sees" | "opSees" | "list" | "places" | "dayTotal" | "you" | "isPaid" | "booked" | "chatEnd" | "viaStripe" | "viaQr" | "photoNote" | "pricing" | "login" | "apply" | "wa" | "other" | "sub" | "free" | "try" | "day" | "left" | "full" | "guests" | "less" | "more" | "pay" | "fee" | "fullMsg" | "again"
+type Words = "tryIt" | "applyNow" | "each" | "sees" | "opSees" | "list" | "places" | "dayTotal" | "you" | "isPaid" | "booked" | "chatEnd" | "viaStripe" | "viaQr" | "photoNote" | "pricing" | "login" | "apply" | "line" | "other" | "sub" | "free" | "try" | "day" | "left" | "full" | "guests" | "less" | "more" | "pay" | "fee" | "fullMsg" | "again"
   | "chatH" | "chatP" | "now" | "withUs" | "times" | "got" | "gotNote" | "stepH" | "payH" | "payP" | "priceH" | "sales" | "starter" | "pro" | "sDetail" | "pDetail" | "best" | "zero" | "more2" | "ops" | "formH" | "formP" | "terms" | "privacy" | "opTerms" | "home" | "contact" | "cookies";
 export type Copy = Record<Words, string> & {
   acts: Record<Scene, Act>; days: string[]; chat: [string, string, 0 | 1][]; rows: Pair[]; steps: Pair[];
@@ -16,7 +16,7 @@ export const COPY: Record<Lang, Copy> = {
         tryIt: "Try a booking", applyNow: "Apply online", each: "{price} per person", sees: "What your customer sees", opSees: "What you see", list: "Guest list, {day}", places: "{n} of 12 places taken", dayTotal: "Paid for {day}", you: "You, just now", isPaid: "Paid",
         booked: "Booked for {day}, {n} guests. The confirmation goes out by email.", chatEnd: "2 hours 46 minutes, and no booking.", viaStripe: "Through your own Stripe account", viaQr: "Straight to your bank account, by QR code",
         photoNote: "Example tour, price and photo. No real payment.",
-        pricing: "Pricing", login: "Operator login", apply: "Get your booking page", wa: "WhatsApp us",
+        pricing: "Pricing", login: "Operator login", apply: "Get your booking page", line: "Chat on LINE",
         other: "Something else? Ask us", acts: {
             island: { tab: "Islands", h1: "Every seat paid before the boat leaves", tour: "Krabi islands by longtail boat", price: 2500 },
             temple: { tab: "Temples", h1: "Every traveller paid before the temple opens", tour: "Bangkok temples by river", price: 1900 },
@@ -43,7 +43,7 @@ export const COPY: Record<Lang, Copy> = {
         got: "New booking, paid", rows: [["Guest", "Anna, 4 people"], ["Tour", "{tour}"], ["Day", "Saturday"], ["Paid by card", "{total}"], ["Places left", "0, day closed"]],
         gotNote: "Anna has her confirmation by email. Your guest list is up to date.",
         stepH: "From application to first booking",
-        steps: [["Apply online", "It takes about 3 minutes. You need a valid tourism licence and insurance."], ["We set up your page", "Your logo, colours, tours, photos and prices."], ["Connect your payments", "Your own Stripe account for cards, and your PromptPay number."], ["Share one link", "Put it on Facebook, Google Maps, LINE and WhatsApp."]],
+        steps: [["Apply online", "It takes about 3 minutes. You need a valid tourism licence and insurance."], ["We set up your page", "Your logo, colours, tours, photos and prices."], ["Connect your payments", "Your own Stripe account for cards, and your PromptPay number."], ["Share one link", "Put it on Facebook, Google Maps and LINE."]],
         payH: "They pay the way they pay at home", payP: "The money goes straight to you. We never hold it.",
         priceH: "What would it cost you?", sales: "Your online sales in a month", starter: "Starter", pro: "Pro",
         sDetail: "{rate}% per paid booking, no monthly fee", pDetail: "{rate}% per paid booking, plus {fee} a month", best: "Cheaper for you",
@@ -56,7 +56,7 @@ export const COPY: Record<Lang, Copy> = {
         tryIt: "ลองจอง", applyNow: "สมัครออนไลน์", each: "คนละ {price}", sees: "หน้าที่ลูกค้าเห็น", opSees: "หน้าที่ร้านเห็น", list: "รายชื่อลูกค้า วัน{day}", places: "จองแล้ว {n} จาก 12 ที่", dayTotal: "รับเงินแล้ว วัน{day}", you: "คุณ เมื่อสักครู่", isPaid: "จ่ายแล้ว",
         booked: "จองแล้ว วัน{day} {n} คน ระบบส่งอีเมลยืนยันให้ลูกค้า", chatEnd: "2 ชั่วโมง 46 นาที แต่ยังไม่ได้การจอง", viaStripe: "ผ่านบัญชี Stripe ของร้านเอง", viaQr: "เข้าบัญชีธนาคารโดยตรง ด้วย QR",
         photoNote: "ทัวร์ ราคา และรูปเป็นตัวอย่าง ไม่มีการจ่ายเงินจริง",
-        pricing: "ราคา", login: "เข้าสู่ระบบ", apply: "สมัครหน้าจองของคุณ", wa: "ทัก WhatsApp",
+        pricing: "ราคา", login: "เข้าสู่ระบบ", apply: "สมัครหน้าจองของคุณ", line: "ทัก LINE",
         other: "กิจกรรมอื่น? สอบถามเราได้", acts: {
             island: { tab: "เกาะ", h1: "รับเงินครบทุกที่นั่ง ก่อนเรือออก", tour: "เที่ยวเกาะกระบี่ด้วยเรือหางยาว", price: 2500 },
             temple: { tab: "วัด", h1: "รับเงินครบทุกคน ก่อนวัดเปิด", tour: "เที่ยววัดริมแม่น้ำ กรุงเทพฯ", price: 1900 },
@@ -83,7 +83,7 @@ export const COPY: Record<Lang, Copy> = {
         got: "มีการจองใหม่ จ่ายแล้ว", rows: [["ลูกค้า", "Anna 4 คน"], ["ทัวร์", "{tour}"], ["วัน", "เสาร์"], ["จ่ายด้วยบัตร", "{total}"], ["ที่ว่างเหลือ", "0 ปิดรับจองแล้ว"]],
         gotNote: "Anna ได้รับอีเมลยืนยันแล้ว และรายชื่อลูกค้าของคุณอัปเดตแล้ว",
         stepH: "จากสมัคร จนถึงการจองครั้งแรก",
-        steps: [["สมัครออนไลน์", "ใช้เวลาประมาณ 3 นาที ต้องมีใบอนุญาตนำเที่ยวและประกันที่ยังไม่หมดอายุ"], ["เราจัดหน้าให้คุณ", "โลโก้ สี ทัวร์ รูป และราคาของร้าน"], ["เชื่อมต่อการรับเงิน", "บัญชี Stripe ของร้านสำหรับบัตร และเบอร์พร้อมเพย์"], ["แชร์ลิงก์เดียว", "ใส่ใน Facebook, Google Maps, LINE และ WhatsApp"]],
+        steps: [["สมัครออนไลน์", "ใช้เวลาประมาณ 3 นาที ต้องมีใบอนุญาตนำเที่ยวและประกันที่ยังไม่หมดอายุ"], ["เราจัดหน้าให้คุณ", "โลโก้ สี ทัวร์ รูป และราคาของร้าน"], ["เชื่อมต่อการรับเงิน", "บัญชี Stripe ของร้านสำหรับบัตร และเบอร์พร้อมเพย์"], ["แชร์ลิงก์เดียว", "ใส่ใน Facebook, Google Maps และ LINE"]],
         payH: "ลูกค้าจ่ายแบบที่คุ้นเคย", payP: "เงินเข้าร้านโดยตรง เราไม่ถือเงินของคุณ",
         priceH: "คุณจะจ่ายเท่าไร", sales: "ยอดขายออนไลน์ต่อเดือน", starter: "Starter", pro: "Pro",
         sDetail: "{rate}% ต่อการจองที่จ่ายแล้ว ไม่มีค่ารายเดือน", pDetail: "{rate}% ต่อการจองที่จ่ายแล้ว บวก {fee} ต่อเดือน", best: "ถูกกว่าสำหรับคุณ",

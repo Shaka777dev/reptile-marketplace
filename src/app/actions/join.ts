@@ -74,7 +74,7 @@ export async function submitApplicationAction(_prev: ActionState, fd: FormData):
   if (error) {
     console.error("application insert failed", error.code);
     if (Object.keys(paths).length) await service.storage.from("operator-applications").remove(Object.values(paths));
-    return { ok: false, message: "Something went wrong. Please try again, or message us on WhatsApp." };
+    return { ok: false, message: "Something went wrong. Please try again in a few minutes." };
   }
 
   await notifyNewApplication({ applicationId: id, businessName: v.business_name, contactName: v.contact_name, email: v.email, location: v.location });

@@ -4,8 +4,8 @@ import { notFound } from "next/navigation";
 import { CookieSettingsButton } from "@/components/site/analytics";
 import { brandStyle } from "@/components/site/brand";
 import { OperatorLogo } from "@/components/site/operator-logo";
-import { IconWhatsApp } from "@/components/ui/icons";
-import { siteConfig, whatsappLink } from "@/config/site";
+import { IconChat, IconPhone } from "@/components/ui/icons";
+import { lineLink, siteConfig } from "@/config/site";
 import { getOperatorBySlug } from "@/lib/queries";
 
 export const revalidate = 300; // cached; refreshed every 5 min and whenever the operator saves changes
@@ -21,7 +21,7 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
 export default async function OperatorLayout({ children, params }: { children: React.ReactNode; params: Params }) {
   const op = await getOperatorBySlug((await params).operator);
   if (!op) notFound();
-  const wa = whatsappLink(`Hi ${op.name}, I have a question about a booking.`, op.whatsapp ?? "");
+  const line = lineLink(op.line_id);
 
   return (
     <div style={brandStyle(op.brand_color)} className="flex min-h-dvh flex-col">
@@ -31,10 +31,10 @@ export default async function OperatorLayout({ children, params }: { children: R
             <OperatorLogo operator={op} size={36} />
             <span className="truncate text-lg font-semibold tracking-[-0.015em] text-ink-950">{op.name}</span>
           </Link>
-          {wa && (
-            <a href={wa} target="_blank" rel="noopener noreferrer" className="btn btn-secondary btn-sm shrink-0">
-              <IconWhatsApp className="size-4 text-[#128c4b]" /> WhatsApp
-            </a>
+          {line ? (
+            <a href={line} target="_blank" rel="noopener noreferrer" className="btn btn-secondary btn-sm shrink-0"><IconChat className="size-4" /> LINE</a>
+          ) : op.contact_phone && (
+            <a href={`tel:${op.contact_phone}`} className="btn btn-secondary btn-sm shrink-0"><IconPhone className="size-4" /> Call</a>
           )}
         </div>
       </header>

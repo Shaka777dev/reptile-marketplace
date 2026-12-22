@@ -6,9 +6,9 @@ import { brandStyle } from "@/components/site/brand";
 import { OperatorLogo } from "@/components/site/operator-logo";
 import { PaymentReportForm } from "@/components/site/payment-report-form";
 import { BookingStatusBadge } from "@/components/ui/badge";
-import { IconCheck, IconWhatsApp } from "@/components/ui/icons";
+import { IconChat, IconCheck } from "@/components/ui/icons";
 import { SubmitButton } from "@/components/ui/submit-button";
-import { siteConfig, whatsappLink } from "@/config/site";
+import { lineLink, siteConfig } from "@/config/site";
 import { formatDateTime, formatDay, formatMoney, formatTHB, guestsLabel, lines } from "@/lib/format";
 import { reconcileCardBooking } from "@/lib/payments";
 import { buildPromptPayPayload, maskPromptPayId } from "@/lib/promptpay";
@@ -49,7 +49,7 @@ export default async function BookingPage({ params, searchParams }: Props) {
   }
 
   const op = b.operator;
-  const wa = whatsappLink(`Hi ${op.name}, about my booking ${b.reference}.`, op.whatsapp ?? "");
+  const line = lineLink(op.line_id);
   const confirmed = b.status === "confirmed" || b.status === "completed";
 
   let qrSvg: string | null = null;
@@ -150,7 +150,7 @@ export default async function BookingPage({ params, searchParams }: Props) {
         <section className="space-y-2 border-t border-ink-100 pt-8 text-ink-700">
           <h2 className="mb-2 text-xl">Questions or changes?</h2>
           <p>Contact {op.name} directly{op.contact_phone ? ` on ${op.contact_phone}` : ""}{op.public_email ? ` or ${op.public_email}` : ""}.</p>
-          {wa && <a href={wa} target="_blank" rel="noopener noreferrer" className="btn btn-secondary btn-sm mt-2"><IconWhatsApp className="size-4 text-[#128c4b]" /> WhatsApp {op.name}</a>}
+          {line && <a href={line} target="_blank" rel="noopener noreferrer" className="btn btn-secondary btn-sm mt-2"><IconChat className="size-4" /> Message {op.name} on LINE</a>}
           {op.cancellation_policy && <p className="whitespace-pre-line pt-3 text-[15px] text-ink-500"><strong>Cancellation policy:</strong> {op.cancellation_policy}</p>}
         </section>
 

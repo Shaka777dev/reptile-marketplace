@@ -3,7 +3,7 @@ import { HomePage } from "@/components/home/home-page";
 import { brandStyle } from "@/components/site/brand";
 import { OperatorLogo } from "@/components/site/operator-logo";
 import { PLANS } from "@/config/pricing";
-import { siteConfig, whatsappLink } from "@/config/site";
+import { lineLink, siteConfig } from "@/config/site";
 import { getFeaturedOperators } from "@/lib/queries";
 
 export const revalidate = 300; // cached; refreshed every 5 min and whenever an operator changes
@@ -11,7 +11,7 @@ export const revalidate = 300; // cached; refreshed every 5 min and whenever an 
 export default async function Home() {
   const operators = await getFeaturedOperators();
   return (
-    <HomePage name={siteConfig.name} wa={whatsappLink("Hi, I run tours in Thailand and I'm interested in your booking system.")}
+    <HomePage name={siteConfig.name} line={lineLink()}
       starter={PLANS.starter} pro={PLANS.pro} year={new Date().getFullYear()}
       operators={operators.length > 0 ? (
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">

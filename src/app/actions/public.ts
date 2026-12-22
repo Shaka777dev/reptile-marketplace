@@ -185,12 +185,12 @@ export async function submitEnquiryAction(_prev: ActionState, fd: FormData): Pro
   const service = createServiceClient();
   if (v.operator_id) {
     const { data: op } = await service.from("operators").select("id").eq("id", v.operator_id).eq("status", "active").maybeSingle();
-    if (!op) return { ok: false, message: "Sorry, your message could not be sent. Please try WhatsApp." };
+    if (!op) return { ok: false, message: "Sorry, your message could not be sent. Please try again in a few minutes." };
   }
   const { error } = await service.from("enquiries").insert({
     operator_id: v.operator_id, name: v.name, email: v.email, phone: v.phone, message: v.message, status: "new",
   });
-  if (error) return { ok: false, message: "Sorry, your message could not be sent. Please try WhatsApp." };
+  if (error) return { ok: false, message: "Sorry, your message could not be sent. Please try again in a few minutes." };
   await notifyOperatorEnquiry(v.operator_id, `${v.name} (${v.email ?? v.phone})`, v.message);
   return { ok: true, message: "Thanks — we'll get back to you soon." };
 }

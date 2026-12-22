@@ -2,8 +2,8 @@ import { notFound } from "next/navigation";
 import { StorageImage } from "@/components/site/tour-image";
 import { TourCard } from "@/components/site/tour-card";
 import { Badge } from "@/components/ui/badge";
-import { IconCard, IconPin, IconShield, IconWhatsApp } from "@/components/ui/icons";
-import { whatsappLink } from "@/config/site";
+import { IconCard, IconChat, IconPin, IconShield } from "@/components/ui/icons";
+import { lineLink } from "@/config/site";
 import { getOperatorBySlug, getOperatorTours, getPaymentOptions } from "@/lib/queries";
 import { lines, paymentMethodsLine, safeExternalUrl } from "@/lib/format";
 
@@ -13,7 +13,7 @@ export default async function OperatorHome({ params }: { params: Promise<{ opera
   const op = await getOperatorBySlug((await params).operator);
   if (!op) notFound();
   const [tours, payOptions] = await Promise.all([getOperatorTours(op.id), getPaymentOptions(op.id)]);
-  const wa = whatsappLink(`Hi ${op.name}, I'd like to ask about your tours.`, op.whatsapp ?? "");
+  const line = lineLink(op.line_id);
   // Their cover photo, or the first photo of their first tour. With neither, the title sits on their colour.
   const cover = op.cover_path
     ? { bucket: "operator-media" as const, path: op.cover_path }
@@ -39,7 +39,7 @@ export default async function OperatorHome({ params }: { params: Promise<{ opera
       <section className="container-page py-14 md:py-24">
         <h2 className="display mb-8 text-[2rem] md:mb-10 md:text-[2.75rem]">Our tours</h2>
         {tours.length === 0 ? (
-          <p className="note">New tours are coming soon.{wa && <> <a href={wa} className="link">Message us on WhatsApp</a> to book in the meantime.</>}</p>
+          <p className="note">New tours are coming soon.{line && <> <a href={line} target="_blank" rel="noopener noreferrer" className="link">Message us on LINE</a> to book in the meantime.</>}</p>
         ) : (
           <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 lg:gap-8">
             {tours.map((t, i) => <TourCard key={t.id} tour={t} operatorSlug={op.slug} location={op.location} priority={i < 3} />)}
@@ -64,10 +64,11 @@ export default async function OperatorHome({ params }: { params: Promise<{ opera
             )}
             <div className="space-y-1 text-ink-700">
               <h3 className="mb-2 text-lg">Contact</h3>
-              {wa && <a href={wa} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 py-1 hover:underline"><IconWhatsApp className="size-4" /> WhatsApp</a>}
               {op.contact_phone && <a href={`tel:${op.contact_phone}`} className="block py-1 hover:underline">{op.contact_phone}</a>}
               {op.public_email && <a href={`mailto:${op.public_email}`} className="block py-1 hover:underline">{op.public_email}</a>}
-              {op.line_id && <p className="py-1">LINE: {op.line_id}</p>}
+              {op.line_id && (line
+                ? <a href={line} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 py-1 hover:underline"><IconChat className="size-4" /> LINE: {op.line_id}</a>
+                : <p className="py-1">LINE: {op.line_id}</p>)}
               {safeExternalUrl(op.website) && <a href={safeExternalUrl(op.website)!} target="_blank" rel="noopener noreferrer nofollow" className="block py-1 underline underline-offset-[3px]">{op.website!.replace(/^https?:\/\//, "")}</a>}
             </div>
           </aside>

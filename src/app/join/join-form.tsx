@@ -86,7 +86,7 @@ export function JoinForm({ token, lang = "en" }: { token: string; lang?: Lang })
             <p className="hint">{tr("Your login link is sent here once you're approved.")}</p>
           </div>
           <div>
-            <label className="label" htmlFor="phone">{tr("Phone / WhatsApp")}</label>
+            <label className="label" htmlFor="phone">{tr("Phone")}</label>
             <input className="input" id="phone" name="phone" type="tel" maxLength={30} autoComplete="tel" placeholder="+66 81 234 5678" />
           </div>
           <div>

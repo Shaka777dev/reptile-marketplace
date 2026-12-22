@@ -38,7 +38,6 @@ export default async function BookingDetail({ params }: { params: Promise<{ id: 
     completed: [{ value: "refunded", label: tr("Mark refunded (after refunding the customer)") }],
     cancelled: [], refunded: [],
   } as Record<BookingStatus, { value: BookingStatus; label: string }[]>)[b.status];
-  const phoneDigits = (b.customer_phone ?? "").replace(/\D/g, "");
 
   return (
     <div className="max-w-5xl space-y-6">
@@ -64,7 +63,7 @@ export default async function BookingDetail({ params }: { params: Promise<{ id: 
           <h2 className="mb-2 text-lg">{tr("Lead guest")}</h2>
           <p className="text-base font-medium">{b.customer_name}</p>
           <p><a className="text-orchid" href={`mailto:${b.customer_email}`}>{b.customer_email}</a></p>
-          {b.customer_phone && <p><a className="text-orchid" href={`tel:${b.customer_phone}`}>{b.customer_phone}</a>{phoneDigits && <>, <a className="text-orchid" href={`https://wa.me/${phoneDigits}`} target="_blank" rel="noopener noreferrer">WhatsApp</a></>}</p>}
+          {b.customer_phone && <p><a className="text-orchid" href={`tel:${b.customer_phone}`}>{b.customer_phone}</a></p>}
           {b.customer_country && <p><span className="text-ink-500">{tr("Country")}:</span> {b.customer_country}</p>}
           {b.pickup_location && <p><span className="text-ink-500">{tr("Pickup")}:</span> {b.pickup_location}</p>}
           {b.customer_notes && <p className="whitespace-pre-line rounded-lg bg-mist p-3">{b.customer_notes}</p>}

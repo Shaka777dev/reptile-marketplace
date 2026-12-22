@@ -31,7 +31,7 @@ export function BookForm(props: {
           <p className="hint">Your confirmation is sent here.</p>
         </div>
         <div>
-          <label className="label" htmlFor="phone">Phone / WhatsApp <span className="font-normal text-ink-500">(optional)</span></label>
+          <label className="label" htmlFor="phone">Phone <span className="font-normal text-ink-500">(optional)</span></label>
           <input className="input" id="phone" name="phone" type="tel" autoComplete="tel" placeholder="+44 7700 900123" />
         </div>
         <div>

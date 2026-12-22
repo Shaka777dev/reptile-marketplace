@@ -107,12 +107,12 @@ export async function sendBookingConfirmation(bookingId: string) {
   const service = createServiceClient();
   const { data: b } = await service
     .from("bookings")
-    .select("reference, tour_title, tour_date, adults, children, total_thb, customer_name, customer_email, pickup_location, payment_method, operator_id, operator:operator_id(name, contact_phone, whatsapp), tour:tour_id(meeting_point, duration_text, what_to_bring)")
+    .select("reference, tour_title, tour_date, adults, children, total_thb, customer_name, customer_email, pickup_location, payment_method, operator_id, operator:operator_id(name, contact_phone, whatsapp, line_id), tour:tour_id(meeting_point, duration_text, what_to_bring)")
     .eq("id", bookingId)
     .single<{
       reference: string; tour_title: string; tour_date: string; adults: number; children: number; total_thb: number;
       customer_name: string; customer_email: string; pickup_location: string | null; payment_method: "card" | "promptpay"; operator_id: string;
-      operator: { name: string; contact_phone: string | null; whatsapp: string | null };
+      operator: { name: string; contact_phone: string | null; whatsapp: string | null; line_id: string | null };
       tour: { meeting_point: string | null; duration_text: string | null; what_to_bring: string | null } | null;
     }>();
   if (!b) return;
@@ -125,7 +125,8 @@ export async function sendBookingConfirmation(bookingId: string) {
     b.tour?.meeting_point ? `Meeting point: ${b.tour.meeting_point}` : "",
     b.pickup_location ? `Your pickup / hotel: ${b.pickup_location}` : "",
     b.tour?.what_to_bring ? `Bring: ${b.tour.what_to_bring.replace(/\n/g, ", ")}` : "",
-    b.operator.whatsapp || b.operator.contact_phone ? `Operator contact: ${b.operator.whatsapp || b.operator.contact_phone}` : "",
+    b.operator.contact_phone || b.operator.whatsapp ? `Operator phone: ${b.operator.contact_phone || b.operator.whatsapp}` : "",
+    b.operator.line_id ? `Operator LINE: ${b.operator.line_id}` : "",
   ].filter(Boolean).join("\n");
   await notifyBooking({
     operatorId: b.operator_id, kind: "confirmed", reference: b.reference, receiptUrl: null,
