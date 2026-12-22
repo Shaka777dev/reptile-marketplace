@@ -33,7 +33,7 @@ export default async function OperatorsPage() {
               const sm = s.get(o.id); const pm = p.get(o.id);
               return (
                 <tr key={o.id}>
-                  <td><Link href={`/manage/operators/${o.id}`} className="font-medium hover:text-hibiscus">{o.name}</Link><div className="text-sm text-ink-500">/{o.slug}, {o.location}</div>{o.is_demo && <Badge tone="amber">Demo</Badge>}</td>
+                  <td><Link href={`/manage/operators/${o.id}`} className="font-medium hover:text-orchid">{o.name}</Link><div className="text-sm text-ink-500">/{o.slug}, {o.location}</div>{o.is_demo && <Badge tone="amber">Demo</Badge>}</td>
                   <td className="space-y-1"><Badge tone={tone[o.status]}>{operatorStatusLabel[o.status]}</Badge><div className="text-sm text-ink-500">{verificationLabel[o.verification_status]}</div></td>
                   <td className="text-sm">{pm?.stripe_key_hint ? "Card on" : "No card"}, {pm?.promptpay_id ? "PromptPay on" : "no PromptPay"}</td>
                   <td>{sm ? `${Number(sm.commission_rate)}%` : "—"}</td>

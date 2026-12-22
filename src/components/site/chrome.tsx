@@ -1,11 +1,11 @@
 "use client";
 import Image from "next/image";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
-import type { ReactNode } from "react";
+import { usePathname, useRouter } from "next/navigation";
+import { useEffect, useState, type ReactNode } from "react";
 import { COPY } from "@/components/home/copy";
 import { CookieSettingsButton } from "@/components/site/analytics";
-import { ALT, FOCUS, GROUND, photo, type Photo } from "@/config/scenes";
+import { ALT, FOCUS, photo, type Photo } from "@/config/scenes";
 import type { Lang } from "@/lib/i18n";
 import { LANG_COOKIE } from "@/lib/lang-cookie";
 
@@ -17,65 +17,99 @@ export function saveLang(l: Lang) {
 }
 
 /** One of the licensed photos, cropped to fill its box. */
-export function Shot({ of, lang = "en", className = "", sizes, priority, decorative }: { of: Photo; lang?: Lang; className?: string; sizes: string; priority?: boolean; decorative?: boolean }) {
+export function Shot({ of, lang = "en", className = "", sizes, priority, decorative, children }: { of: Photo; lang?: Lang; className?: string; sizes: string; priority?: boolean; decorative?: boolean; children?: ReactNode }) {
   return (
     <div className={`relative overflow-hidden bg-ink-100 ${className}`}>
-      <Image key={of} src={photo(of)} alt={decorative ? "" : ALT[of][lang === "th" ? 1 : 0]} fill sizes={sizes} priority={priority} className="object-cover" style={{ objectPosition: FOCUS[of] }} />
+      <Image key={of} src={photo(of)} alt={decorative ? "" : ALT[of][lang === "th" ? 1 : 0]} fill sizes={sizes} quality={65} priority={priority} className="object-cover" style={{ objectPosition: FOCUS[of] }} />
+      {children}
     </div>
   );
 }
 
 function Wordmark({ name }: { name: string }) {
-  return (
-    <Link href="/" className="inline-flex items-center gap-2 py-1 text-lg font-semibold tracking-[-0.02em] whitespace-nowrap text-ink-950">
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src="/images/thai/marigold.svg" alt="" width={26} height={26} />
-      {name}
-    </Link>
-  );
+  return <Link href="/" className="display py-2 text-[1.1rem] whitespace-nowrap min-[380px]:text-xl sm:text-[1.4rem]">{name}</Link>;
 }
 
-/** Site header. Pages rendered per visitor refresh on a language change; the cached homepage passes onLang. */
-export function TopBar({ name, lang = "en", onLang, switcher = true, bare = false, cta = true }: { name: string; lang?: Lang; onLang?: (l: Lang) => void; switcher?: boolean; bare?: boolean; cta?: boolean }) {
+/**
+ * Site header. `over` lays it on top of a photo or the plum band, in white. Pages rendered per visitor
+ * refresh on a language change; the cached homepage passes onLang.
+ */
+export function TopBar({ name, lang = "en", onLang, switcher = true, bare = false, over = false }: { name: string; lang?: Lang; onLang?: (l: Lang) => void; switcher?: boolean; bare?: boolean; over?: boolean }) {
   const router = useRouter();
+  const path = usePathname();
   const c = COPY[lang];
+  const th = lang === "th";
+  const [open, setOpen] = useState(false);
   const choose = onLang ?? ((l: Lang) => { saveLang(l); router.refresh(); });
-  if (bare) return <header className="bg-white"><div className="container-page flex min-h-16 items-center"><Wordmark name={name} /></div></header>;
-  const link = "py-2 text-[15px] font-medium text-ink-700 hover:text-ink-950";
+  useEffect(() => { setOpen(false); }, [path]);
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") setOpen(false); };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [open]);
+
+  const light = over && !open;
+  const tone = light ? "text-white" : "text-ink-950";
+  const links = [["/pricing", c.pricing], ["/#contact", c.contact], ["/login", c.login]] as const;
+  const langs = switcher && (
+    <span className="inline-flex text-[15px]" role="group" aria-label={th ? "ภาษา" : "Language"}>
+      {(["en", "th"] as const).map((l) => (
+        <button key={l} type="button" lang={l} aria-pressed={lang === l} onClick={() => choose(l)}
+          className={`min-h-11 px-2 ${lang === l ? "font-semibold underline decoration-saffron decoration-2 underline-offset-[7px]" : "opacity-85 hover:opacity-100"}`}>
+          {l === "en" ? "EN" : "ไทย"}
+        </button>
+      ))}
+    </span>
+  );
+
   return (
-    <header className="relative z-10 bg-white">
-      <div className="container-page flex flex-wrap items-center gap-x-7 pt-2 md:min-h-[72px] md:flex-nowrap md:pt-0">
+    <header className={`z-30 ${tone} ${over ? "absolute inset-x-0 top-0" : "relative border-b border-ink-100 bg-white"} ${open ? "bg-white" : ""}`}>
+      {light && <div className="shade-down pointer-events-none absolute inset-x-0 top-0 -z-10 h-36" aria-hidden="true" />}
+      <div className="container-page flex min-h-[68px] items-center gap-4 md:gap-8 md:min-h-[84px]">
         <Wordmark name={name} />
-        {switcher && (
-          <span className="ml-auto inline-flex text-[15px] md:order-3 md:ml-0" role="group" aria-label={lang === "th" ? "ภาษา" : "Language"}>
-            {(["en", "th"] as const).map((l) => (
-              <button key={l} type="button" lang={l} aria-pressed={lang === l} onClick={() => choose(l)}
-                className={`min-h-11 px-2 ${lang === l ? "font-semibold text-ink-950 underline decoration-hibiscus decoration-2 underline-offset-[6px]" : "text-ink-500 hover:text-ink-950"}`}>
-                {l === "en" ? "EN" : "ไทย"}
-              </button>
-            ))}
-          </span>
+        {!bare && (
+          <>
+            <nav aria-label={th ? "เมนูหลัก" : "Main"} className="ml-auto hidden items-center gap-8 md:flex">
+              {links.map(([href, label]) => <Link key={href} href={href} aria-current={path === href ? "page" : undefined} className="py-2 text-[15px] font-medium underline-offset-[7px] hover:underline aria-[current=page]:underline">{label}</Link>)}
+              {langs}
+            </nav>
+            {path !== "/join" && <Link href="/join" className="btn btn-primary hidden lg:inline-flex">{c.apply}</Link>}
+            <button type="button" aria-expanded={open} aria-controls="site-menu" onClick={() => setOpen(!open)} className="-mr-2 ml-auto flex min-h-11 shrink-0 items-center gap-2 px-2 text-[15px] font-medium md:hidden">
+              {open ? (th ? "ปิด" : "Close") : (th ? "เมนู" : "Menu")}
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" className="size-6" aria-hidden="true">{open ? <path d="M5 5l14 14M19 5L5 19" /> : <path d="M3 8h18M3 16h18" />}</svg>
+            </button>
+          </>
         )}
-        <nav aria-label={lang === "th" ? "เมนูหลัก" : "Main"} className="flex basis-full items-center gap-6 pb-1 md:order-2 md:ml-auto md:basis-auto md:gap-7 md:pb-0">
-          <Link href="/pricing" className={link}>{c.pricing}</Link>
-          <Link href="/#contact" className={link}>{c.contact}</Link>
-          <Link href="/login" className={link}>{c.login}</Link>
-        </nav>
-        {cta && <Link href="/join" className="btn btn-primary btn-sm order-4 hidden lg:inline-flex">{c.apply}</Link>}
       </div>
+      {!bare && open && (
+        <div id="site-menu" className="appear border-t border-ink-100 bg-white pb-8 text-ink-950 shadow-[0_24px_40px_-20px_rgba(43,15,35,.45)] md:hidden">
+          <nav aria-label={th ? "เมนูหลัก" : "Main"} className="container-page">
+            <ul>
+              {[["/", c.home] as const, ...links].map(([href, label]) => (
+                <li key={href} className="border-b border-ink-100"><Link href={href} onClick={() => setOpen(false)} className="display block py-4 text-2xl">{label}</Link></li>
+              ))}
+            </ul>
+            <div className="mt-6 flex items-center justify-between gap-4">
+              <Link href="/join" onClick={() => setOpen(false)} className="btn btn-primary btn-lg grow">{c.apply}</Link>
+              {langs}
+            </div>
+          </nav>
+        </div>
+      )}
     </header>
   );
 }
 
 export function Foot({ name, lang = "en", year }: { name: string; lang?: Lang; year: number }) {
   const c = COPY[lang];
-  const link = "inline-block py-1.5 text-ink-950 underline-offset-4 hover:underline";
+  const link = "inline-block py-1.5 text-[#e6d9e1] underline-offset-[5px] hover:text-white hover:underline";
   return (
-    <footer className="yam bg-marigold text-ink-950" lang={lang}>
-      <div className="container-page grid grid-cols-2 gap-x-6 gap-y-8 py-12 text-[15px] sm:grid-cols-[1fr_auto_auto] sm:gap-x-16">
-        <div className="col-span-2 flex flex-col items-start gap-1 sm:col-span-1">
+    <footer className="bg-plum text-white" lang={lang}>
+      <div className="container-page grid grid-cols-2 gap-x-6 gap-y-10 py-14 text-[15px] sm:grid-cols-[1fr_auto_auto] sm:gap-x-20 md:py-20">
+        <div className="col-span-2 flex flex-col items-start sm:col-span-1">
           <Wordmark name={name} />
-          <span className="pl-[34px] text-ink-700">{"© "}{year}</span>
+          <span className="mt-1 text-[#d9c3d1]">{"© "}{year}</span>
         </div>
         <nav aria-label="Footer" className="contents">
           <ul>
@@ -98,23 +132,16 @@ export function Foot({ name, lang = "en", year }: { name: string; lang?: Lang; y
 
 const YEAR = () => new Date().getFullYear();
 
-const LEFT = "md:pl-[max(2rem,calc((100vw-1200px)/2+2rem))]";
-
-/** Inside pages: the title on a colour block under a garland (beside a photo when the page has one), then the page's own content. */
-export function PageShell({ name, lang = "en", title, lead, activity, ground, switcher, children }: { name: string; lang?: Lang; title: string; lead?: string; activity?: Photo; ground?: string; switcher?: boolean; children: ReactNode }) {
+/** Inside pages: the title on a full-width photo, or on the plum band when the page has none. */
+export function PageShell({ name, lang = "en", title, lead, activity, switcher, children }: { name: string; lang?: Lang; title: string; lead?: string; activity?: Photo; switcher?: boolean; children: ReactNode }) {
   return (
     <div className="flex min-h-dvh flex-col bg-white" lang={lang}>
-      <TopBar name={name} lang={lang} switcher={switcher} />
-      <div className={`yam overflow-hidden text-ink-950 ${ground ?? (activity ? GROUND[activity] : "bg-marigold")}`}>
-        <div className="garland" />
-        <div className={`container-page ${activity ? "grid gap-x-12 md:grid-cols-[1.15fr_1fr]" : ""}`}>
-          <div className={activity ? "pt-28 pb-10 md:self-center md:pt-44 md:pb-20" : "pt-28 pb-10 md:pt-44 md:pb-14"}>
-            <h1 className="text-[2.6rem] md:text-6xl">{title}</h1>
-            {lead && <p className="mt-5 max-w-[46ch] text-lg">{lead}</p>}
-          </div>
-          {activity && (
-            <Shot of={activity} lang={lang} priority sizes="(min-width: 768px) 500px, 100vw" className="mb-10 aspect-[3/2] rounded-2xl md:mt-40 md:mb-16 md:aspect-[4/3] md:self-center" />
-          )}
+      <TopBar name={name} lang={lang} switcher={switcher} over />
+      <div className={`relative isolate flex flex-col justify-end bg-plum text-white ${activity ? "min-h-[440px] md:min-h-[560px]" : "min-h-[290px] md:min-h-[380px]"}`}>
+        {activity && <Shot of={activity} lang={lang} priority sizes="100vw" className="!absolute inset-0 -z-10"><div className="shade-up absolute inset-0" /></Shot>}
+        <div className="container-page pt-28 pb-10 md:pb-16">
+          <h1 className="max-w-[20ch] text-[2.5rem] text-white sm:text-5xl md:text-6xl">{title}</h1>
+          {lead && <p className="mt-5 max-w-[56ch] text-lg">{lead}</p>}
         </div>
       </div>
       <main className="flex-1">{children}</main>
@@ -123,19 +150,16 @@ export function PageShell({ name, lang = "en", title, lead, activity, ground, sw
   );
 }
 
-/** Sign-in, password and message pages: the form on one side, a photo under a garland on the other. */
+/** Sign-in, password and message pages: the form on one side, a photo on the other. */
 export function CardShell({ name, lang = "en", activity = "dive", switcher, bare, children }: { name: string; lang?: Lang; activity?: Photo; switcher?: boolean; bare?: boolean; children: ReactNode }) {
   return (
     <div className="flex min-h-dvh flex-col bg-white" lang={lang}>
       <TopBar name={name} lang={lang} switcher={switcher} bare={bare} />
       <div className="flex flex-1 flex-col md:grid md:grid-cols-2">
-        <main className={`flex items-center px-5 py-12 sm:px-8 ${LEFT}`}>
+        <main className="flex items-center px-5 py-14 sm:px-8 md:pl-[max(2rem,calc((100vw-1280px)/2+3rem))]">
           <div className="w-full max-w-[420px]">{children}</div>
         </main>
-        <div className="relative flex min-h-64 flex-1">
-          <Shot of={activity} lang={lang} priority sizes="(min-width: 768px) 50vw, 100vw" className="flex-1" />
-          <div className="garland" />
-        </div>
+        <Shot of={activity} lang={lang} priority sizes="(min-width: 768px) 50vw, 100vw" className="min-h-64 flex-1" />
       </div>
     </div>
   );

@@ -59,7 +59,7 @@ export default async function CommissionPage() {
                   <td className={Number(r.commission_outstanding) ? "text-amber-800" : ""}>{formatTHB(r.commission_outstanding)}</td>
                   <td className="space-x-2 text-sm">
                     {[...(months.get(r.operator_id) ?? [])].sort().reverse().slice(0, 6).map((mo) => (
-                      <a key={mo} href={`/manage/reports/commission?operator=${r.operator_id}&month=${mo}`} className="text-hibiscus hover:underline">{mo}</a>
+                      <a key={mo} href={`/manage/reports/commission?operator=${r.operator_id}&month=${mo}`} className="text-orchid hover:underline">{mo}</a>
                     ))}
                   </td>
                 </tr>

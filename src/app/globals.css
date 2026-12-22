@@ -1,108 +1,116 @@
 @import "tailwindcss";
 
 /*
- * BeyondStride Booking: the colours of a Thai flower and fruit market.
- * Mangosteen for text, hibiscus for anything you press, marigold and friends for the big blocks.
- * Leaf green means one thing only: paid.
+ * BeyondStride Booking design system.
+ * Photography carries the pages. Mangosteen plum is the brand, saffron is kept for the one thing to press,
+ * and green means one thing only: paid.
  */
 @theme {
-  --color-ink-950: #3a0f2a;
-  --color-ink-900: #471a36;
-  --color-ink-700: #5c2f4a;
-  --color-ink-500: #7a5169;
-  --color-ink-300: #dbc4d0;
-  --color-ink-100: #f0e5eb;
-  --color-hibiscus: #c81552;
-  --color-hibiscus-deep: #96103e;
-  --color-hibiscus-soft: #fde7ee;
-  --color-marigold: #ffb71b;
-  --color-lotus: #ffb6c6;
-  --color-leaf: #bfe065;
-  --color-papaya: #ffa06b;
-  --color-sky: #93d8e4;
-  --color-mango: #fff4d6;
+  --color-ink-950: #2b0f23;
+  --color-ink-900: #3a1a31;
+  --color-ink-700: #574453;
+  --color-ink-500: #736070;
+  --color-ink-300: #d6cbd2;
+  --color-ink-100: #ebe5e9;
+  --color-plum: #35122b;
+  --color-orchid: #7a2a63;
+  --color-orchid-soft: #f3eaf0;
+  --color-saffron: #eba937;
+  --color-saffron-deep: #dd9620;
+  --color-mist: #f8f5f7;
   --color-paid: #17683a;
-  --color-paid-soft: #e2f2d8;
+  --color-paid-soft: #e6f3e8;
   --color-danger: #b3261e;
-  --font-display: var(--font-display-face), var(--font-sans-face), ui-serif, serif;
+  --font-display: var(--font-display-face), var(--font-sans-face), ui-sans-serif, sans-serif;
   --font-sans: var(--font-sans-face), ui-sans-serif, system-ui, sans-serif;
+  /* One corner for everything: buttons, fields, cards and photos. */
+  --radius-md: 4px;
+  --radius-lg: 4px;
 }
 
 @layer base {
   html { -webkit-tap-highlight-color: transparent; -webkit-text-size-adjust: 100%; }
   body { @apply bg-white font-sans text-ink-900 antialiased; }
   h1, h2, h3 { @apply font-semibold text-ink-950; text-wrap: balance; }
-  h1 { @apply font-display font-normal; line-height: 1.12; }
-  h2 { letter-spacing: -0.015em; line-height: 1.15; }
-  :focus-visible { outline: 2px solid var(--brand, #c81552); outline-offset: 2px; }
-  ::selection { background-color: #ffd9e4; }
+  h1 { @apply font-display font-medium; line-height: 1.1; letter-spacing: -0.012em; }
+  h2, h3 { line-height: 1.25; }
+  :focus-visible { outline: 2px solid var(--brand, #7a2a63); outline-offset: 3px; }
+  ::selection { background-color: #f6dcae; }
 }
 
-/* Operator brand colour: set --brand on a wrapper (defaults to hibiscus). */
-@utility bg-brand { background-color: var(--brand, #c81552); }
-@utility text-brand { color: var(--brand, #c81552); }
-@utility border-brand { border-color: var(--brand, #c81552); }
-@utility ring-brand { --tw-ring-color: var(--brand, #c81552); }
-@utility bg-brand-soft { background-color: color-mix(in srgb, var(--brand, #c81552) 9%, white); }
-/* Poster lettering for big headings. It comes in one weight. */
-@utility display { font-family: var(--font-display); font-weight: 400; letter-spacing: 0; }
+/* Operator brand colour: set --brand on a wrapper (defaults to the platform's own). */
+@utility bg-brand { background-color: var(--brand, #35122b); }
+@utility text-brand { color: var(--brand, #7a2a63); }
+@utility border-brand { border-color: var(--brand, #7a2a63); }
+@utility ring-brand { --tw-ring-color: var(--brand, #7a2a63); }
+@utility bg-brand-soft { background-color: color-mix(in srgb, var(--brand, #7a2a63) 9%, white); }
+/* Section headings */
+@utility display { font-family: var(--font-display); font-weight: 500; line-height: 1.14; letter-spacing: -0.012em; }
 /* Digits of equal width, so prices line up and don't jump. */
 @utility nums { font-variant-numeric: tabular-nums; }
 
 @layer components {
-  .container-page { @apply mx-auto w-full max-w-[1200px] px-5 sm:px-8; }
-  .btn { @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-lg px-5 py-2.5 text-[15px] font-semibold transition-colors duration-150 disabled:cursor-not-allowed disabled:opacity-50; }
-  .btn-primary { background-color: var(--brand, #c81552); @apply text-white hover:bg-[color-mix(in_srgb,var(--brand,#c81552)_84%,black)]; }
-  .btn-secondary { @apply border border-ink-300 bg-white text-ink-950 hover:border-ink-500; }
+  .container-page { @apply mx-auto w-full max-w-[1280px] px-5 sm:px-8 lg:px-12; }
+  .btn { @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-md px-5 py-2.5 text-[15px] font-semibold transition-colors duration-200 disabled:cursor-not-allowed disabled:opacity-50; }
+  .btn-primary { background-color: var(--brand, #eba937); color: var(--brand-ink, #2b0f23); }
+  .btn-primary:hover:not(:disabled) { background-color: color-mix(in srgb, var(--brand, #dd9620) 88%, black); }
+  .btn-secondary { @apply border border-ink-300 bg-white text-ink-950 hover:border-ink-950; }
+  .btn-over { @apply border border-white/70 text-white hover:bg-white hover:text-ink-950; }
   .btn-ghost { @apply text-ink-700 hover:bg-ink-100; }
   .btn-danger { @apply border border-danger/40 bg-white text-danger hover:bg-danger/5; }
+  .btn-lg { @apply min-h-13 px-7 py-3.5 text-base; }
   .btn-sm { @apply min-h-9 px-3.5 py-1.5 text-sm; }
-  .card { @apply rounded-xl border border-ink-100 bg-white; }
+  .card { @apply rounded-md border border-ink-100 bg-white; }
   .label { @apply mb-1.5 block text-[15px] font-medium text-ink-950; }
   .hint { @apply mt-1.5 text-sm text-ink-500; }
-  .input { @apply min-h-12 w-full rounded-lg border border-ink-300 bg-white px-3.5 py-2.5 text-base text-ink-950 transition-colors placeholder:text-ink-500 hover:border-ink-500 focus:border-brand focus:ring-1 focus:ring-brand focus:outline-none; }
-  .checkbox { @apply size-[18px] shrink-0 rounded border-ink-300; accent-color: var(--brand, #c81552); }
-  .link { @apply font-medium text-brand underline decoration-1 underline-offset-[3px] hover:decoration-2; }
+  .input { @apply min-h-12 w-full rounded-md border border-ink-300 bg-white px-3.5 py-2.5 text-base text-ink-950 transition-colors placeholder:text-ink-500 hover:border-ink-500 focus:border-brand focus:ring-1 focus:ring-brand focus:outline-none; }
+  .checkbox { @apply size-[18px] shrink-0 rounded border-ink-300; accent-color: var(--brand, #7a2a63); }
+  .link { @apply font-medium text-brand underline decoration-1 underline-offset-[4px] hover:decoration-2; }
   .table { @apply w-full min-w-[46rem] text-left text-[15px]; }
-  .table th { @apply border-b border-ink-100 bg-mango px-4 py-2.5 text-sm font-medium whitespace-nowrap text-ink-500; }
+  .table th { @apply border-b border-ink-100 bg-mist px-4 py-2.5 text-sm font-medium whitespace-nowrap text-ink-500; }
   .table td { @apply border-b border-ink-100 px-4 py-3 align-top; }
   .table tbody tr:last-child td { @apply border-b-0; }
   .prose-legal { @apply max-w-[68ch] space-y-4 leading-relaxed text-ink-700; }
   .prose-legal h2 { @apply mt-12 text-2xl; }
   .prose-legal ul { @apply list-disc space-y-1.5 pl-5; }
   .prose-legal strong { @apply font-semibold text-ink-950; }
-  .prose-legal a { @apply font-medium text-hibiscus underline underline-offset-[3px]; }
+  .prose-legal a { @apply font-medium text-orchid underline underline-offset-[4px]; }
 
   /* Messages: what happened, on one quiet tint each. */
-  .note { @apply rounded-lg bg-mango p-4 text-[15px] text-ink-900; }
-  .note-paid { @apply bg-paid-soft text-[#12502c]; }
+  .note { @apply rounded-md bg-mist p-4 text-[15px] text-ink-900; }
+  .note-paid { @apply bg-paid-soft text-[#114c2a]; }
   .note-wait { @apply bg-amber-50 text-amber-950; }
   .note-bad { @apply bg-red-50 text-red-900; }
 
-  /* Sales slider: the handle is a marigold. */
-  .range { @apply h-12 w-full cursor-pointer appearance-none bg-transparent; }
-  .range::-webkit-slider-runnable-track { height: 8px; border-radius: 4px; background: linear-gradient(to right, #ffb71b var(--at, 50%), #6d3f59 var(--at, 50%)); }
-  .range::-moz-range-track { height: 8px; border-radius: 4px; background: #6d3f59; }
-  .range::-moz-range-progress { height: 8px; border-radius: 4px; background: #ffb71b; }
-  .range::-webkit-slider-thumb { appearance: none; width: 40px; height: 40px; margin-top: -16px; background: url("/images/thai/marigold.svg") center / contain no-repeat; }
-  .range::-moz-range-thumb { width: 40px; height: 40px; border: 0; border-radius: 0; background: url("/images/thai/marigold.svg") center / contain no-repeat; }
+  /* Text over a photo: darken only the edge the words sit on. */
+  .shade-up { background: linear-gradient(to top, rgb(29 8 23 / .82), rgb(29 8 23 / .5) 34%, rgb(29 8 23 / .08) 68%, rgb(29 8 23 / 0)); }
+  .shade-hero { background: linear-gradient(to top, rgb(29 8 23 / .88), rgb(29 8 23 / .64) 46%, rgb(29 8 23 / .22) 78%, rgb(29 8 23 / .1)); }
+  @media (min-width: 1024px) { .shade-hero { background: linear-gradient(to top, rgb(29 8 23 / .86), rgb(29 8 23 / .52) 36%, rgb(29 8 23 / .06) 66%, rgb(29 8 23 / 0)); } }
+  .shade-down { background: linear-gradient(to bottom, rgb(29 8 23 / .55), rgb(29 8 23 / 0)); }
 
-  /* Prajam yam, the four-petal flower tiled across Thai temple walls. Takes the text colour of its block. */
-  .yam { position: relative; isolation: isolate; }
-  .yam::before {
-    content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; background: currentColor; opacity: var(--yam, .055);
-    -webkit-mask: url("/images/thai/prajam-yam.svg") center top; mask: url("/images/thai/prajam-yam.svg") center top;
-  }
+  /* Photos drift a little closer when you point at them. */
+  .zoom img { transition: transform .7s cubic-bezier(.2, .6, .2, 1); }
+  .zoom:hover img, .zoom:focus-visible img { transform: scale(1.04); }
 
-  /* Phuang malai: a marigold garland hung from the top edge of a block. */
-  .garland { position: absolute; inset: 0 0 auto; height: 99px; pointer-events: none; background: url("/images/thai/garland.svg") center top / 228px auto repeat-x; }
-  @media (min-width: 768px) { .garland { height: 148px; background-size: 342px auto; } }
+  /* Sales slider */
+  .range { @apply h-11 w-full cursor-pointer appearance-none bg-transparent; }
+  .range::-webkit-slider-runnable-track { height: 3px; background: linear-gradient(to right, #35122b var(--at, 50%), #d6cbd2 var(--at, 50%)); }
+  .range::-moz-range-track { height: 3px; background: #d6cbd2; }
+  .range::-moz-range-progress { height: 3px; background: #35122b; }
+  .range::-webkit-slider-thumb { appearance: none; width: 26px; height: 26px; margin-top: -11.5px; border-radius: 50%; background: #eba937; border: 5px solid #35122b; }
+  .range::-moz-range-thumb { width: 16px; height: 16px; border-radius: 50%; background: #eba937; border: 5px solid #35122b; }
 }
 
 /* Thai stacks marks above and below the letters, so headings need more room and no tightening. */
-:lang(th) :is(h1, h2, h3):not(:lang(en)) { letter-spacing: 0; line-height: 1.35; text-wrap: wrap; }
+:lang(th) :is(h1, h2, h3):not(:lang(en)) { letter-spacing: 0; line-height: 1.38; text-wrap: wrap; }
 
-/* The one moment of motion: a paid booking arriving in the guest list. */
-@keyframes arrive { from { background-color: #a9d98a; } to { background-color: #e2f2d8; } }
-.arrive { background-color: #e2f2d8; animation: arrive 1.4s ease-out; }
-@media (prefers-reduced-motion: reduce) { .arrive { animation: none; } }
+/* A paid booking arriving in the guest list, and the photo changing with it. */
+@keyframes arrive { from { background-color: rgb(235 169 55 / .55); } to { background-color: rgb(235 169 55 / .14); } }
+.arrive { background-color: rgb(235 169 55 / .14); animation: arrive 1.4s ease-out; }
+@keyframes appear { from { opacity: 0; } to { opacity: 1; } }
+.appear { animation: appear .5s ease-out; }
+@media (prefers-reduced-motion: reduce) {
+  .arrive, .appear { animation: none; }
+  .zoom img { transition: none; }
+  .zoom:hover img { transform: none; }
+}

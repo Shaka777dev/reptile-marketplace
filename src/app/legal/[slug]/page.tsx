@@ -15,7 +15,7 @@ export default async function LegalPage({ params }: { params: Params }) {
   if (!page) notFound();
   return (
     <PageShell name={siteConfig.name} title={page.title} lead={`Last updated ${page.updated}`} switcher={false}>
-      <article className="container-page pt-8 pb-24"><div className="prose-legal text-[17px]">{page.body}</div></article>
+      <article className="container-page pt-10 pb-24 md:pt-16"><div className="prose-legal text-[17px]">{page.body}</div></article>
     </PageShell>
   );
 }

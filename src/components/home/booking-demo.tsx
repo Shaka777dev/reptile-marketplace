@@ -2,7 +2,7 @@
 import { useState } from "react";
 import { Shot } from "@/components/site/chrome";
 import { IconCheck } from "@/components/ui/icons";
-import { GROUND, SCENES, type Scene } from "@/config/scenes";
+import { SCENES, type Photo, type Scene } from "@/config/scenes";
 import type { Lang } from "@/lib/i18n";
 import { baht, COPY, fill } from "./copy";
 
@@ -16,26 +16,34 @@ const BOOKED: Guest[][] = [
 ];
 const seats = (list: Guest[]) => list.reduce((sum, g) => sum + g.n, 0);
 
-/** Pick an activity and the whole top of the page follows it. */
+/** Where each photo sits in the wide-screen wall. On a phone they are one row to swipe. */
+const TILE: Partial<Record<Scene, string>> = { island: "lg:col-span-2 lg:row-span-2", temple: "lg:row-span-2", raft: "lg:row-span-2" };
+/** The wide Railay photo is already the first thing on the page, so islands show the other one here. */
+const PIC = (a: Scene): Photo => (a === "island" ? "boat" : a);
+const ORDER: Scene[] = ["island", "temple", "elephants", "dive", "raft", "market", "show", "trek", "cooking", "zip", "atv"];
+
+/** A wall of activities. Choosing one loads it into the example below. */
 export function ActivityPicker({ lang, activity, onActivity }: { lang: Lang; activity: Scene; onActivity: (a: Scene) => void }) {
   const c = COPY[lang];
+  const pick = (a: Scene) => {
+    onActivity(a);
+    const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    document.getElementById("example")?.scrollIntoView({ behavior: still ? "auto" : "smooth" });
+  };
   return (
-    <div>
-      <div className="flex items-baseline justify-between gap-4">
-        <h2 className="display text-2xl md:text-3xl">{c.try}</h2>
-        <a href="#contact" className="link text-[15px]">{c.other}</a>
-      </div>
-      <div role="group" aria-label={c.try} className="-mx-5 mt-5 flex snap-x scroll-px-5 gap-3 overflow-x-auto px-5 pt-1.5 pb-3 sm:-mx-8 sm:scroll-px-8 sm:px-8 lg:mx-0 lg:grid lg:grid-cols-11 lg:overflow-visible lg:px-0">
-        {SCENES.map((a) => {
-          const on = a === activity;
-          return (
-            <button key={a} type="button" aria-pressed={on} onClick={() => onActivity(a)} className="group w-[86px] shrink-0 snap-start rounded-xl text-center lg:w-auto">
-              <Shot of={a} decorative sizes="160px" className={`aspect-square rounded-xl ${on ? "ring-[3px] ring-hibiscus ring-offset-2" : ""}`} />
-              <span className={`mt-2 block text-[15px] ${on ? "font-semibold text-hibiscus" : "text-ink-700 group-hover:text-ink-950"}`}>{c.acts[a].tab}</span>
-            </button>
-          );
-        })}
-      </div>
+    <div role="group" aria-label={c.try} className="-mx-5 flex snap-x scroll-px-5 gap-3 overflow-x-auto px-5 pb-4 sm:-mx-8 sm:scroll-px-8 sm:px-8 lg:mx-0 lg:grid lg:auto-rows-[232px] lg:grid-cols-4 lg:gap-4 lg:overflow-visible lg:p-0">
+      {ORDER.filter((a) => SCENES.includes(a)).map((a) => (
+        <button key={a} type="button" aria-pressed={a === activity} aria-label={c.acts[a].tab} onClick={() => pick(a)}
+          className={`zoom group relative h-[340px] w-[252px] shrink-0 snap-start overflow-hidden rounded-md text-left lg:h-auto lg:w-auto ${TILE[a] ?? ""}`}>
+          <Shot of={PIC(a)} lang={lang} decorative sizes={a === "island" ? "(min-width: 1024px) 600px, 340px" : "(min-width: 1024px) 420px, 340px"} className="h-full w-full" />
+          <span className="shade-up absolute inset-0" aria-hidden="true" />
+          <span className="absolute inset-x-0 bottom-0 p-5 text-white">
+            <span className={`display block ${a === "island" ? "text-3xl lg:text-4xl" : "text-2xl"}`}>{c.acts[a].tab}</span>
+            <span className="mt-1 block text-[15px]">{c.acts[a].tour}</span>
+          </span>
+          {a === activity && <span className="absolute inset-0 rounded-md border-4 border-saffron" aria-hidden="true" />}
+        </button>
+      ))}
     </div>
   );
 }
@@ -57,29 +65,31 @@ export function BookingDemo({ lang, rate, activity }: { lang: Lang; rate: number
   const paidHere = mine?.day === day;
   const reset = () => { setMine(null); setDay(0); setGuests(2); };
   const list: (Guest & { me?: boolean })[] = [...BOOKED[day], ...(paidHere ? [{ name: c.you, n: mine.n, by: "Visa", me: true }] : [])];
+  const step = "size-11 rounded-md border border-ink-300 text-xl hover:border-ink-950 disabled:opacity-40";
 
   return (
-    <div className="grid gap-6 lg:grid-cols-2 lg:gap-8">
-      <section aria-label={c.sees} className="flex flex-col overflow-hidden rounded-2xl border border-ink-300 bg-white">
-        <div className={`yam px-5 py-6 text-ink-950 transition-colors duration-300 sm:px-8 ${GROUND[activity]}`}>
-          <p className="text-[15px]">{c.sees}</p>
-          <h3 className="display mt-1 text-[1.7rem] leading-tight sm:text-[1.65rem]">{act.tour}</h3>
-          <p className="nums mt-2 text-lg">{fill(c.each, { price: baht(act.price) })}</p>
-        </div>
+    <div className="grid overflow-hidden rounded-md bg-white shadow-[0_30px_60px_-40px_rgba(43,15,35,.5)] lg:grid-cols-[1.15fr_1fr]">
+      <section aria-label={c.sees} className="flex flex-col">
+        <Shot of={PIC(activity)} lang={lang} sizes="(min-width: 1024px) 700px, 100vw" className="appear aspect-[16/9] lg:aspect-[5/2]" />
         <div className="flex flex-1 flex-col p-5 sm:p-8">
-          <div role="group" aria-label={c.day} className="grid grid-cols-3 gap-2 sm:gap-3">
+          <p className="text-[15px] text-ink-500">{c.sees}</p>
+          <div className="mt-1 flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
+            <h3 className="display text-2xl sm:text-[1.7rem]">{act.tour}</h3>
+            <p className="nums text-lg">{fill(c.each, { price: baht(act.price) })}</p>
+          </div>
+          <div role="group" aria-label={c.day} className="mt-6 grid grid-cols-3 gap-2 sm:gap-3">
             {c.days.map((d, i) => {
               const left = PLACES - taken(i);
               return (
                 <button key={d} type="button" aria-pressed={i === day} onClick={() => setDay(i)}
-                  className={`min-h-[72px] rounded-lg border px-1 py-2 text-center text-[15px] leading-snug ${i === day ? "border-ink-950 bg-ink-950 text-white" : "border-ink-300 text-ink-950 hover:border-ink-950"}`}>
+                  className={`min-h-[68px] rounded-md border px-1 py-2 text-center text-[15px] leading-snug transition-colors ${i === day ? "border-plum bg-plum text-white" : "border-ink-300 text-ink-950 hover:border-ink-950"}`}>
                   <span className="block font-semibold">{d}</span>
                   <span className={i === day ? "text-white" : "text-ink-500"}>{left <= 0 ? c.full : fill(c.left, { n: left })}</span>
                 </button>
               );
             })}
           </div>
-          <div className="mt-6 flex flex-1 flex-col" aria-live="polite">
+          <div className="mt-6 flex flex-1 flex-col lg:min-h-[148px]" aria-live="polite">
             {paidHere ? (
               <>
                 <p className="note note-paid">{fill(c.booked, { day: dayName, n: mine.n })}</p>
@@ -92,12 +102,12 @@ export function BookingDemo({ lang, rate, activity }: { lang: Lang; rate: number
                 <div className="flex items-center justify-between">
                   <span>{c.guests}</span>
                   <span className="flex items-center gap-1">
-                    <button type="button" className="size-11 rounded-lg border border-ink-300 text-xl hover:border-ink-950 disabled:opacity-40" aria-label={c.less} disabled={count <= 1} onClick={() => setGuests(count - 1)}>−</button>
+                    <button type="button" className={step} aria-label={c.less} disabled={count <= 1} onClick={() => setGuests(count - 1)}>−</button>
                     <output className="nums w-10 text-center text-lg font-semibold">{count}</output>
-                    <button type="button" className="size-11 rounded-lg border border-ink-300 text-xl hover:border-ink-950 disabled:opacity-40" aria-label={c.more} disabled={count >= free} onClick={() => setGuests(count + 1)}>+</button>
+                    <button type="button" className={step} aria-label={c.more} disabled={count >= free} onClick={() => setGuests(count + 1)}>+</button>
                   </span>
                 </div>
-                <button type="button" className="btn btn-primary nums mt-4 w-full py-3.5 text-lg" onClick={() => setMine({ day, n: count })}>{fill(c.pay, { amount: baht(count * act.price) })}</button>
+                <button type="button" className="btn btn-primary btn-lg nums mt-4 w-full text-lg" onClick={() => setMine({ day, n: count })}>{fill(c.pay, { amount: baht(count * act.price) })}</button>
               </>
             )}
             <p className="mt-auto pt-4 text-sm text-ink-500">{c.photoNote}</p>
@@ -105,36 +115,28 @@ export function BookingDemo({ lang, rate, activity }: { lang: Lang; rate: number
         </div>
       </section>
 
-      <section aria-label={c.opSees} className="flex flex-col overflow-hidden rounded-2xl border border-ink-300 bg-white">
-        <div className="yam bg-ink-950 px-5 py-6 text-white [--yam:.09] sm:px-8">
-          <p className="text-[15px]">{c.opSees}</p>
-          <h3 className="display mt-1 text-[1.7rem] leading-tight text-marigold sm:text-[1.65rem]">{fill(c.list, { day: dayName })}</h3>
-          <p className="nums mt-2 text-lg">{fill(c.places, { n: taken(day) })}</p>
+      <section aria-label={c.opSees} className="flex flex-col bg-plum p-5 text-white sm:p-8 lg:p-10">
+        <p className="text-[15px] text-[#d9c3d1]">{c.opSees}</p>
+        <h3 className="display mt-1 text-2xl text-white sm:text-[1.7rem]">{fill(c.list, { day: dayName })}</h3>
+        <div className="mt-6 flex gap-1" aria-hidden="true">
+          {Array.from({ length: PLACES }, (_, i) => <span key={i} className={`h-1.5 flex-1 transition-colors duration-500 ${i < taken(day) ? "bg-saffron" : "bg-white/20"}`} />)}
         </div>
-        <div className="flex flex-1 flex-col p-5 sm:p-8">
-          {/* Twelve places: a marigold for each one taken. */}
-          <div className="grid grid-cols-12 gap-1 sm:gap-1.5" aria-hidden="true">
-            {Array.from({ length: PLACES }, (_, i) => (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img key={i} src={`/images/thai/${i < taken(day) ? "marigold" : "place"}.svg`} alt="" className="aspect-square w-full" />
-            ))}
-          </div>
-          <ul className="mt-5 divide-y divide-ink-100 border-y border-ink-100">
-            {list.map((g) => (
-              <li key={g.name} className={`nums grid min-h-11 grid-cols-[1fr_auto_5.25rem] items-center gap-x-3 text-[15px] ${g.me ? "arrive -mx-3 rounded-md px-3" : ""}`}>
-                <span className="font-medium text-ink-950">{g.name}<span className="font-normal text-ink-500">{" × "}{g.n}</span></span>
-                <span className="text-sm text-ink-500">{g.by}</span>
-                <span className="flex items-center justify-end gap-1.5 text-ink-950"><IconCheck className="size-4 text-paid" /><span className="sr-only">{c.isPaid}</span>{baht(g.n * act.price)}</span>
-              </li>
-            ))}
-          </ul>
-          <div className="mt-auto min-h-[5.6rem] pt-5">
-            <p className="flex items-baseline justify-between gap-4">
-              <span className="text-ink-700">{fill(c.dayTotal, { day: dayName })}</span>
-              <span className="nums text-2xl font-semibold tracking-[-0.02em] text-ink-950">{baht(taken(day) * act.price)}</span>
-            </p>
-            {paidHere && <p className="mt-2 text-sm text-ink-700">{fill(c.fee, { rate, fee: baht(mine.n * act.price * rate / 100) })}</p>}
-          </div>
+        <p className="nums mt-3 text-[15px]">{fill(c.places, { n: taken(day) })}</p>
+        <ul className="mt-6 divide-y divide-white/15 border-y border-white/15">
+          {list.map((g) => (
+            <li key={g.name} className={`nums grid min-h-13 grid-cols-[1fr_auto_5.5rem] items-center gap-x-3 text-[15px] ${g.me ? "arrive -mx-3 px-3" : ""}`}>
+              <span className="font-medium">{g.name}<span className="font-normal text-[#d9c3d1]">{" × "}{g.n}</span></span>
+              <span className="text-sm text-[#d9c3d1]">{g.by}</span>
+              <span className="flex items-center justify-end gap-1.5"><IconCheck className="size-4 text-[#a9dcb0]" /><span className="sr-only">{c.isPaid}</span>{baht(g.n * act.price)}</span>
+            </li>
+          ))}
+        </ul>
+        <div className="mt-auto pt-8">
+          <p className="flex items-baseline justify-between gap-4">
+            <span>{fill(c.dayTotal, { day: dayName })}</span>
+            <span className="nums text-3xl font-semibold tracking-[-0.02em]">{baht(taken(day) * act.price)}</span>
+          </p>
+          <p className="mt-3 min-h-[2.6rem] text-sm text-[#d9c3d1]">{paidHere && fill(c.fee, { rate, fee: baht(mine.n * act.price * rate / 100) })}</p>
         </div>
       </section>
     </div>

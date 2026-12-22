@@ -1,3 +1,4 @@
+import { brandStyle } from "@/components/site/brand";
 import { BackLink } from "@/components/ui/back-link";
 import { AD_PARAM, AD_WINDOW_DAYS, GROWTH_RATE, PLANS, PRO_BREAK_EVEN_THB, planLabel, type PlanId } from "@/config/pricing";
 import Link from "next/link";
@@ -51,7 +52,7 @@ export default async function OperatorPage({ params, searchParams }: { params: P
   const typeLabel = Object.fromEntries(DOC_TYPES);
 
   return (
-    <div className="max-w-4xl space-y-6" style={{ ["--brand" as string]: o.brand_color }}>
+    <div className="max-w-4xl space-y-6" style={brandStyle(o.brand_color)}>
       <div>
         {m.isAdmin && <BackLink href="/manage/operators">Operators</BackLink>}
         <PageHeader title={m.isAdmin ? o.name : tr("Settings & payments")} description={m.isAdmin ? `/${o.slug}` : o.name}>
@@ -65,7 +66,7 @@ export default async function OperatorPage({ params, searchParams }: { params: P
       <section className="card p-6">
         <h2 className="mb-1 text-xl">{tr("Your booking link")}</h2>
         <p className="mb-3 text-sm text-ink-500">{tr("Share this on Facebook, Google Maps, LINE or your own website.")}</p>
-        <p className="rounded-lg bg-mango px-4 py-3 nums text-sm break-all">{pageUrl}</p>
+        <p className="rounded-lg bg-mist px-4 py-3 nums text-sm break-all">{pageUrl}</p>
       </section>
 
       <section className="card p-6">

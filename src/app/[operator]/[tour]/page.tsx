@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { BookingWidget } from "@/components/site/booking-widget";
+import { CheckDates } from "@/components/site/check-dates";
 import { Gallery } from "@/components/site/gallery";
 import { StorageImage } from "@/components/site/tour-image";
 import { BackLink } from "@/components/ui/back-link";
@@ -45,13 +46,13 @@ export default async function TourPage({ params }: { params: Params }) {
   const allDays = tour.operating_days.length === 7;
 
   return (
-    <div className="container-page py-8 sm:py-12">
+    <div className="container-page pt-6 pb-24 sm:pt-10">
       <TrackEvent event="ViewContent" params={{ content_ids: [tour.id], content_name: tour.title, content_type: "product", value: Number(tour.price_thb), currency: "THB" }} />
       <nav className="mb-6"><BackLink href={`/${op.slug}`}>All tours</BackLink></nav>
-      <div className="grid gap-x-16 gap-y-10 lg:grid-cols-[1.6fr_1fr]">
-        <div className="min-w-0 space-y-10">
+      <div className="grid gap-x-16 gap-y-10 lg:grid-cols-[1.75fr_1fr]">
+        <div className="min-w-0 space-y-10 md:space-y-12">
           <div>
-            <h1 className="text-4xl sm:text-5xl">{tour.title}</h1>
+            <h1 className="text-[2.4rem] sm:text-5xl lg:text-[3.4rem]">{tour.title}</h1>
             {tour.summary && <p className="mt-4 max-w-[60ch] text-lg text-ink-700">{tour.summary}</p>}
             <div className="mt-5 flex flex-wrap gap-x-6 gap-y-2 text-ink-700">
               {tour.duration_text && <span className="inline-flex items-center gap-2"><IconClock className="size-[18px] shrink-0 text-brand" /> {tour.duration_text}</span>}
@@ -61,10 +62,10 @@ export default async function TourPage({ params }: { params: Params }) {
             </div>
           </div>
 
-          {images.length > 0 ? <Gallery images={images} /> : <StorageImage path={null} alt={tour.title} className="aspect-[16/10] rounded-2xl" />}
+          {images.length > 0 ? <Gallery images={images} /> : <StorageImage path={null} alt={tour.title} className="aspect-[16/10] rounded-md" />}
 
           {/* Booking widget sits here on mobile */}
-          <div className="lg:hidden">
+          <div id="dates" className="scroll-mt-20 lg:hidden">
             {pausedBox ?? (
               <BookingWidget tourId={tour.id} bookUrl={`/${op.slug}/${tour.slug}/book`} today={today} initial={initial}
               price={Number(tour.price_thb)} childPrice={tour.child_price_thb != null ? Number(tour.child_price_thb) : null}
@@ -74,7 +75,7 @@ export default async function TourPage({ params }: { params: Params }) {
 
           {tour.description && (
             <section>
-              <h2 className="display mb-3 text-2xl">About this tour</h2>
+              <h2 className="display mb-4 text-[1.75rem] md:text-4xl">About this tour</h2>
               <div className="max-w-[68ch] space-y-3 leading-relaxed text-ink-700">{lines(tour.description).map((l, i) => <p key={i}>{l}</p>)}</div>
             </section>
           )}
@@ -89,13 +90,13 @@ export default async function TourPage({ params }: { params: Params }) {
             {tour.not_included && (
               <section>
                 <h3 className="mb-3 text-lg">Not included</h3>
-                <ul className="space-y-2 text-ink-700">{lines(tour.not_included).map((l) => <li key={l} className="border-l-2 border-ink-300 pl-3">{l}</li>)}</ul>
+                <ul className="space-y-2 text-ink-700">{lines(tour.not_included).map((l) => <li key={l}>{l}</li>)}</ul>
               </section>
             )}
             {tour.what_to_bring && (
               <section>
                 <h3 className="mb-3 text-lg">What to bring</h3>
-                <ul className="space-y-2 text-ink-700">{lines(tour.what_to_bring).map((l) => <li key={l} className="border-l-2 border-ink-300 pl-3">{l}</li>)}</ul>
+                <ul className="space-y-2 text-ink-700">{lines(tour.what_to_bring).map((l) => <li key={l}>{l}</li>)}</ul>
               </section>
             )}
             <section className="text-ink-700">
@@ -108,7 +109,7 @@ export default async function TourPage({ params }: { params: Params }) {
         </div>
 
         <aside className="hidden lg:block">
-          <div className="sticky top-24">
+          <div className="sticky top-[104px]">
             {pausedBox ?? (
               <BookingWidget tourId={tour.id} bookUrl={`/${op.slug}/${tour.slug}/book`} today={today} initial={initial}
               price={Number(tour.price_thb)} childPrice={tour.child_price_thb != null ? Number(tour.child_price_thb) : null}
@@ -117,6 +118,7 @@ export default async function TourPage({ params }: { params: Params }) {
           </div>
         </aside>
       </div>
+      {!paused && <CheckDates price={formatTHB(tour.price_thb)} target="dates" />}
     </div>
   );
 }

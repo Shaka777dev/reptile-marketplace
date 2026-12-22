@@ -49,7 +49,7 @@ export function BookForm(props: {
       </div>
 
       <fieldset className="space-y-3">
-        <legend className="mb-3 text-xl font-semibold text-ink-950">How would you like to pay?</legend>
+        <legend className="display mb-4 text-2xl text-ink-950">How would you like to pay?</legend>
         {props.card && (
           <label className={`flex cursor-pointer items-start gap-3 rounded-md border p-4 ${method === "card" ? "border-brand bg-brand-soft ring-1 ring-brand" : "border-ink-300 hover:border-ink-500"}`}>
             <input type="radio" name="method" value="card" checked={method === "card"} onChange={() => setMethod("card")} className="mt-1" style={{ accentColor: "var(--brand)" }} />
@@ -76,7 +76,7 @@ export function BookForm(props: {
       </label>
 
       <FormMessage state={state} />
-      <SubmitButton className="btn btn-primary w-full py-3.5 text-base" pendingText={method === "card" ? "Opening secure payment…" : "Reserving…"}>
+      <SubmitButton className="btn btn-primary btn-lg w-full" pendingText={method === "card" ? "Opening secure payment…" : "Reserving…"}>
         {method === "card" ? `Pay ${props.total}` : "Reserve and get QR code"}
       </SubmitButton>
       <p className="flex items-start gap-2 text-[15px] text-ink-500"><IconLock className="mt-1 size-4 shrink-0" />

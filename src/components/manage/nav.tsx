@@ -10,9 +10,9 @@ export function ManageNav({ items }: { items: { href: string; label: string; bad
         const active = i.href === "/manage" ? path === "/manage" : path.startsWith(i.href);
         return (
           <Link key={i.href} href={i.href} aria-current={active ? "page" : undefined}
-            className={`flex shrink-0 items-center justify-between gap-3 rounded-md px-3 py-2.5 text-[15px] ${active ? "bg-marigold font-semibold text-ink-950" : "text-ink-700 hover:bg-white hover:text-ink-950"}`}>
+            className={`flex shrink-0 items-center justify-between gap-3 rounded-md px-3 py-2.5 text-[15px] ${active ? "bg-plum font-semibold text-white" : "text-ink-700 hover:bg-ink-100 hover:text-ink-950"}`}>
             {i.label}
-            {i.badge ? <span className="nums min-w-6 rounded bg-hibiscus px-1.5 text-center text-sm font-semibold text-white">{i.badge}</span> : null}
+            {i.badge ? <span className="nums min-w-6 rounded bg-saffron px-1.5 text-center text-sm font-semibold text-ink-950">{i.badge}</span> : null}
           </Link>
         );
       })}

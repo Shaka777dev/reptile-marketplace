@@ -25,7 +25,7 @@ export default async function ApplicationsPage({ searchParams }: { searchParams:
       <div className="flex flex-wrap gap-2 text-sm">
         {Object.entries(label).map(([v, l]) => (
           <Link key={v} href={`/manage/applications?status=${v}`}
-            className={`rounded-md px-3 py-2 ${status === v ? "bg-marigold font-semibold text-ink-950" : "text-ink-700 hover:bg-ink-100"}`}>{l}</Link>
+            className={`rounded-md px-3 py-2 ${status === v ? "bg-plum font-semibold text-white" : "text-ink-700 hover:bg-ink-100"}`}>{l}</Link>
         ))}
       </div>
       {rows.length === 0 ? (

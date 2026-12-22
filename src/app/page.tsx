@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { HomePage } from "@/components/home/home-page";
+import { brandStyle } from "@/components/site/brand";
 import { OperatorLogo } from "@/components/site/operator-logo";
 import { PLANS } from "@/config/pricing";
 import { siteConfig, whatsappLink } from "@/config/site";
@@ -15,7 +16,7 @@ export default async function Home() {
       operators={operators.length > 0 ? (
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {operators.map((o) => (
-            <Link key={o.id} href={`/${o.slug}`} style={{ ["--brand" as string]: o.brand_color }} className="card flex items-center gap-4 p-4">
+            <Link key={o.id} href={`/${o.slug}`} style={brandStyle(o.brand_color)} className="card flex items-center gap-4 p-5 transition-colors duration-200 hover:border-ink-500">
               <OperatorLogo operator={o} size={48} />
               <div><p className="truncate font-medium">{o.name}</p><p className="truncate text-sm text-ink-500">{o.location}</p></div>
             </Link>

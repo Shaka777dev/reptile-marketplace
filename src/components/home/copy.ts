@@ -3,7 +3,7 @@ import type { Lang } from "@/lib/i18n";
 
 type Pair = [string, string];
 type Act = { tab: string; h1: string; tour: string; price: number };
-type Words = "each" | "sees" | "opSees" | "list" | "places" | "dayTotal" | "you" | "isPaid" | "booked" | "chatEnd" | "viaStripe" | "viaQr" | "photoNote" | "pricing" | "login" | "apply" | "wa" | "other" | "sub" | "free" | "try" | "day" | "left" | "full" | "guests" | "less" | "more" | "pay" | "fee" | "fullMsg" | "again"
+type Words = "tryIt" | "applyNow" | "each" | "sees" | "opSees" | "list" | "places" | "dayTotal" | "you" | "isPaid" | "booked" | "chatEnd" | "viaStripe" | "viaQr" | "photoNote" | "pricing" | "login" | "apply" | "wa" | "other" | "sub" | "free" | "try" | "day" | "left" | "full" | "guests" | "less" | "more" | "pay" | "fee" | "fullMsg" | "again"
   | "chatH" | "chatP" | "now" | "withUs" | "times" | "got" | "gotNote" | "stepH" | "payH" | "payP" | "priceH" | "sales" | "starter" | "pro" | "sDetail" | "pDetail" | "best" | "zero" | "more2" | "ops" | "formH" | "formP" | "terms" | "privacy" | "opTerms" | "home" | "contact" | "cookies";
 export type Copy = Record<Words, string> & {
   acts: Record<Scene, Act>; days: string[]; chat: [string, string, 0 | 1][]; rows: Pair[]; steps: Pair[];
@@ -13,11 +13,11 @@ export type Copy = Record<Words, string> & {
 /** Homepage words, English and Thai side by side. Have a native speaker review the Thai before changing it. */
 export const COPY: Record<Lang, Copy> = {
     en: {
-        each: "{price} per person", sees: "What your customer sees", opSees: "What you see", list: "Guest list, {day}", places: "{n} of 12 places taken", dayTotal: "Paid for {day}", you: "You, just now", isPaid: "Paid",
+        tryIt: "Try a booking", applyNow: "Apply online", each: "{price} per person", sees: "What your customer sees", opSees: "What you see", list: "Guest list, {day}", places: "{n} of 12 places taken", dayTotal: "Paid for {day}", you: "You, just now", isPaid: "Paid",
         booked: "Booked for {day}, {n} guests. The confirmation goes out by email.", chatEnd: "2 hours 46 minutes, and no booking.", viaStripe: "Through your own Stripe account", viaQr: "Straight to your bank account, by QR code",
         photoNote: "Example tour, price and photo. No real payment.",
         pricing: "Pricing", login: "Operator login", apply: "Get your booking page", wa: "WhatsApp us",
-        other: "Other", acts: {
+        other: "Something else? Ask us", acts: {
             island: { tab: "Islands", h1: "Every seat paid before the boat leaves", tour: "Krabi islands by longtail boat", price: 2500 },
             temple: { tab: "Temples", h1: "Every traveller paid before the temple opens", tour: "Bangkok temples by river", price: 1900 },
             elephants: { tab: "Elephants", h1: "Every visitor paid before feeding time", tour: "Elephant day visit", price: 2200 },
@@ -53,11 +53,11 @@ export const COPY: Record<Lang, Copy> = {
         terms: "Booking terms", privacy: "Privacy", opTerms: "Operator terms", home: "Home", contact: "Contact", cookies: "Cookie settings",
     },
     th: {
-        each: "คนละ {price}", sees: "หน้าที่ลูกค้าเห็น", opSees: "หน้าที่ร้านเห็น", list: "รายชื่อลูกค้า วัน{day}", places: "จองแล้ว {n} จาก 12 ที่", dayTotal: "รับเงินแล้ว วัน{day}", you: "คุณ เมื่อสักครู่", isPaid: "จ่ายแล้ว",
+        tryIt: "ลองจอง", applyNow: "สมัครออนไลน์", each: "คนละ {price}", sees: "หน้าที่ลูกค้าเห็น", opSees: "หน้าที่ร้านเห็น", list: "รายชื่อลูกค้า วัน{day}", places: "จองแล้ว {n} จาก 12 ที่", dayTotal: "รับเงินแล้ว วัน{day}", you: "คุณ เมื่อสักครู่", isPaid: "จ่ายแล้ว",
         booked: "จองแล้ว วัน{day} {n} คน ระบบส่งอีเมลยืนยันให้ลูกค้า", chatEnd: "2 ชั่วโมง 46 นาที แต่ยังไม่ได้การจอง", viaStripe: "ผ่านบัญชี Stripe ของร้านเอง", viaQr: "เข้าบัญชีธนาคารโดยตรง ด้วย QR",
         photoNote: "ทัวร์ ราคา และรูปเป็นตัวอย่าง ไม่มีการจ่ายเงินจริง",
         pricing: "ราคา", login: "เข้าสู่ระบบ", apply: "สมัครหน้าจองของคุณ", wa: "ทัก WhatsApp",
-        other: "อื่น ๆ", acts: {
+        other: "กิจกรรมอื่น? สอบถามเราได้", acts: {
             island: { tab: "เกาะ", h1: "รับเงินครบทุกที่นั่ง ก่อนเรือออก", tour: "เที่ยวเกาะกระบี่ด้วยเรือหางยาว", price: 2500 },
             temple: { tab: "วัด", h1: "รับเงินครบทุกคน ก่อนวัดเปิด", tour: "เที่ยววัดริมแม่น้ำ กรุงเทพฯ", price: 1900 },
             elephants: { tab: "ช้าง", h1: "รับเงินครบทุกคน ก่อนถึงเวลาป้อนช้าง", tour: "เยี่ยมช้าง เต็มวัน", price: 2200 },

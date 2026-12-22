@@ -2,10 +2,11 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import QRCode from "qrcode";
 import { retryCardPaymentAction } from "@/app/actions/public";
+import { brandStyle } from "@/components/site/brand";
 import { OperatorLogo } from "@/components/site/operator-logo";
 import { PaymentReportForm } from "@/components/site/payment-report-form";
 import { BookingStatusBadge } from "@/components/ui/badge";
-import { IconWhatsApp } from "@/components/ui/icons";
+import { IconCheck, IconWhatsApp } from "@/components/ui/icons";
 import { SubmitButton } from "@/components/ui/submit-button";
 import { siteConfig, whatsappLink } from "@/config/site";
 import { formatDateTime, formatDay, formatMoney, formatTHB, guestsLabel, lines } from "@/lib/format";
@@ -59,22 +60,24 @@ export default async function BookingPage({ params, searchParams }: Props) {
   }
 
   return (
-    <div style={{ ["--brand" as string]: op.brand_color }} className="min-h-dvh">
+    <div style={brandStyle(op.brand_color)} className="min-h-dvh">
       {confirmed && <TrackEvent event="Purchase" once={b.reference} params={{ value: Number(b.total_thb), currency: "THB", content_name: b.tour_title, content_ids: [b.reference] }} />}
       <header className="border-b border-ink-100 bg-white">
-        <div className="container-page flex h-16 items-center gap-3">
+        <div className="container-page flex h-16 md:h-[72px] items-center gap-3">
           <Link href={`/${op.slug}`} className="flex items-center gap-3"><OperatorLogo operator={op} size={34} /><span className="text-lg font-semibold tracking-[-0.015em] text-ink-950">{op.name}</span></Link>
         </div>
       </header>
 
-      <main className="container-page max-w-3xl space-y-8 pt-8 pb-12">
-        {confirmed && (
-          <div className="yam relative -mx-5 -mt-8 overflow-hidden bg-marigold px-5 pt-28 pb-10 text-ink-950 sm:mx-0 sm:mt-0 sm:rounded-2xl sm:px-10 md:pt-40">
-            <div className="garland" />
-            <h1 className="text-5xl">You&apos;re booked</h1>
-            <p className="mt-4 text-lg">We sent the confirmation to {b.customer_email}. Keep this page: it shows your booking reference.</p>
+      {confirmed && (
+        <div className="bg-paid text-white">
+          <div className="container-page max-w-3xl py-12 md:py-16">
+            <h1 className="flex items-center gap-3 text-[2.25rem] text-white md:gap-4 md:text-6xl"><IconCheck className="size-8 shrink-0 md:size-12" />You&apos;re booked</h1>
+            <p className="mt-4 max-w-[52ch] text-lg">We sent the confirmation to {b.customer_email}. Keep this page: it shows your booking reference.</p>
           </div>
-        )}
+        </div>
+      )}
+
+      <main className="container-page max-w-3xl space-y-8 pt-8 pb-16 md:pt-12">
         {b.status === "pending_payment" && b.payment_method === "card" && (
           <div className="note note-wait p-6">
             <p className="text-lg font-semibold">{sp.paid ? "Checking your payment…" : sp.checkout_error ? "We couldn't open the payment page." : "Your places are held. Payment is not completed yet."}</p>
@@ -91,7 +94,7 @@ export default async function BookingPage({ params, searchParams }: Props) {
         {b.status === "expired" && <div className="note p-6">The payment window for this booking has closed and the spots were released. <Link href={`/${op.slug}${b.tour ? `/${b.tour.slug}` : ""}`} className="link">Book again</Link>.</div>}
         {(b.status === "cancelled" || b.status === "refunded") && <div className="note p-6">This booking was {b.status}. Contact {op.name} if you have questions.</div>}
 
-        <section className="card p-6">
+        <section className="card p-5 sm:p-8">
           <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
             <div>
               <p className="text-ink-500">Booking reference</p>
@@ -121,12 +124,12 @@ export default async function BookingPage({ params, searchParams }: Props) {
         </section>
 
         {b.promptpay && (b.status === "pending_payment" || b.status === "payment_reported") && (
-          <section className="card space-y-6 p-6">
-            <h2 className="text-2xl">Pay by PromptPay</h2>
+          <section className="card space-y-6 p-5 sm:p-8">
+            <h2 className="display text-2xl">Pay by PromptPay</h2>
             {b.status === "pending_payment" ? (
               <>
                 {qrSvg && (
-                  <div className="mx-auto w-full max-w-[280px] rounded-lg border border-ink-300 bg-white p-4">
+                  <div className="mx-auto w-full max-w-[280px] rounded-md border border-ink-300 bg-white p-4">
                     <div className="[&>svg]:h-auto [&>svg]:w-full" dangerouslySetInnerHTML={{ __html: qrSvg }} />
                     <p className="nums mt-2 text-center text-lg font-semibold text-ink-950">{formatTHB(b.total_thb)}</p>
                   </div>

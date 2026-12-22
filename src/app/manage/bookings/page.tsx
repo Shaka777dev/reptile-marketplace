@@ -68,7 +68,7 @@ export default async function BookingsPage({ searchParams }: { searchParams: SP 
               <tr key={b.id}>
                 <td className="whitespace-nowrap font-medium">{formatDay(b.tour_date)}</td>
                 <td className="min-w-60">
-                  <Link href={`/manage/bookings/${b.id}`} className="nums text-hibiscus hover:underline">{b.reference}</Link>
+                  <Link href={`/manage/bookings/${b.id}`} className="nums text-orchid hover:underline">{b.reference}</Link>
                   <div className="text-sm text-ink-500">{b.tour_title}{m.isAdmin && b.operator ? `, ${b.operator.name}` : ""}</div>
                   <div className="text-sm text-ink-500">{tr("Booked")} {formatDateTime(b.created_at)}</div>
                 </td>

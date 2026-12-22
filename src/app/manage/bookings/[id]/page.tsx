@@ -63,11 +63,11 @@ export default async function BookingDetail({ params }: { params: Promise<{ id: 
         <section className="card space-y-2 p-6 text-sm">
           <h2 className="mb-2 text-lg">{tr("Lead guest")}</h2>
           <p className="text-base font-medium">{b.customer_name}</p>
-          <p><a className="text-hibiscus" href={`mailto:${b.customer_email}`}>{b.customer_email}</a></p>
-          {b.customer_phone && <p><a className="text-hibiscus" href={`tel:${b.customer_phone}`}>{b.customer_phone}</a>{phoneDigits && <>, <a className="text-hibiscus" href={`https://wa.me/${phoneDigits}`} target="_blank" rel="noopener noreferrer">WhatsApp</a></>}</p>}
+          <p><a className="text-orchid" href={`mailto:${b.customer_email}`}>{b.customer_email}</a></p>
+          {b.customer_phone && <p><a className="text-orchid" href={`tel:${b.customer_phone}`}>{b.customer_phone}</a>{phoneDigits && <>, <a className="text-orchid" href={`https://wa.me/${phoneDigits}`} target="_blank" rel="noopener noreferrer">WhatsApp</a></>}</p>}
           {b.customer_country && <p><span className="text-ink-500">{tr("Country")}:</span> {b.customer_country}</p>}
           {b.pickup_location && <p><span className="text-ink-500">{tr("Pickup")}:</span> {b.pickup_location}</p>}
-          {b.customer_notes && <p className="whitespace-pre-line rounded-lg bg-mango p-3">{b.customer_notes}</p>}
+          {b.customer_notes && <p className="whitespace-pre-line rounded-lg bg-mist p-3">{b.customer_notes}</p>}
         </section>
       </div>
 
@@ -100,7 +100,7 @@ export default async function BookingDetail({ params }: { params: Promise<{ id: 
         )}
 
         {awaiting && (
-          <div className="mt-6 rounded-lg border border-ink-300 bg-mango p-5">
+          <div className="mt-6 rounded-lg border border-ink-300 bg-mist p-5">
             <h3 className="mb-1 font-sans font-semibold">{tr("Confirm payment received")}</h3>
             <p className="mb-4 text-sm text-ink-700">{tr("Only confirm after you've seen the money in your account. A screenshot alone isn't proof.")}</p>
             <ActionForm action={confirmManualPaymentAction.bind(null, b.id)} submitLabel={tr("Confirm payment")} pendingText={tr("Confirming…")}

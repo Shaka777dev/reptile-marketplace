@@ -38,12 +38,12 @@ export default async function BookPage({ params, searchParams }: Props) {
     : null;
 
   return (
-    <div className="container-page max-w-5xl py-8 sm:py-12">
+    <div className="container-page max-w-[1120px] pt-6 pb-24 sm:pt-10">
       <BackLink href={`/${op.slug}/${tour.slug}`}>Change date or guests</BackLink>
       {!problem && <TrackEvent event="InitiateCheckout" params={{ content_ids: [tour.id], content_name: tour.title, value: total, currency: "THB", num_items: guests }} />}
-      <h1 className="mt-4 mb-10 text-4xl">Complete your booking</h1>
+      <h1 className="mt-4 mb-10 text-[2.4rem] md:text-5xl">Complete your booking</h1>
       <div className="grid gap-x-16 gap-y-10 md:grid-cols-[1.35fr_1fr]">
-        <aside className="h-fit space-y-4 md:sticky md:top-24 md:order-2">
+        <aside className="h-fit space-y-4 md:sticky md:top-[104px] md:order-2">
           <div className="card overflow-hidden">
             <StorageImage path={tour.images[0]?.storage_path} alt={tour.title} className="hidden aspect-[16/9] md:block" />
             <div className="space-y-1.5 p-5 text-[15px]">

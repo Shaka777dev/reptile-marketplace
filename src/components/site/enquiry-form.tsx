@@ -36,7 +36,7 @@ export function EnquiryForm({ operatorId, labels = EN }: { operatorId?: string; 
         <textarea className="input min-h-36" id="e-message" name="message" required maxLength={4000} />
       </div>
       <FormMessage state={state} />
-      <SubmitButton className="btn btn-primary w-full py-3.5 text-base" pendingText={labels.sending}>{labels.send}</SubmitButton>
+      <SubmitButton className="btn btn-primary btn-lg w-full" pendingText={labels.sending}>{labels.send}</SubmitButton>
     </form>
   );
 }

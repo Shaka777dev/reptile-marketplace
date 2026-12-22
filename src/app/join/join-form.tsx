@@ -56,7 +56,7 @@ export function JoinForm({ token, lang = "en" }: { token: string; lang?: Lang })
           <p className="label">{tr("What do you offer?")}</p>
           <div className="grid gap-2 sm:grid-cols-2">
             {ACTIVITIES.map(([k, label]) => (
-              <label key={k} className="flex min-h-11 items-center gap-3 cursor-pointer rounded-md border border-ink-300 px-3 py-2 text-[15px] hover:border-ink-500 has-checked:border-ink-950 has-checked:bg-marigold"><input type="checkbox" className="checkbox" name="activities" value={k} /> {tr(label)}</label>
+              <label key={k} className="flex min-h-11 items-center gap-3 cursor-pointer rounded-md border border-ink-300 px-3 py-2 text-[15px] hover:border-ink-500 has-checked:border-ink-950 has-checked:bg-orchid-soft"><input type="checkbox" className="checkbox" name="activities" value={k} /> {tr(label)}</label>
             ))}
           </div>
         </div>
@@ -122,7 +122,7 @@ export function JoinForm({ token, lang = "en" }: { token: string; lang?: Lang })
       </label>
 
       <FormMessage state={state} />
-      <SubmitButton className="btn btn-primary w-full py-3.5 text-base" pendingText={tr("Sending…")}>{tr("Send application")}</SubmitButton>
+      <SubmitButton className="btn btn-primary btn-lg w-full" pendingText={tr("Sending…")}>{tr("Send application")}</SubmitButton>
     </form>
   );
 }

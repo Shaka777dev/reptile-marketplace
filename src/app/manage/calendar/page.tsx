@@ -88,7 +88,7 @@ export default async function CalendarPage({ searchParams }: { searchParams: SP 
             const bl = blocksByDay.get(day) ?? [];
             const allClosed = bl.some((b) => !b.tour_id);
             return (
-              <div key={day} className={`min-h-24 rounded border p-1.5 text-left text-[13px] ${allClosed ? "border-red-200 bg-red-50" : day === today ? "border-ink-950" : "border-ink-100"} ${day < today && !allClosed ? "bg-mango text-ink-500" : ""}`}>
+              <div key={day} className={`min-h-24 rounded border p-1.5 text-left text-[13px] ${allClosed ? "border-red-200 bg-red-50" : day === today ? "border-ink-950" : "border-ink-100"} ${day < today && !allClosed ? "bg-mist text-ink-500" : ""}`}>
                 <Link href={`/manage/bookings?from=${day}&to=${day}${m.isAdmin ? `&operator=${operatorId}` : ""}`} className="font-semibold hover:underline">{Number(day.slice(8))}</Link>
                 {rows.map((r) => <p key={r.tour_id ?? r.tour_title} className="mt-1 truncate rounded-sm bg-paid-soft px-1 text-[#12502c]" title={r.tour_title}><strong className="font-semibold">{r.guests}</strong> {r.tour_title}</p>)}
                 {bl.map((b) => (

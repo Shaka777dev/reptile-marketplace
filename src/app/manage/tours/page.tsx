@@ -29,12 +29,12 @@ export default async function ToursPage({ searchParams }: { searchParams: Promis
             {rows.length === 0 && <tr><td colSpan={6} className="py-8 text-center text-ink-500">{tr("No tours yet.")}</td></tr>}
             {rows.map((t) => (
               <tr key={t.id}>
-                <td><Link href={`/manage/tours/${t.id}`} className="font-medium hover:text-hibiscus">{t.title}</Link><div className="text-sm text-ink-500">{tr(t.images.length === 1 ? "{n} photo" : "{n} photos", { n: t.images.length })}</div></td>
+                <td><Link href={`/manage/tours/${t.id}`} className="font-medium hover:text-orchid">{t.title}</Link><div className="text-sm text-ink-500">{tr(t.images.length === 1 ? "{n} photo" : "{n} photos", { n: t.images.length })}</div></td>
                 {m.isAdmin && <td className="text-ink-700">{t.operator?.name}</td>}
                 <td>{formatTHB(t.price_thb)}</td>
                 <td>{t.daily_capacity}</td>
                 <td><TourStatusBadge status={t.status} lang={lang} /></td>
-                <td>{t.status === "active" && t.operator && <Link href={`/${t.operator.slug}/${t.slug}`} target="_blank" className="text-sm text-hibiscus">{tr("View")}</Link>}</td>
+                <td>{t.status === "active" && t.operator && <Link href={`/${t.operator.slug}/${t.slug}`} target="_blank" className="text-sm text-orchid">{tr("View")}</Link>}</td>
               </tr>
             ))}
           </tbody>

@@ -9,7 +9,7 @@ import { getTranslator } from "@/lib/lang";
 import { LangSwitch } from "@/components/ui/lang-switch";
 import { createClient } from "@/lib/supabase/server";
 
-export const metadata: Metadata = { title: `Dashboard, ${siteConfig.name}`, robots: { index: false, follow: false } };
+export const metadata: Metadata = { title: `Dashboard · ${siteConfig.name}`, robots: { index: false, follow: false } };
 export const dynamic = "force-dynamic";
 
 export default async function ManageLayout({ children }: { children: React.ReactNode }) {
@@ -47,7 +47,7 @@ export default async function ManageLayout({ children }: { children: React.React
 
   return (
     <div className="min-h-dvh lg:grid lg:grid-cols-[240px_1fr]">
-      <aside className="yam border-b border-ink-100 bg-mango p-4 [--yam:.028] lg:sticky lg:top-0 lg:h-dvh lg:overflow-y-auto lg:border-r lg:border-b-0 lg:p-5">
+      <aside className="border-b border-ink-100 bg-mist p-4 lg:sticky lg:top-0 lg:h-dvh lg:overflow-y-auto lg:border-r lg:border-b-0 lg:p-5">
         <div className="mb-4 lg:mb-8">
           <p className="text-lg font-semibold leading-tight tracking-[-0.015em] text-ink-950">{op?.name ?? siteConfig.name}</p>
           <p className="mt-1 text-[15px] text-ink-500">{m.isAdmin ? "Administrator" : tr("Operator dashboard")}</p>

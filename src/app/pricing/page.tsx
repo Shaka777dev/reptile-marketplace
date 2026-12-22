@@ -8,7 +8,7 @@ import { siteConfig, whatsappLink } from "@/config/site";
 import { getTranslator } from "@/lib/lang";
 
 export const metadata: Metadata = {
-  title: `Pricing, ${siteConfig.name}`,
+  title: `Pricing · ${siteConfig.name}`,
   description: `Free to start: no monthly fee, ${PLANS.starter.rate}% per paid booking. Online booking and payments for tour operators in Thailand.`,
 };
 
@@ -28,7 +28,7 @@ function Points({ items }: { items: string[] }) {
     </ul>
   );
 }
-const BIG = "display text-7xl leading-none text-hibiscus md:text-8xl";
+const BIG = "display text-7xl leading-none text-ink-950 md:text-[6.5rem]";
 
 export default async function PricingPage() {
     const { lang, tr } = await getTranslator();
@@ -42,44 +42,44 @@ export default async function PricingPage() {
         [tr("What do I need to join?"), tr("A valid tourism licence and insurance for your activities in Thailand.")],
     ];
     return (
-      <PageShell name={siteConfig.name} lang={lang} title={tr("Pay when you get paid.")} ground="bg-lotus" lead={tr("No setup fee and no contract. Start free, then pay {rate}% only when a customer has paid you.", { rate: PLANS.starter.rate })}>
-        <section className="container-page grid gap-6 py-14 md:grid-cols-2 md:gap-8 md:py-24">
-          <div className="rounded-2xl bg-mango p-6 sm:p-10">
+      <PageShell name={siteConfig.name} lang={lang} title={tr("Pay when you get paid.")} lead={tr("No setup fee and no contract. Start free, then pay {rate}% only when a customer has paid you.", { rate: PLANS.starter.rate })}>
+        <section className="container-page grid py-6 md:grid-cols-2 md:py-24">
+          <div className="border-b border-ink-300 py-10 md:border-r md:border-b-0 md:py-2 md:pr-14 lg:pr-20">
             <h2 className="display text-3xl">{PLANS.starter.name}</h2>
             <p className="mt-1 text-ink-700">{tr(PLANS.starter.blurb)}</p>
             <p className="mt-8 flex flex-wrap items-end gap-x-4 gap-y-2">
               <span className={BIG}>{PLANS.starter.rate}%</span>{" "}
-              <span className="text-lg leading-snug">{tr("per paid booking")}<br />{tr("฿0 a month")}</span>
+              <span className="pb-1 text-lg leading-snug">{tr("per paid booking")}<br />{tr("฿0 a month")}</span>
             </p>
             <Points items={included.map((t) => tr(t))} />
           </div>
-          <div className="rounded-2xl bg-[#eef6d3] p-6 sm:p-10">
+          <div className="py-10 md:py-2 md:pl-14 lg:pl-20">
             <h2 className="display text-3xl">{PLANS.pro.name}</h2>
             <p className="mt-1 text-ink-700">{tr(PLANS.pro.blurb)}</p>
             <p className="mt-8 flex flex-wrap items-end gap-x-4 gap-y-2">
               <span className={BIG}>{PLANS.pro.rate}%</span>{" "}
-              <span className="text-lg leading-snug">{tr("per paid booking")}<br />{tr("+ {fee} a month", { fee: thb(PLANS.pro.monthlyFee) })}</span>
+              <span className="pb-1 text-lg leading-snug">{tr("per paid booking")}<br />{tr("+ {fee} a month", { fee: thb(PLANS.pro.monthlyFee) })}</span>
             </p>
             <Points items={[tr("Everything in Starter"), tr("Priority support on WhatsApp and LINE"), tr("Cheaper than Starter once you sell more than about {amount} a month online", { amount: thb(PRO_BREAK_EVEN_THB) })]} />
           </div>
         </section>
         <CostSlider lang={lang} starter={PLANS.starter} pro={PLANS.pro} />
-        <section className="yam bg-papaya text-ink-950"><div className="container-page grid gap-x-16 gap-y-6 py-16 md:grid-cols-2 md:py-24">
+        <section className="bg-plum text-white"><div className="container-page grid gap-x-20 gap-y-8 py-16 md:grid-cols-2 md:py-28">
           <div>
-            <h2 className="display text-[2rem] md:text-[2.75rem]">{tr("Growth")} <span className="font-sans text-lg">({tr("Add-on")})</span></h2>
+            <h2 className="display text-[2rem] text-white md:text-[2.9rem]">{tr("Growth")} <span className="font-sans text-lg">({tr("Add-on")})</span></h2>
             <p className="mt-4 max-w-[44ch] text-lg">{tr("We advertise your tours to tourists on Facebook and Google.")} {tr("We pay for the ads")}.</p>
           </div>
           <div>
             <p className="flex flex-wrap items-end gap-x-4 gap-y-2">
-              <span className={`${BIG} !text-ink-950`}>{GROWTH_RATE}%</span>{" "}
-              <span className="max-w-[16ch] text-lg leading-snug">{tr("only on bookings our ads bring you")}</span>
+              <span className={`${BIG} !text-saffron`}>{GROWTH_RATE}%</span>{" "}
+              <span className="max-w-[18ch] pb-1 text-lg leading-snug">{tr("only on bookings our ads bring you")}</span>
             </p>
             <Points items={["No cost unless a customer from our ads books and pays", "Every booking from our ads is marked in your dashboard", "Your other bookings stay at your plan rate"].map((t) => tr(t))} />
           </div>
         </div></section>
         <section>
-          <div className="container-page py-16 md:py-24">
-            <h2 className="display text-[2rem] md:text-[2.75rem]">{tr("Questions")}</h2>
+          <div className="container-page py-16 md:py-28">
+            <h2 className="display text-[2rem] md:text-[2.9rem]">{tr("Questions")}</h2>
             <dl className="mt-10 grid gap-x-16 gap-y-10 md:grid-cols-2">
               {questions.map(([q, a]) => (
                 <div key={q}>
@@ -93,8 +93,8 @@ export default async function PricingPage() {
               {tr("Full details in our")}{" "}<Link href="/legal/operator-terms" className="link">{tr("operator terms")}</Link>.
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
-              <Link href="/join" className="btn btn-primary px-6 py-3.5 text-base">{tr("Get your booking page")}</Link>
-              {wa && <a href={wa} target="_blank" rel="noopener noreferrer" className="btn btn-secondary px-6 py-3.5 text-base">{tr("WhatsApp us")}</a>}
+              <Link href="/join" className="btn btn-primary btn-lg">{tr("Get your booking page")}</Link>
+              {wa && <a href={wa} target="_blank" rel="noopener noreferrer" className="btn btn-secondary btn-lg">{tr("WhatsApp us")}</a>}
             </div>
           </div>
         </section>

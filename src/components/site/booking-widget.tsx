@@ -62,7 +62,7 @@ export function BookingWidget(props: {
   const canGoBack = month > monthStart(props.today);
 
   return (
-    <div className="rounded-2xl border border-ink-300 bg-white p-5 sm:p-6">
+    <div className="rounded-md border border-ink-300 bg-white p-5 shadow-[0_24px_48px_-36px_rgba(43,15,35,.55)] sm:p-7">
       <p className="mb-4"><span className="nums text-3xl font-semibold tracking-[-0.02em] text-ink-950">{fmtTHB(props.price)}</span> <span className="ml-1 text-ink-700">per adult</span></p>
 
       <div className="mb-2 flex items-center justify-between">
@@ -83,7 +83,7 @@ export function BookingWidget(props: {
           return (
             <button key={iso} type="button" disabled={!ok} onClick={() => setSelected(iso)}
               aria-pressed={isSel} aria-label={`${iso}${ok ? `, ${info.spots_left} spots left` : ", unavailable"}`}
-              className={`nums relative aspect-square rounded-md text-[15px] ${isSel ? "bg-brand font-semibold text-white" : ok ? "bg-brand-soft font-medium text-ink-950 hover:ring-2 hover:ring-brand hover:ring-inset" : "text-ink-300"}`}>
+              className={`nums relative aspect-square rounded-md text-[15px] ${isSel ? "bg-brand font-semibold text-[color:var(--brand-ink)]" : ok ? "bg-brand-soft font-medium text-ink-950 hover:ring-2 hover:ring-brand hover:ring-inset" : "text-ink-300"}`}>
               {Number(iso.slice(8))}
               {low && !isSel && <span className="absolute bottom-1 left-1/2 size-1.5 -translate-x-1/2 rounded-full bg-amber-600" />}
             </button>
@@ -105,7 +105,7 @@ export function BookingWidget(props: {
         <span className="text-ink-700">Total</span>
         <span className="nums text-2xl font-semibold tracking-[-0.02em] text-ink-950">{fmtTHB(total)}</span>
       </div>
-      <button type="button" className="btn btn-primary mt-4 w-full py-3.5 text-base" disabled={!selected || tooMany || tooFew}
+      <button type="button" className="btn btn-primary btn-lg mt-4 w-full" disabled={!selected || tooMany || tooFew}
         onClick={() => router.push(`${props.bookUrl}?date=${selected}&adults=${adults}&children=${children}`)}>
         {selected ? "Continue" : "Choose a date"}
       </button>

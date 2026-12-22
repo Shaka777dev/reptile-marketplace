@@ -4,7 +4,7 @@ import { applicationFileUrlAction, documentUrlAction, evidenceUrlAction } from "
 /** Opens a private file through a short-lived signed URL. */
 export function PrivateLink({ path, kind, label = "Open" }: { path: string; kind: "document" | "evidence"; label?: string }) {
   return (
-    <button type="button" className="ml-2 text-sm text-hibiscus hover:underline"
+    <button type="button" className="ml-2 text-sm text-orchid hover:underline"
       onClick={async () => {
         const win = window.open("", "_blank");
         const url = kind === "evidence" ? await evidenceUrlAction(path) : await documentUrlAction(path);
