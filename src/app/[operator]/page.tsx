@@ -23,7 +23,7 @@ export default async function OperatorHome({ params }: { params: Promise<{ opera
   return (
     <>
       <section className={`relative isolate flex flex-col justify-end ${cover.path ? "min-h-[460px] bg-plum text-white md:min-h-[min(640px,72svh)]" : "bg-brand text-[color:var(--brand-ink)]"}`}>
-        {cover.path && <StorageImage {...cover} alt="" priority sizes="100vw" className="!absolute inset-0 -z-10"><div className="shade-up absolute inset-0" /></StorageImage>}
+        {cover.path && <StorageImage {...cover} alt="" priority sizes="100vw" className="!absolute inset-0 -z-10"><div className="shade-hero absolute inset-0" /></StorageImage>}
         <div className="container-page pt-24 pb-10 md:pt-36 md:pb-14">
           {op.is_demo && <p className="mb-4"><Badge tone="amber">Demo operator, not a real business</Badge></p>}
           <h1 className="max-w-[18ch] text-[2.6rem] text-current sm:text-6xl">{op.name}</h1>
