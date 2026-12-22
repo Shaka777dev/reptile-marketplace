@@ -12,7 +12,7 @@ export const photo = (p: Photo) => `/images/photos/${p}.webp`;
 /** Which part of each photo to keep when it is cropped. */
 export const FOCUS: Record<Photo, string> = {
   island: "60% 60%", boat: "50% 70%", temple: "50% 40%", elephants: "76% 60%", market: "45% 70%", trek: "62% 50%",
-  show: "28% 45%", cooking: "50% 50%", raft: "60% 100%", zip: "46% 62%", atv: "57% 62%", dive: "50% 70%",
+  show: "4% 60%", cooking: "50% 50%", raft: "60% 100%", zip: "46% 62%", atv: "57% 62%", dive: "50% 70%",
 };
 
 /** What each photo shows, for people who can't see it. */
