@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { generateInvoicesAction } from "@/app/actions/manage";
-import { PageHeader, Stat } from "@/components/manage/ui";
+import { PageHeader, Stat, Stats } from "@/components/manage/ui";
 import { ActionForm } from "@/components/ui/action-form";
 import { InvoiceStatusBadge } from "@/components/ui/badge";
 import { PAUSE_AFTER_DAYS } from "@/config/pricing";
@@ -42,12 +42,12 @@ export default async function InvoicesPage({ searchParams }: { searchParams: Pro
           : tr("Your monthly bill from BeyondStride Booking: booking fees plus any monthly plan fee.")}
       />
 
-      <div className="grid gap-4 sm:grid-cols-3">
+      <Stats cols={3}>
         <Stat label={m.isAdmin ? "Waiting to be paid" : tr("To pay")} value={formatTHB(owed)} tone={owed ? "amber" : "green"} hint={tr(unpaid.length === 1 ? "{n} invoice" : "{n} invoices", { n: unpaid.length })} />
         <Stat label={tr("Overdue")} value={overdue.length} tone={overdue.length ? "amber" : undefined}
           hint={tr("Booking pages pause {n} days after the due date", { n: PAUSE_AFTER_DAYS })} />
         <Stat label={tr("Paid")} value={formatTHB(rows.filter((r) => r.status === "paid").reduce((t, r) => t + Number(r.total_thb), 0))} tone="green" />
-      </div>
+      </Stats>
 
       {m.isAdmin && (
         <section className="card p-6">
@@ -62,7 +62,7 @@ export default async function InvoicesPage({ searchParams }: { searchParams: Pro
       <div className="flex flex-wrap gap-2 text-sm">
         {[["", "All"], ["open", "Awaiting payment"], ["payment_reported", "Payment reported"], ["paid", "Paid"], ["void", "Cancelled"]].map(([v, label]) => (
           <Link key={v} href={v ? `/manage/invoices?status=${v}` : "/manage/invoices"}
-            className={`rounded-full px-3 py-1 ${(sp.status ?? "") === v ? "bg-ink-950 text-white" : "bg-ink-100 text-ink-700 hover:bg-ink-300/60"}`}>{tr(label)}</Link>
+            className={`rounded-md px-3 py-2 ${(sp.status ?? "") === v ? "bg-cobalt-soft font-semibold text-cobalt-deep" : "text-ink-700 hover:bg-ink-100"}`}>{tr(label)}</Link>
         ))}
       </div>
 
@@ -71,7 +71,7 @@ export default async function InvoicesPage({ searchParams }: { searchParams: Pro
       ) : (
         <div className="card overflow-x-auto">
           <table className="w-full min-w-[640px] text-sm">
-            <thead className="border-b border-ink-100 text-left text-xs uppercase tracking-wider text-ink-500">
+            <thead className="border-b border-ink-100 text-left text-sm text-ink-500">
               <tr><th className="p-4">{tr("Invoice")}</th>{m.isAdmin && <th className="p-4">Operator</th>}<th className="p-4">{tr("Month")}</th><th className="p-4 text-right">{tr("Total")}</th><th className="p-4">{tr("Due")}</th><th className="p-4">{tr("Status")}</th></tr>
             </thead>
             <tbody className="divide-y divide-ink-100">
@@ -80,11 +80,11 @@ export default async function InvoicesPage({ searchParams }: { searchParams: Pro
                 const pausesOn = addDays(r.due_on, PAUSE_AFTER_DAYS + 1);
                 return (
                   <tr key={r.id} className="hover:bg-ink-100/50">
-                    <td className="p-4"><Link href={`/manage/invoices/${r.id}`} className="font-medium text-sky-700 hover:underline">{r.number}</Link></td>
+                    <td className="p-4"><Link href={`/manage/invoices/${r.id}`} className="font-medium text-cobalt hover:underline">{r.number}</Link></td>
                     {m.isAdmin && <td className="p-4">{r.operator?.name}</td>}
                     <td className="p-4">{formatPeriod(r.period)}</td>
                     <td className="p-4 text-right font-medium">{formatTHB(r.total_thb)}</td>
-                    <td className="p-4">{formatDay(r.due_on)}{isOverdue && <span className="block text-xs text-red-700">{pausesOn <= today ? tr("Booking page paused") : tr("Pauses {date}", { date: formatDay(pausesOn) })}</span>}</td>
+                    <td className="p-4">{formatDay(r.due_on)}{isOverdue && <span className="block text-sm text-red-700">{pausesOn <= today ? tr("Booking page paused") : tr("Pauses {date}", { date: formatDay(pausesOn) })}</span>}</td>
                     <td className="p-4"><InvoiceStatusBadge status={r.status} overdue={isOverdue} lang={lang} /></td>
                   </tr>
                 );

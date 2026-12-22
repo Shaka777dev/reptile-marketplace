@@ -1,5 +1,5 @@
 import { recordCommissionPaymentAction } from "@/app/actions/manage";
-import { PageHeader, Stat } from "@/components/manage/ui";
+import { PageHeader, Stat, Stats } from "@/components/manage/ui";
 import { ActionForm } from "@/components/ui/action-form";
 import { requireManager } from "@/lib/auth";
 import { getTranslator } from "@/lib/lang";
@@ -39,12 +39,12 @@ export default async function CommissionPage() {
   return (
     <div className="space-y-10">
       <PageHeader title={m.isAdmin ? "Commission" : tr("Statements")} description={m.isAdmin ? "Operators are paid directly by customers and settle commission monthly." : tr("Commission is invoiced monthly on paid bookings.")} />
-      <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+      <Stats>
         <Stat label={tr("Paid booking value")} value={formatTHB(totals.sales)} />
         <Stat label={tr("Commission earned")} value={formatTHB(totals.earned)} />
         <Stat label={tr("Commission paid")} value={formatTHB(totals.collected)} tone="green" />
         <Stat label={tr("Outstanding")} value={formatTHB(totals.owed)} tone={totals.owed ? "amber" : undefined} />
-      </div>
+      </Stats>
 
       <section>
         <h2 className="mb-4 text-xl">{m.isAdmin ? "By operator" : tr("Summary")}</h2>
@@ -55,11 +55,11 @@ export default async function CommissionPage() {
               {rows.map((r) => (
                 <tr key={r.operator_id}>
                   <td>{r.name}</td><td>{Number(r.commission_rate)}%</td><td>{r.bookings}</td><td>{formatTHB(r.sales_total)}</td>
-                  <td>{formatTHB(r.commission_earned)}</td><td className="text-emerald-700">{formatTHB(r.commission_collected)}</td>
-                  <td className={Number(r.commission_outstanding) ? "text-amber-600" : ""}>{formatTHB(r.commission_outstanding)}</td>
-                  <td className="space-x-2 text-xs">
+                  <td>{formatTHB(r.commission_earned)}</td><td className="text-paid">{formatTHB(r.commission_collected)}</td>
+                  <td className={Number(r.commission_outstanding) ? "text-amber-800" : ""}>{formatTHB(r.commission_outstanding)}</td>
+                  <td className="space-x-2 text-sm">
                     {[...(months.get(r.operator_id) ?? [])].sort().reverse().slice(0, 6).map((mo) => (
-                      <a key={mo} href={`/manage/reports/commission?operator=${r.operator_id}&month=${mo}`} className="text-sky-700 hover:underline">{mo}</a>
+                      <a key={mo} href={`/manage/reports/commission?operator=${r.operator_id}&month=${mo}`} className="text-cobalt hover:underline">{mo}</a>
                     ))}
                   </td>
                 </tr>
@@ -81,8 +81,8 @@ export default async function CommissionPage() {
                   <li key={c.id}>
                     <label className="flex flex-wrap items-center gap-3 py-2">
                       {m.isAdmin && <input type="checkbox" name="commission_id" value={c.id} defaultChecked className="checkbox" />}
-                      <span className="font-mono">{c.booking?.reference}</span>
-                      <span className="text-ink-500">{c.booking ? formatDay(c.booking.tour_date) : ""} · {c.booking?.tour_title}</span>
+                      <span className="nums">{c.booking?.reference}</span>
+                      <span className="text-ink-500">{c.booking ? formatDay(c.booking.tour_date) : ""}, {c.booking?.tour_title}</span>
                       <span className="text-ink-500">{formatTHB(c.sale_amount_thb)} @ {Number(c.rate)}%</span>
                       <span className="ml-auto font-semibold">{formatTHB(c.commission_thb)}</span>
                     </label>
@@ -119,7 +119,7 @@ export default async function CommissionPage() {
             <tbody>
               {((payments ?? []) as unknown as PRow[]).length === 0 && <tr><td colSpan={6} className="py-6 text-center text-ink-500">{tr("No payments yet.")}</td></tr>}
               {((payments ?? []) as unknown as PRow[]).map((p) => (
-                <tr key={p.id}><td>{formatDay(p.paid_on)}</td>{m.isAdmin && <td>{p.operator?.name}</td>}<td>{p.period ?? "—"}</td><td className="text-emerald-700">{formatTHB(p.amount_thb)}</td><td>{p.method ?? "—"}</td><td className="font-mono text-xs">{p.reference ?? "—"}</td></tr>
+                <tr key={p.id}><td>{formatDay(p.paid_on)}</td>{m.isAdmin && <td>{p.operator?.name}</td>}<td>{p.period ?? "—"}</td><td className="text-paid">{formatTHB(p.amount_thb)}</td><td>{p.method ?? "—"}</td><td className="nums text-sm">{p.reference ?? "—"}</td></tr>
               ))}
             </tbody>
           </table>

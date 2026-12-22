@@ -10,10 +10,10 @@ export function LangSwitch({ lang, className = "" }: { lang: Lang; className?: s
     router.refresh();
   };
   return (
-    <div className={`inline-flex rounded-lg bg-white p-0.5 text-sm ${className}`} role="group" aria-label="Language">
+    <div className={`inline-flex text-[15px] ${className}`} role="group" aria-label="Language">
       {(["en", "th"] as const).map((l) => (
         <button key={l} type="button" onClick={() => set(l)} aria-pressed={lang === l}
-          className={`rounded-md px-3 py-1.5 ${lang === l ? "bg-ink-950 text-white" : "text-ink-700 hover:bg-ink-100"}`}>
+          className={`min-h-9 px-2 first:pl-0 ${lang === l ? "font-semibold text-ink-950 underline decoration-cobalt decoration-2 underline-offset-[6px]" : "text-ink-500 hover:text-ink-950"}`}>
           {l === "en" ? "EN" : "ไทย"}
         </button>
       ))}

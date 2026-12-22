@@ -29,10 +29,10 @@ export function DocumentUploader({ operatorId, lang = "en" }: { operatorId: stri
           setMsg(tr("Uploaded."));
         } catch (err) { setMsg((err as Error).message); } finally { setBusy(false); }
       }}>
-      <div><label className="label">{tr("Type")}</label><select name="doc_type" className="input">{DOC_TYPES.map(([v, l]) => <option key={v} value={v}>{tr(l)}</option>)}</select></div>
-      <div><label className="label">{tr("Title")}</label><input name="title" className="input" placeholder={tr("e.g. TAT licence 2026")} /></div>
-      <div><label className="label">{tr("Expires")}</label><input name="expires_on" type="date" className="input" /></div>
-      <div><label className="label">{tr("File")}</label><input name="file" type="file" accept="application/pdf,image/*" className="input py-2 text-xs" /></div>
+      <label><span className="label">{tr("Type")}</span><select name="doc_type" className="input">{DOC_TYPES.map(([v, l]) => <option key={v} value={v}>{tr(l)}</option>)}</select></label>
+      <label><span className="label">{tr("Title")}</span><input name="title" className="input" placeholder={tr("e.g. TAT licence 2026")} /></label>
+      <label><span className="label">{tr("Expires")}</span><input name="expires_on" type="date" className="input" /></label>
+      <label><span className="label">{tr("File")}</span><input name="file" type="file" accept="application/pdf,image/*" className="input py-2 text-sm" /></label>
       <button className="btn btn-secondary" disabled={busy}>{busy ? tr("Uploading…") : tr("Upload")}</button>
       {msg && <p className="text-sm text-ink-700 sm:col-span-full">{msg}</p>}
     </form>

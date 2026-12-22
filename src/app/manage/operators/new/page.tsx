@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { BackLink } from "@/components/ui/back-link";
 import { createOperatorAction } from "@/app/actions/manage";
 import { OperatorProfileFields } from "@/components/manage/operator-profile-fields";
 import { PageHeader } from "@/components/manage/ui";
@@ -9,7 +9,7 @@ export default async function NewOperatorPage() {
   await requireAdmin();
   return (
     <div className="max-w-4xl">
-      <Link href="/manage/operators" className="text-sm text-ink-500 hover:text-ink-950">← Operators</Link>
+      <BackLink href="/manage/operators">Operators</BackLink>
       <PageHeader title="Add operator" description="Starts as Pending. Activate once their licence and insurance are checked." />
       <div className="card p-6">
         <ActionForm action={createOperatorAction} submitLabel="Create operator">

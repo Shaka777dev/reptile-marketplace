@@ -1,3 +1,4 @@
+import { BackLink } from "@/components/ui/back-link";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { approveApplicationAction, rejectApplicationAction } from "@/app/actions/manage";
@@ -35,10 +36,10 @@ export default async function ApplicationPage({ params }: { params: Promise<{ id
 
   return (
     <div className="max-w-3xl space-y-6">
-      <Link href="/manage/applications" className="text-sm text-ink-500 hover:text-ink-950">← Applications</Link>
+      <BackLink href="/manage/applications">Applications</BackLink>
       <div>
         <h1 className="text-3xl">{a.business_name}</h1>
-        <p className="mt-1 text-ink-500">Applied {formatDateTime(a.created_at)}{a.location ? ` · ${a.location}` : ""}</p>
+        <p className="mt-1 text-ink-500">Applied {formatDateTime(a.created_at)}{a.location ? `, ${a.location}` : ""}</p>
       </div>
 
       {a.status !== "submitted" && (
@@ -53,15 +54,15 @@ export default async function ApplicationPage({ params }: { params: Promise<{ id
       <section className="card grid gap-4 p-6 text-sm sm:grid-cols-2">
         <div><p className="text-ink-500">Contact</p><p className="font-medium">{a.contact_name}</p><p>{a.email}</p>{a.phone && <p>{a.phone}</p>}{a.line_id && <p>LINE: {a.line_id}</p>}</div>
         <div><p className="text-ink-500">TAT licence number</p><p className="font-medium">{a.licence_number}</p>
-          <p className="mt-2 text-xs text-ink-500">Check it on the Department of Tourism licence search before approving.</p></div>
+          <p className="mt-2 text-sm text-ink-500">Check it on the Department of Tourism licence search before approving.</p></div>
         <div><p className="text-ink-500">Activities</p><p>{activityNames.length ? activityNames.join(", ") : "Not given"}</p></div>
-        <div><p className="text-ink-500">Website / Facebook</p>{website ? <a href={website} target="_blank" rel="noopener noreferrer nofollow" className="break-all text-sky-700 underline">{website}</a> : <p>Not given</p>}</div>
+        <div><p className="text-ink-500">Website / Facebook</p>{website ? <a href={website} target="_blank" rel="noopener noreferrer nofollow" className="break-all text-cobalt underline">{website}</a> : <p>Not given</p>}</div>
         {a.message && <div className="sm:col-span-2"><p className="text-ink-500">Message</p><p className="whitespace-pre-line">{a.message}</p></div>}
         <div className="flex flex-wrap gap-2 sm:col-span-2">
           {a.licence_path && <ApplicationFileLink applicationId={a.id} which="licence" label="View licence" />}
-          {a.insurance_path ? <ApplicationFileLink applicationId={a.id} which="insurance" label="View insurance" /> : <span className="text-xs text-ink-500">No insurance uploaded</span>}
+          {a.insurance_path ? <ApplicationFileLink applicationId={a.id} which="insurance" label="View insurance" /> : <span className="text-sm text-ink-500">No insurance uploaded</span>}
         </div>
-        <p className="text-xs text-ink-500 sm:col-span-2">Sent from {a.ip ?? "unknown IP"}{a.user_agent ? ` · ${a.user_agent.slice(0, 80)}` : ""}</p>
+        <p className="text-sm text-ink-500 sm:col-span-2">Sent from {a.ip ?? "unknown IP"}{a.user_agent ? `, ${a.user_agent.slice(0, 80)}` : ""}</p>
       </section>
 
       {a.status === "submitted" && (

@@ -21,14 +21,14 @@ export function ResetForm({ lang = "en" }: { lang?: Lang }) {
   if (!onCodeStep) {
     return (
       <form ref={keepRequest.formRef} onSubmit={keepRequest.onSubmit} action={(fd) => { setRestart(0); return requestAction(fd); }} className="space-y-4">
-        <p className="text-sm text-ink-500">{tr("Enter your account email. We'll email you a link and a code to reset your password.")}</p>
+        <p className="text-ink-700">{tr("Enter your account email. We'll email you a link and a code to reset your password.")}</p>
         <div>
           <label className="label" htmlFor="email">{tr("Email")}</label>
           <input className="input" id="email" name="email" type="email" autoComplete="email" defaultValue={email ?? ""} required />
         </div>
         {!onCodeStep && requestState && !requestState.ok && <FormMessage state={requestState} />}
-        <SubmitButton className="btn btn-primary w-full py-3" pendingText={tr("Sending…")}>{tr("Send code")}</SubmitButton>
-        <p className="text-center text-sm"><Link href="/login" className="text-ink-500 hover:text-ink-950">{tr("Back to sign in")}</Link></p>
+        <SubmitButton className="btn btn-primary w-full py-3.5" pendingText={tr("Sending…")}>{tr("Send code")}</SubmitButton>
+        <p className="text-[15px]"><Link href="/login" className="text-ink-700 underline underline-offset-[3px] hover:text-ink-950">{tr("Back to sign in")}</Link></p>
       </form>
     );
   }
@@ -46,15 +46,15 @@ export function ResetForm({ lang = "en" }: { lang?: Lang }) {
       <div>
         <label className="label" htmlFor="password">{tr("New password")}</label>
         <input className="input" id="password" name="password" type="password" minLength={10} autoComplete="new-password" required />
-        <p className="mt-1 text-xs text-ink-500">{tr("At least 10 characters, with a letter and a number.")}</p>
+        <p className="hint">{tr("At least 10 characters, with a letter and a number.")}</p>
       </div>
       <div>
         <label className="label" htmlFor="confirm">{tr("Repeat new password")}</label>
         <input className="input" id="confirm" name="confirm" type="password" minLength={10} autoComplete="new-password" required />
       </div>
-      <SubmitButton className="btn btn-primary w-full py-3" pendingText={tr("Checking…")}>{tr("Reset password")}</SubmitButton>
-      <p className="text-center text-sm">
-        <button type="button" onClick={() => setRestart((n) => n + 1)} className="text-ink-500 hover:text-ink-950">
+      <SubmitButton className="btn btn-primary w-full py-3.5" pendingText={tr("Checking…")}>{tr("Reset password")}</SubmitButton>
+      <p className="text-[15px]">
+        <button type="button" onClick={() => setRestart((n) => n + 1)} className="text-ink-700 underline underline-offset-[3px] hover:text-ink-950">
           {tr("Didn't get it? Send a new code")}
         </button>
       </p>

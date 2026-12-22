@@ -1,104 +1,126 @@
 "use client";
+import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import type { ReactNode } from "react";
 import { COPY } from "@/components/home/copy";
-import { LiveScene } from "@/components/home/live-scene";
-import { PhotoScene } from "@/components/home/photo-scene";
 import { CookieSettingsButton } from "@/components/site/analytics";
-import "@/components/home/home.css";
-import type { Kind, Scene } from "@/config/scenes";
+import { ALT, FOCUS, photo, type Photo } from "@/config/scenes";
 import type { Lang } from "@/lib/i18n";
 import { LANG_COOKIE } from "@/lib/lang-cookie";
 
 /** Remembers the language for a year. */
-export function saveLang(l: Lang) { 
-    try {
-        document.cookie = `${LANG_COOKIE}=${l}; path=/; max-age=31536000; samesite=lax${location.protocol === "https:" ? "; secure" : ""}`;
-    }
-    catch { /* cookies blocked */ }
+export function saveLang(l: Lang) {
+  try {
+    document.cookie = `${LANG_COOKIE}=${l}; path=/; max-age=31536000; samesite=lax${location.protocol === "https:" ? "; secure" : ""}`;
+  } catch { /* cookies blocked */ }
 }
-export function Ripples() {
-    return <svg className="ripples" aria-hidden="true">
-    <defs>
-      <pattern id="rip" width="260" height="150" patternUnits="userSpaceOnUse">
-        <path d="M10 30q30-16 60 0t60 0M150 84q26-14 52 0t46 0M30 124q20-10 40 0t34 0" />
-      </pattern>
-    </defs>
-    <rect width="100%" height="100%" fill="url(#rip)" />
-  </svg>;
+
+/** One of the licensed photos, cropped to fill its box. */
+export function Shot({ of, lang = "en", className = "", sizes, priority, decorative }: { of: Photo; lang?: Lang; className?: string; sizes: string; priority?: boolean; decorative?: boolean }) {
+  return (
+    <div className={`relative overflow-hidden bg-ink-100 ${className}`}>
+      <Image key={of} src={photo(of)} alt={decorative ? "" : ALT[of][lang === "th" ? 1 : 0]} fill sizes={sizes} priority={priority} className="object-cover" style={{ objectPosition: FOCUS[of] }} />
+    </div>
+  );
 }
-export function Shore() {
-    return <svg className="shore" viewBox="0 0 1440 90" preserveAspectRatio="none" aria-hidden="true">
-    <path d="M0 34C200 4 380 64 620 40s420-44 820 4V90H0Z" fill="#fff" opacity=".45" />
-    <path d="M0 56C240 26 420 82 700 60s460-30 740-2V90H0Z" fill="#fff" />
-  </svg>;
+
+function Wordmark({ name }: { name: string }) {
+  return <Link href="/" className="py-1 text-lg font-semibold tracking-[-0.02em] whitespace-nowrap text-ink-950">{name}</Link>;
 }
+
 /** Site header. Pages rendered per visitor refresh on a language change; the cached homepage passes onLang. */
-export function TopBar({ name, lang = "en", onLang, switcher = true, bare = false }: { name: string; lang?: Lang; onLang?: (l: Lang) => void; switcher?: boolean; bare?: boolean }) {
-    const router = useRouter();
-    const c = COPY[lang];
-    const choose = onLang ?? ((l: Lang) => { saveLang(l); router.refresh(); });
-    return <header className="wrap top">
-    <Link className="logo" href="/">{name}</Link>
-    {!bare && <nav>
-      <Link href="/pricing">{c.pricing}</Link>
-      <Link href="/login">{c.login}</Link>
-      {switcher && <span className="langs" role="group" aria-label="Language">
-        {(["en", "th"] as const).map((l) => <button key={l} type="button" aria-pressed={lang === l} onClick={() => choose(l)}>{l === "en" ? "EN" : "ไทย"}</button>)}
-      </span>}
-    </nav>}
-  </header>;
+export function TopBar({ name, lang = "en", onLang, switcher = true, bare = false, cta = true }: { name: string; lang?: Lang; onLang?: (l: Lang) => void; switcher?: boolean; bare?: boolean; cta?: boolean }) {
+  const router = useRouter();
+  const c = COPY[lang];
+  const choose = onLang ?? ((l: Lang) => { saveLang(l); router.refresh(); });
+  if (bare) return <header className="container-page flex min-h-16 items-center"><Wordmark name={name} /></header>;
+  const link = "py-2 text-[15px] font-medium text-ink-700 hover:text-ink-950";
+  return (
+    <header className="border-b border-ink-100">
+      <div className="container-page flex flex-wrap items-center gap-x-7 pt-2 md:min-h-[72px] md:flex-nowrap md:pt-0">
+        <Wordmark name={name} />
+        {switcher && (
+          <span className="ml-auto inline-flex text-[15px] md:order-3 md:ml-0" role="group" aria-label={lang === "th" ? "ภาษา" : "Language"}>
+            {(["en", "th"] as const).map((l) => (
+              <button key={l} type="button" lang={l} aria-pressed={lang === l} onClick={() => choose(l)}
+                className={`min-h-11 px-2 ${lang === l ? "font-semibold text-ink-950 underline decoration-cobalt decoration-2 underline-offset-[6px]" : "text-ink-500 hover:text-ink-950"}`}>
+                {l === "en" ? "EN" : "ไทย"}
+              </button>
+            ))}
+          </span>
+        )}
+        <nav aria-label={lang === "th" ? "เมนูหลัก" : "Main"} className="flex basis-full items-center gap-6 pb-1 md:order-2 md:ml-auto md:basis-auto md:gap-7 md:pb-0">
+          <Link href="/pricing" className={link}>{c.pricing}</Link>
+          <Link href="/#contact" className={link}>{c.contact}</Link>
+          <Link href="/login" className={link}>{c.login}</Link>
+        </nav>
+        {cta && <Link href="/join" className="btn btn-primary btn-sm order-4 hidden lg:inline-flex">{c.apply}</Link>}
+      </div>
+    </header>
+  );
 }
+
 export function Foot({ name, lang = "en", year }: { name: string; lang?: Lang; year: number }) {
-    const c = COPY[lang];
-    return <footer>
-    <div className="wrap">
-      <Link className="logo" href="/">{name}</Link>
-      <nav aria-label="Footer">
-        <Link href="/">{c.home}</Link>
-        <Link href="/pricing">{c.pricing}</Link>
-        <Link href="/#contact">{c.contact}</Link>
-        <Link href="/legal/booking-terms">{c.terms}</Link>
-        <Link href="/legal/privacy">{c.privacy}</Link>
-        <Link href="/legal/operator-terms">{c.opTerms}</Link>
-        <CookieSettingsButton>{c.cookies}</CookieSettingsButton>
-      </nav>
-      <span>{"© "}{year}</span>
-    </div>
-  </footer>;
+  const c = COPY[lang];
+  const link = "inline-block py-1.5 text-ink-700 hover:text-ink-950 hover:underline";
+  return (
+    <footer className="border-t border-ink-100 bg-porcelain" lang={lang}>
+      <div className="container-page grid grid-cols-2 gap-x-6 gap-y-8 py-12 text-[15px] sm:grid-cols-[1fr_auto_auto] sm:gap-x-16">
+        <div className="col-span-2 flex flex-col items-start gap-1 sm:col-span-1">
+          <Wordmark name={name} />
+          <span className="text-ink-500">{"© "}{year}</span>
+        </div>
+        <nav aria-label="Footer" className="contents">
+          <ul>
+            <li><Link className={link} href="/">{c.home}</Link></li>
+            <li><Link className={link} href="/pricing">{c.pricing}</Link></li>
+            <li><Link className={link} href="/#contact">{c.contact}</Link></li>
+            <li><Link className={link} href="/join">{c.apply}</Link></li>
+          </ul>
+          <ul>
+            <li><Link className={link} href="/legal/booking-terms">{c.terms}</Link></li>
+            <li><Link className={link} href="/legal/operator-terms">{c.opTerms}</Link></li>
+            <li><Link className={link} href="/legal/privacy">{c.privacy}</Link></li>
+            <li><CookieSettingsButton className={link}>{c.cookies}</CookieSettingsButton></li>
+          </ul>
+        </nav>
+      </div>
+    </footer>
+  );
 }
+
 const YEAR = () => new Date().getFullYear();
-/** Inside pages: the same living scene as the homepage in a shorter header, then the page's own content on white. */
-export function PageShell({ name, lang, title, lead, activity = "island", switcher, children }: { name: string; lang?: Lang; title: string; lead?: string; activity?: Scene; switcher?: boolean; children: ReactNode }) {
-    return <div className="min-h-dvh bg-white" lang={lang}>
-    <div className="hp" lang={lang}>
-      <div className={`hero slim on-${activity}${activity === "island" ? "" : " lit"}`}>
-        <Ripples />
-        <TopBar name={name} lang={lang} switcher={switcher} />
-        <div className="wrap say"><h1>{title}</h1>{lead && <p className="sub">{lead}</p>}</div>
-        <div className="wrap"><div className="sea" aria-hidden="true">
-          {activity === "island"
-            ? <LiveScene taken={9} held={0} arrivals={false} label="" />
-            : <PhotoScene kind={activity} taken={9} />}
-        </div></div>
-        <Shore />
+
+/** Inside pages: the title beside a photo (when the page has one), then the page's own content. */
+export function PageShell({ name, lang = "en", title, lead, activity, switcher, children }: { name: string; lang?: Lang; title: string; lead?: string; activity?: Photo; switcher?: boolean; children: ReactNode }) {
+  return (
+    <div className="flex min-h-dvh flex-col bg-white" lang={lang}>
+      <TopBar name={name} lang={lang} switcher={switcher} />
+      <div className={activity ? "md:grid md:grid-cols-[minmax(0,1fr)_minmax(0,0.85fr)]" : ""}>
+        <div className={activity ? "px-5 py-12 sm:px-8 md:flex md:flex-col md:justify-center md:py-20 md:pl-[max(2rem,calc((100vw-1200px)/2+2rem))]" : "container-page pt-12 pb-2 md:pt-16"}>
+          <h1 className="text-[2.5rem] md:text-[3.25rem]">{title}</h1>
+          {lead && <p className="mt-5 max-w-[52ch] text-lg text-ink-700">{lead}</p>}
+        </div>
+        {activity && <Shot of={activity} lang={lang} priority sizes="(min-width: 768px) 46vw, 100vw" className="h-52 md:h-auto md:min-h-[380px]" />}
       </div>
+      <main className="flex-1">{children}</main>
+      <Foot name={name} lang={lang} year={YEAR()} />
     </div>
-    <main>{children}</main>
-    <div className="hp"><Foot name={name} lang={lang} year={YEAR()} /></div>
-  </div>;
+  );
 }
-/** Sign-in, password and message pages: one card over a moving scene. */
-export function CardShell({ name, lang, activity = "dive", switcher, bare, wide, children }: { name: string; lang?: Lang; activity?: Kind; switcher?: boolean; bare?: boolean; wide?: boolean; children: ReactNode }) {
-    return <div className="over" lang={lang}>
-    <div className="hp" lang={lang}>
-      <div className={`hero full lit on-${activity}`}>
-        <Ripples />
-        <TopBar name={name} lang={lang} switcher={switcher} bare={bare} />
-        <div className="sea" aria-hidden="true"><PhotoScene kind={activity} bare /></div>
+
+/** Sign-in, password and message pages: the form on one side, a photo on the other. */
+export function CardShell({ name, lang = "en", activity = "dive", switcher, bare, children }: { name: string; lang?: Lang; activity?: Photo; switcher?: boolean; bare?: boolean; children: ReactNode }) {
+  return (
+    <div className="flex min-h-dvh flex-col bg-white" lang={lang}>
+      <TopBar name={name} lang={lang} switcher={switcher} bare={bare} />
+      <div className="flex flex-1 flex-col md:grid md:grid-cols-2">
+        <main className="flex items-center px-5 py-12 sm:px-8 md:pl-[max(2rem,calc((100vw-1200px)/2+2rem))]">
+          <div className="w-full max-w-[420px]">{children}</div>
+        </main>
+        <Shot of={activity} lang={lang} priority sizes="(min-width: 768px) 50vw, 100vw" className="min-h-56 flex-1" />
       </div>
     </div>
-    <main className={wide ? "wide" : undefined}><div className="card">{children}</div></main>
-  </div>;
+  );
 }

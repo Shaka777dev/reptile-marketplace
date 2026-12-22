@@ -56,29 +56,29 @@ export default async function CalendarPage({ searchParams }: { searchParams: SP 
         {m.isAdmin && (
           <form className="flex gap-2">
             <input type="hidden" name="month" value={month} />
-            <select name="operator" defaultValue={operatorId} className="input w-56">{(operators ?? []).map((o) => <option key={o.id} value={o.id}>{o.name}</option>)}</select>
+            <select name="operator" aria-label="Operator" defaultValue={operatorId} className="input w-56">{(operators ?? []).map((o) => <option key={o.id} value={o.id}>{o.name}</option>)}</select>
             <button className="btn btn-secondary btn-sm">Show</button>
           </form>
         )}
       </PageHeader>
 
       <section className="card p-5">
-        <h2 className="mb-3 font-sans text-sm font-semibold">{tr("Close dates")}</h2>
+        <h2 className="mb-4 text-xl">{tr("Close dates")}</h2>
         <ActionForm action={blockDateAction.bind(null, operatorId)} submitLabel={tr("Close these dates")} className="grid gap-3 sm:grid-cols-2 lg:grid-cols-[1fr_1fr_1.3fr_1.3fr_auto] lg:items-end">
-          <div><label className="label">{tr("From")}</label><input type="date" name="from" className="input" required /></div>
-          <div><label className="label">{tr("To")}</label><input type="date" name="to" className="input" /></div>
-          <div><label className="label">{tr("Applies to")}</label><select name="tour_id" className="input"><option value="">{tr("All tours")}</option>{(tours ?? []).map((t) => <option key={t.id} value={t.id}>{t.title}</option>)}</select></div>
-          <div><label className="label">{tr("Reason (private)")}</label><input name="reason" className="input" placeholder={tr("e.g. Boat maintenance")} /></div>
+          <label><span className="label">{tr("From")}</span><input type="date" name="from" className="input" required /></label>
+          <label><span className="label">{tr("To")}</span><input type="date" name="to" className="input" /></label>
+          <label><span className="label">{tr("Applies to")}</span><select name="tour_id" className="input"><option value="">{tr("All tours")}</option>{(tours ?? []).map((t) => <option key={t.id} value={t.id}>{t.title}</option>)}</select></label>
+          <label><span className="label">{tr("Reason (private)")}</span><input name="reason" className="input" placeholder={tr("e.g. Boat maintenance")} /></label>
         </ActionForm>
       </section>
 
       <section className="card p-5">
         <div className="mb-4 flex items-center justify-between">
-          <Link href={q(shiftMonth(month, -1))} className="btn btn-ghost btn-sm">‹ {tr("Prev")}</Link>
+          <Link href={q(shiftMonth(month, -1))} className="btn btn-ghost btn-sm">{tr("Prev")}</Link>
           <h2 className="text-xl">{label}</h2>
-          <Link href={q(shiftMonth(month, 1))} className="btn btn-ghost btn-sm">{tr("Next")} ›</Link>
+          <Link href={q(shiftMonth(month, 1))} className="btn btn-ghost btn-sm">{tr("Next")}</Link>
         </div>
-        <div className="grid grid-cols-7 gap-1 text-center text-xs font-semibold uppercase text-ink-500">
+        <div className="grid grid-cols-7 gap-1 text-center text-sm text-ink-500">
           {["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].map((d) => <div key={d} className="py-1">{tr(d)}</div>)}
         </div>
         <div className="grid grid-cols-7 gap-1">
@@ -88,9 +88,9 @@ export default async function CalendarPage({ searchParams }: { searchParams: SP 
             const bl = blocksByDay.get(day) ?? [];
             const allClosed = bl.some((b) => !b.tour_id);
             return (
-              <div key={day} className={`min-h-24 rounded-lg border p-1.5 text-left text-xs ${allClosed ? "border-red-200 bg-red-50" : day === today ? "border-ink-950" : "border-ink-100"} ${day < today ? "opacity-60" : ""}`}>
+              <div key={day} className={`min-h-24 rounded border p-1.5 text-left text-[13px] ${allClosed ? "border-red-200 bg-red-50" : day === today ? "border-ink-950" : "border-ink-100"} ${day < today && !allClosed ? "bg-porcelain text-ink-500" : ""}`}>
                 <Link href={`/manage/bookings?from=${day}&to=${day}${m.isAdmin ? `&operator=${operatorId}` : ""}`} className="font-semibold hover:underline">{Number(day.slice(8))}</Link>
-                {rows.map((r) => <p key={r.tour_id ?? r.tour_title} className="mt-1 truncate rounded bg-emerald-100 px-1 text-emerald-900" title={r.tour_title}>{r.guests} · {r.tour_title}</p>)}
+                {rows.map((r) => <p key={r.tour_id ?? r.tour_title} className="mt-1 truncate rounded-sm bg-paid-soft px-1 text-[#064b34]" title={r.tour_title}><strong className="font-semibold">{r.guests}</strong> {r.tour_title}</p>)}
                 {bl.map((b) => (
                   <form key={b.id} action={unblockDateAction.bind(null, b.id)} className="mt-1 flex items-center justify-between gap-1 rounded bg-red-100 px-1 text-red-800">
                     <span className="truncate" title={b.reason ?? ""}>{tr("Closed")}{b.tour_id ? `: ${tourName.get(b.tour_id) ?? tr("tour")}` : ""}</span>

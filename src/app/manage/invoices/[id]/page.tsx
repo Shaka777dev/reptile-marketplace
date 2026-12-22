@@ -1,3 +1,4 @@
+import { BackLink } from "@/components/ui/back-link";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { markInvoicePaidAction, reportInvoicePaymentAction, voidInvoiceAction } from "@/app/actions/manage";
@@ -41,11 +42,11 @@ export default async function InvoicePage({ params }: { params: Promise<{ id: st
 
   return (
     <div className="max-w-4xl space-y-6">
-      <Link href="/manage/invoices" className="text-sm text-ink-500 hover:text-ink-950">{tr("← Invoices")}</Link>
+      <BackLink href="/manage/invoices">{tr("Invoices")}</BackLink>
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
           <h1 className="text-3xl">{i.number}</h1>
-          <p className="mt-1 text-ink-500">{i.operator?.name} · {formatPeriod(i.period)} · {tr("{plan} plan", { plan: planLabel[i.plan] })}</p>
+          <p className="mt-1 text-ink-500">{i.operator?.name}, {formatPeriod(i.period)}, {tr("{plan} plan", { plan: planLabel[i.plan] })}</p>
         </div>
         <InvoiceStatusBadge status={i.status} overdue={overdue} lang={lang} />
       </div>
@@ -61,17 +62,17 @@ export default async function InvoicePage({ params }: { params: Promise<{ id: st
 
       <section className="card overflow-x-auto">
         <table className="w-full min-w-[600px] text-sm">
-          <thead className="border-b border-ink-100 text-left text-xs uppercase tracking-wider text-ink-500">
+          <thead className="border-b border-ink-100 text-left text-sm text-ink-500">
             <tr><th className="p-4">{tr("Booking")}</th><th className="p-4">{tr("Came from")}</th><th className="p-4 text-right">{tr("Booking total")}</th><th className="p-4 text-right">{tr("Fee")}</th><th className="p-4 text-right">{tr("Amount")}</th></tr>
           </thead>
           <tbody className="divide-y divide-ink-100">
             {items.map((l) => (
               <tr key={l.id}>
                 <td className="p-4">
-                  {l.booking ? <Link href={`/manage/bookings/${l.booking.id}`} className="font-medium text-sky-700 hover:underline">{l.booking.reference}</Link> : "—"}
-                  <span className="block text-xs text-ink-500">{l.booking?.tour_title} · {formatDay(l.booking?.tour_date)}</span>
+                  {l.booking ? <Link href={`/manage/bookings/${l.booking.id}`} className="font-medium text-cobalt hover:underline">{l.booking.reference}</Link> : "—"}
+                  <span className="block text-sm text-ink-500">{l.booking?.tour_title}, {formatDay(l.booking?.tour_date)}</span>
                 </td>
-                <td className="p-4">{l.booking?.source === "ads" ? <span className="text-violet-700">{tr("Our ads")}{l.booking.source_detail ? ` (${l.booking.source_detail})` : ""}</span> : tr("Direct")}</td>
+                <td className="p-4">{l.booking?.source === "ads" ? <span className="text-cobalt">{tr("Our ads")}{l.booking.source_detail ? ` (${l.booking.source_detail})` : ""}</span> : tr("Direct")}</td>
                 <td className="p-4 text-right">{formatTHB(l.sale_amount_thb)}</td>
                 <td className="p-4 text-right">{Number(l.rate)}%</td>
                 <td className="p-4 text-right">{formatTHB(l.commission_thb)}</td>
@@ -82,7 +83,7 @@ export default async function InvoicePage({ params }: { params: Promise<{ id: st
             )}
           </tbody>
           <tfoot className="border-t-2 border-ink-300 font-semibold">
-            <tr><td className="p-4" colSpan={4}>{tr("Total")}{adsTotal > 0 && <span className="block text-xs font-normal text-ink-500">{tr("Includes {amount} on bookings from our ads", { amount: formatTHB(adsTotal) })}</span>}</td><td className="p-4 text-right text-lg">{formatTHB(i.total_thb)}</td></tr>
+            <tr><td className="p-4" colSpan={4}>{tr("Total")}{adsTotal > 0 && <span className="block text-sm font-normal text-ink-500">{tr("Includes {amount} on bookings from our ads", { amount: formatTHB(adsTotal) })}</span>}</td><td className="p-4 text-right text-lg">{formatTHB(i.total_thb)}</td></tr>
           </tfoot>
         </table>
       </section>
@@ -90,8 +91,8 @@ export default async function InvoicePage({ params }: { params: Promise<{ id: st
       <section className="card space-y-1 p-6 text-sm">
         <p><span className="text-ink-500">{tr("Issued:")}</span> {formatDateTime(i.issued_at)}</p>
         <p><span className="text-ink-500">{tr("Due:")}</span> {formatDay(i.due_on)}</p>
-        {i.reported_at && <p><span className="text-ink-500">{tr("Operator reported paying:")}</span> {formatDateTime(i.reported_at)}{i.operator_reference && ` · ${tr("ref")} ${i.operator_reference}`}</p>}
-        {i.paid_at && <p><span className="text-ink-500">{tr("Paid:")}</span> {formatDateTime(i.paid_at)}{i.paid_method && ` · ${i.paid_method}`}{i.paid_reference && ` · ${i.paid_reference}`}</p>}
+        {i.reported_at && <p><span className="text-ink-500">{tr("Operator reported paying:")}</span> {formatDateTime(i.reported_at)}{i.operator_reference && `, ${tr("ref")} ${i.operator_reference}`}</p>}
+        {i.paid_at && <p><span className="text-ink-500">{tr("Paid:")}</span> {formatDateTime(i.paid_at)}{i.paid_method && `, ${i.paid_method}`}{i.paid_reference && `, ${i.paid_reference}`}</p>}
         {i.notes && <p><span className="text-ink-500">{tr("Note:")}</span> {i.notes}</p>}
       </section>
 
@@ -100,8 +101,8 @@ export default async function InvoicePage({ params }: { params: Promise<{ id: st
           <div>
             {qr ? (
               <>
-                <div className="rounded-2xl border border-ink-100 bg-white p-3 [&>svg]:h-auto [&>svg]:w-full" dangerouslySetInnerHTML={{ __html: qr.svg }} />
-                <p className="mt-2 text-center text-xs text-ink-500">{qr.payee.name} · PromptPay {qr.payee.masked}</p>
+                <div className="rounded-lg border border-ink-100 bg-white p-3 [&>svg]:h-auto [&>svg]:w-full" dangerouslySetInnerHTML={{ __html: qr.svg }} />
+                <p className="mt-2 text-center text-sm text-ink-500">{qr.payee.name}, PromptPay {qr.payee.masked}</p>
               </>
             ) : (
               <p className="text-sm text-ink-500">{tr("Payment details will be sent to you by email.")}</p>

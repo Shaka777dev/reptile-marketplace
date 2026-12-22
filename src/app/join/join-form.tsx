@@ -15,7 +15,7 @@ export function JoinForm({ token, lang = "en" }: { token: string; lang?: Lang })
   const { formRef, onSubmit } = useKeepFormValues(state, { keepOnSuccess: false });
   if (state?.ok) {
     return (
-      <div className="card space-y-3 p-8 text-center">
+      <div className="space-y-3 self-start">
         <TrackEvent event="Lead" params={{ content_name: "operator_application" }} />
         <h2 className="text-2xl">{tr("Application received")}</h2>
         <p className="text-ink-700">{state.message}</p>
@@ -25,7 +25,7 @@ export function JoinForm({ token, lang = "en" }: { token: string; lang?: Lang })
     );
   }
   return (
-    <form ref={formRef} onSubmit={onSubmit} action={action} className="card space-y-6 p-6 sm:p-8" encType="multipart/form-data">
+    <form ref={formRef} onSubmit={onSubmit} action={action} className="space-y-12" encType="multipart/form-data">
       <input type="hidden" name="form_token" value={token} />
       {/* Honeypot: hidden from people, bots fill it in */}
       <div aria-hidden="true" className="absolute -left-[9999px] h-0 w-0 overflow-hidden">
@@ -33,8 +33,8 @@ export function JoinForm({ token, lang = "en" }: { token: string; lang?: Lang })
         <input id="company_url" name="company_url" tabIndex={-1} autoComplete="off" />
       </div>
 
-      <fieldset className="space-y-4">
-        <legend className="mb-3 font-display text-2xl font-semibold">{tr("Your business")}</legend>
+      <fieldset className="space-y-5">
+        <legend className="mb-5 text-2xl font-semibold text-ink-950">{tr("Your business")}</legend>
         <div>
           <label className="label" htmlFor="business_name">{tr("Business name")}</label>
           <input className="input" id="business_name" name="business_name" required maxLength={120} autoComplete="organization" />
@@ -56,7 +56,7 @@ export function JoinForm({ token, lang = "en" }: { token: string; lang?: Lang })
           <p className="label">{tr("What do you offer?")}</p>
           <div className="grid gap-2 sm:grid-cols-2">
             {ACTIVITIES.map(([k, label]) => (
-              <label key={k} className="flex min-h-11 items-center gap-3 rounded-lg bg-sand-50 px-3 text-[15px] has-checked:bg-sunny"><input type="checkbox" className="checkbox" name="activities" value={k} /> {tr(label)}</label>
+              <label key={k} className="flex min-h-11 items-center gap-3 cursor-pointer rounded-md border border-ink-300 px-3 py-2 text-[15px] hover:border-ink-500 has-checked:border-cobalt has-checked:bg-cobalt-soft"><input type="checkbox" className="checkbox" name="activities" value={k} /> {tr(label)}</label>
             ))}
           </div>
         </div>
@@ -73,8 +73,8 @@ export function JoinForm({ token, lang = "en" }: { token: string; lang?: Lang })
         </div>
       </fieldset>
 
-      <fieldset className="space-y-4">
-        <legend className="mb-3 font-display text-2xl font-semibold">{tr("Contact")}</legend>
+      <fieldset className="space-y-5">
+        <legend className="mb-5 text-2xl font-semibold text-ink-950">{tr("Contact")}</legend>
         <div className="grid gap-4 sm:grid-cols-2">
           <div>
             <label className="label" htmlFor="contact_name">{tr("Your name")}</label>
@@ -96,17 +96,17 @@ export function JoinForm({ token, lang = "en" }: { token: string; lang?: Lang })
         </div>
       </fieldset>
 
-      <fieldset className="space-y-4">
-        <legend className="mb-1 font-display text-2xl font-semibold">{tr("Documents")}</legend>
+      <fieldset className="space-y-5">
+        <legend className="mb-2 text-2xl font-semibold text-ink-950">{tr("Documents")}</legend>
         <p className="text-sm text-ink-500">{tr("We only work with licensed operators. Files are stored privately and only our team can see them. PDF, JPG or PNG, max 5 MB each.")}</p>
         <div className="grid gap-4 sm:grid-cols-2">
           <div>
             <label className="label" htmlFor="licence_file">{tr("Tour business licence")}</label>
-            <input className="input file:mr-3 file:rounded-md file:border-0 file:bg-ink-100 file:px-3 file:py-1 file:text-xs" id="licence_file" name="licence_file" type="file" required accept="application/pdf,image/jpeg,image/png,image/webp" />
+            <input className="input file:mr-3 file:rounded file:border-0 file:bg-ink-100 file:px-3 file:py-1.5 file:text-sm" id="licence_file" name="licence_file" type="file" required accept="application/pdf,image/jpeg,image/png,image/webp" />
           </div>
           <div>
             <label className="label" htmlFor="insurance_file">{tr("Insurance certificate")} <span className="font-normal text-ink-500">{tr("(if you have it)")}</span></label>
-            <input className="input file:mr-3 file:rounded-md file:border-0 file:bg-ink-100 file:px-3 file:py-1 file:text-xs" id="insurance_file" name="insurance_file" type="file" accept="application/pdf,image/jpeg,image/png,image/webp" />
+            <input className="input file:mr-3 file:rounded file:border-0 file:bg-ink-100 file:px-3 file:py-1.5 file:text-sm" id="insurance_file" name="insurance_file" type="file" accept="application/pdf,image/jpeg,image/png,image/webp" />
           </div>
         </div>
       </fieldset>
@@ -116,13 +116,13 @@ export function JoinForm({ token, lang = "en" }: { token: string; lang?: Lang })
         <textarea className="input min-h-24" id="message" name="message" maxLength={2000} placeholder={tr("Tell us about your tours, how many customers you get, how you take bookings today…")} />
       </div>
 
-      <label className="flex items-start gap-2 text-sm">
+      <label className="flex items-start gap-3 text-[15px]">
         <input type="checkbox" className="checkbox mt-0.5" name="accept_terms" required />
-        <span>{tr("I confirm the details are correct and I agree to the")} <Link href="/legal/operator-terms" target="_blank" className="underline">{tr("operator terms")}</Link>.</span>
+        <span>{tr("I confirm the details are correct and I agree to the")} <Link href="/legal/operator-terms" target="_blank" className="link">{tr("operator terms")}</Link>.</span>
       </label>
 
       <FormMessage state={state} />
-      <SubmitButton className="btn btn-primary w-full py-3 text-base" pendingText={tr("Sending…")}>{tr("Send application")}</SubmitButton>
+      <SubmitButton className="btn btn-primary w-full py-3.5 text-base" pendingText={tr("Sending…")}>{tr("Send application")}</SubmitButton>
     </form>
   );
 }

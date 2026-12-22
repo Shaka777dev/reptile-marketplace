@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { BookForm } from "@/components/site/book-form";
 import { TrackEvent } from "@/components/site/analytics";
+import { BackLink } from "@/components/ui/back-link";
 import { StorageImage } from "@/components/site/tour-image";
 import { formatDay, formatTHB, guestsLabel } from "@/lib/format";
 import { getAvailability, getOperatorBySlug, getOperatorPaused, getPaymentOptions, getTour } from "@/lib/queries";
@@ -33,37 +34,37 @@ export default async function BookPage({ params, searchParams }: Props) {
     : day.spots_left < guests ? `Only ${day.spots_left} spots left on this date.`
     : guests > tour.max_guests_per_booking ? `The maximum group size is ${tour.max_guests_per_booking}.`
     : guests < tour.min_guests ? `This tour needs at least ${tour.min_guests} guests.`
-    : !payments.card && !payments.promptpay ? "Online payment isn't set up for this operator yet — please contact them directly."
+    : !payments.card && !payments.promptpay ? "Online payment isn't set up for this operator yet. Please contact them directly."
     : null;
 
   return (
     <div className="container-page max-w-5xl py-8 sm:py-12">
-      <Link href={`/${op.slug}/${tour.slug}`} className="text-sm text-ink-500 hover:text-ink-900">← Change date or guests</Link>
+      <BackLink href={`/${op.slug}/${tour.slug}`}>Change date or guests</BackLink>
       {!problem && <TrackEvent event="InitiateCheckout" params={{ content_ids: [tour.id], content_name: tour.title, value: total, currency: "THB", num_items: guests }} />}
-      <h1 className="mb-8 mt-3 text-3xl sm:text-4xl">Complete your booking</h1>
-      <div className="grid gap-8 md:grid-cols-[1fr_1.3fr]">
+      <h1 className="mt-4 mb-10 text-4xl">Complete your booking</h1>
+      <div className="grid gap-x-16 gap-y-10 md:grid-cols-[1.35fr_1fr]">
         <aside className="h-fit space-y-4 md:sticky md:top-24 md:order-2">
           <div className="card overflow-hidden">
-            <StorageImage path={tour.images[0]?.storage_path} alt={tour.title} about={`${tour.category ?? ""} ${tour.title}`} className="aspect-[16/9]" />
-            <div className="space-y-2 p-5 text-sm">
-              <p className="font-display text-xl text-ink-950">{tour.title}</p>
+            <StorageImage path={tour.images[0]?.storage_path} alt={tour.title} className="hidden aspect-[16/9] md:block" />
+            <div className="space-y-1.5 p-5 text-[15px]">
+              <p className="text-xl font-semibold leading-snug tracking-[-0.01em] text-ink-950">{tour.title}</p>
               <p className="text-ink-700">{formatDay(date, { weekday: "long", day: "numeric", month: "long", year: "numeric" })}</p>
               <p className="text-ink-700">{guestsLabel(adults, children)}</p>
               {tour.duration_text && <p className="text-ink-500">{tour.duration_text}</p>}
-              <div className="space-y-1 border-t border-ink-100 pt-3">
+              <div className="nums mt-4 space-y-1.5 border-t border-ink-100 pt-4">
                 <p className="flex justify-between"><span>{adults} × adult</span><span>{formatTHB(adults * Number(tour.price_thb))}</span></p>
                 {children > 0 && <p className="flex justify-between"><span>{children} × child</span><span>{formatTHB(children * Number(tour.child_price_thb ?? tour.price_thb))}</span></p>}
-                <p className="flex justify-between pt-2 text-base font-semibold text-ink-950"><span>Total</span><span>{formatTHB(total)}</span></p>
+                <p className="flex justify-between pt-2 text-lg font-semibold text-ink-950"><span>Total</span><span>{formatTHB(total)}</span></p>
               </div>
             </div>
           </div>
-          {op.cancellation_policy && <p className="card p-4 text-xs whitespace-pre-line text-ink-500"><strong className="text-ink-700">Cancellation: </strong>{op.cancellation_policy}</p>}
-          {op.is_demo && <p className="rounded-xl bg-amber-50 p-4 text-sm text-amber-800">Demo operator — use Stripe test cards only. Do not pay real money.</p>}
+          {op.cancellation_policy && <div className="text-[15px] text-ink-700"><h2 className="text-[15px] tracking-normal">Cancellation policy</h2><p className="mt-1 whitespace-pre-line">{op.cancellation_policy}</p></div>}
+          {op.is_demo && <p className="note note-wait">Demo operator. Use Stripe test cards only, and do not pay real money.</p>}
         </aside>
-        <div className="card p-5 sm:p-7 md:order-1">
+        <div className={problem ? "order-first" : "md:order-1"}>
           {problem ? (
             <div className="space-y-4">
-              <p className="text-ink-700">{problem}</p>
+              <p className="text-lg text-ink-700">{problem}</p>
               <Link href={`/${op.slug}/${tour.slug}`} className="btn btn-primary">Choose another date</Link>
             </div>
           ) : (

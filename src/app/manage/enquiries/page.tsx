@@ -24,10 +24,10 @@ export default async function EnquiriesPage() {
           <li key={e.id} className={`card p-5 ${e.status === "handled" ? "opacity-60" : ""}`}>
             <div className="mb-2 flex flex-wrap items-center gap-3 text-sm">
               <span className="font-medium">{e.name}</span>
-              {e.email && <a href={`mailto:${e.email}`} className="text-sky-700">{e.email}</a>}
-              {e.phone && <a href={`tel:${e.phone}`} className="text-sky-700">{e.phone}</a>}
-              {m.isAdmin && <span className="text-ink-500">{e.operator ? `→ ${e.operator.name}` : "→ platform"}</span>}
-              <span className="text-xs text-ink-500">{formatDateTime(e.created_at)}</span>
+              {e.email && <a href={`mailto:${e.email}`} className="text-cobalt">{e.email}</a>}
+              {e.phone && <a href={`tel:${e.phone}`} className="text-cobalt">{e.phone}</a>}
+              {m.isAdmin && <span className="text-ink-500">{e.operator ? `to ${e.operator.name}` : "to BeyondStride"}</span>}
+              <span className="text-sm text-ink-500">{formatDateTime(e.created_at)}</span>
               <span className="ml-auto">{e.status === "new" ? <Badge tone="amber">{tr("New")}</Badge> : <Badge>{tr("Handled")}</Badge>}</span>
             </div>
             <p className="whitespace-pre-line text-sm text-ink-700">{e.message}</p>

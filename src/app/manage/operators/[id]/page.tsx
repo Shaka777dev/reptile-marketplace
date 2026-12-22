@@ -1,3 +1,4 @@
+import { BackLink } from "@/components/ui/back-link";
 import { AD_PARAM, AD_WINDOW_DAYS, GROWTH_RATE, PLANS, PRO_BREAK_EVEN_THB, planLabel, type PlanId } from "@/config/pricing";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -52,10 +53,10 @@ export default async function OperatorPage({ params, searchParams }: { params: P
   return (
     <div className="max-w-4xl space-y-6" style={{ ["--brand" as string]: o.brand_color }}>
       <div>
-        {m.isAdmin && <Link href="/manage/operators" className="text-sm text-ink-500 hover:text-ink-950">← Operators</Link>}
+        {m.isAdmin && <BackLink href="/manage/operators">Operators</BackLink>}
         <PageHeader title={m.isAdmin ? o.name : tr("Settings & payments")} description={m.isAdmin ? `/${o.slug}` : o.name}>
           <Badge tone={o.status === "active" ? "green" : o.status === "pending" ? "amber" : "red"}>{tr(operatorStatusLabel[o.status])}</Badge>
-          {o.status === "active" && <Link href={`/${o.slug}`} target="_blank" className="btn btn-secondary btn-sm">{tr("View booking page")} ↗</Link>}
+          {o.status === "active" && <Link href={`/${o.slug}`} target="_blank" className="btn btn-secondary btn-sm">{tr("View booking page")}</Link>}
         </PageHeader>
         {created && <Notice>Operator created. Next: upload licence & insurance, add payment details, then set Active.</Notice>}
         {o.status !== "active" && <Notice tone="amber">{tr("This booking page is not live yet.")} {m.isAdmin ? "Set the status to Active below when checks are done." : tr("We'll switch it on once your documents are checked.")}</Notice>}
@@ -64,18 +65,18 @@ export default async function OperatorPage({ params, searchParams }: { params: P
       <section className="card p-6">
         <h2 className="mb-1 text-xl">{tr("Your booking link")}</h2>
         <p className="mb-3 text-sm text-ink-500">{tr("Share this on Facebook, Google Maps, LINE or your own website.")}</p>
-        <p className="rounded-xl bg-sand-100 px-4 py-3 font-mono text-sm break-all">{pageUrl}</p>
+        <p className="rounded-lg bg-porcelain px-4 py-3 nums text-sm break-all">{pageUrl}</p>
       </section>
 
       <section className="card p-6">
         <h2 className="mb-4 text-xl">{tr("Card payments (Stripe)")}</h2>
         {p.stripe_key_hint ? (
-          <div className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-xl bg-emerald-50 p-4 text-sm text-emerald-900">
-            <span>{tr("Connected")} · <span className="font-mono">{p.stripe_key_hint}</span> · {p.stripe_mode === "live" ? tr("Live mode") : tr("Test mode (no real money)")}{p.stripe_webhook_secret_encrypted ? ` · ${tr("webhook on")}` : ""}</span>
+          <div className="mb-5 flex flex-wrap items-center justify-between gap-3 note note-paid">
+            <span>{tr("Connected")}, <span className="nums">{p.stripe_key_hint}</span>, {p.stripe_mode === "live" ? tr("Live mode") : tr("Test mode (no real money)")}{p.stripe_webhook_secret_encrypted ? `, ${tr("webhook on")}` : ""}</span>
             <form action={removeStripeKeyAction.bind(null, o.id)}><SubmitButton className="btn btn-danger btn-sm" confirm={tr("Disconnect Stripe? Card payments will stop.")} pendingText="…">{tr("Disconnect")}</SubmitButton></form>
           </div>
-        ) : <p className="mb-5 rounded-xl bg-amber-50 p-4 text-sm text-amber-800">{tr("Not connected — customers can't pay by card yet.")}</p>}
-        <details className="mb-5 rounded-xl border border-ink-100 p-4 text-sm text-ink-700" open={!p.stripe_key_hint}>
+        ) : <p className="note note-wait mb-5">{tr("Not connected — customers can't pay by card yet.")}</p>}
+        <details className="mb-5 rounded-lg border border-ink-100 p-4 text-sm text-ink-700" open={!p.stripe_key_hint}>
           <summary className="cursor-pointer font-medium text-ink-950">{tr("How to connect (5 minutes)")}</summary>
           <ol className="mt-3 list-decimal space-y-1.5 pl-5">
             <li>{rich(tr("Create or log in to your **Stripe Thailand** account at stripe.com and finish verification."))}</li>
@@ -87,8 +88,8 @@ export default async function OperatorPage({ params, searchParams }: { params: P
           <p className="mt-3">{rich(tr("Optional, for instant confirmations even if the customer closes their browser: **Developers → Webhooks → Add endpoint** with this URL and the events checkout.session.completed and checkout.session.async_payment_succeeded, then paste the signing secret below."))} <code className="block break-all">{webhookUrl}</code></p>
         </details>
         <ActionForm action={saveStripeKeyAction.bind(null, o.id)} submitLabel={p.stripe_key_hint ? tr("Replace key") : tr("Connect Stripe")} className="grid gap-4 sm:grid-cols-2">
-          <div><label className="label" htmlFor="stripe_key">{tr("Restricted key")}</label><input className="input font-mono" id="stripe_key" name="stripe_key" type="password" autoComplete="off" placeholder="rk_live_…" /></div>
-          <div><label className="label" htmlFor="webhook_secret">{tr("Webhook signing secret (optional)")}</label><input className="input font-mono" id="webhook_secret" name="webhook_secret" type="password" autoComplete="off" placeholder="whsec_…" /></div>
+          <div><label className="label" htmlFor="stripe_key">{tr("Restricted key")}</label><input className="input nums" id="stripe_key" name="stripe_key" type="password" autoComplete="off" placeholder="rk_live_…" /></div>
+          <div><label className="label" htmlFor="webhook_secret">{tr("Webhook signing secret (optional)")}</label><input className="input nums" id="webhook_secret" name="webhook_secret" type="password" autoComplete="off" placeholder="whsec_…" /></div>
           <p className="hint sm:col-span-2">{tr("Keys are encrypted before they're stored and can only create payment pages — they can't move money out of your account.")}</p>
         </ActionForm>
       </section>
@@ -104,7 +105,7 @@ export default async function OperatorPage({ params, searchParams }: { params: P
                 <option value="">{tr("Not set (PromptPay off)")}</option><option value="phone">{tr("Mobile number")}</option><option value="national_id">{tr("National ID")}</option><option value="tax_id">{tr("Tax ID")}</option><option value="ewallet">{tr("e-Wallet ID")}</option>
               </select>
             </div>
-            <div><label className="label" htmlFor="promptpay_id">{tr("PromptPay number")}</label><input className="input font-mono" id="promptpay_id" name="promptpay_id" defaultValue={p.promptpay_id ?? ""} /></div>
+            <div><label className="label" htmlFor="promptpay_id">{tr("PromptPay number")}</label><input className="input nums" id="promptpay_id" name="promptpay_id" defaultValue={p.promptpay_id ?? ""} /></div>
             <div><label className="label" htmlFor="payment_account_name">{tr("Account name (as banks show it)")}</label><input className="input" id="payment_account_name" name="payment_account_name" defaultValue={p.payment_account_name ?? ""} /></div>
             <div><label className="label" htmlFor="bank_name">{tr("Bank")}</label><input className="input" id="bank_name" name="bank_name" defaultValue={p.bank_name ?? ""} /></div>
             <div className="sm:col-span-2"><label className="label" htmlFor="private_email">{tr("Email for booking notifications")}</label><input className="input" id="private_email" name="private_email" type="email" defaultValue={p.private_email ?? ""} /></div>
@@ -131,14 +132,14 @@ export default async function OperatorPage({ params, searchParams }: { params: P
               <li key={d.id} className="flex flex-wrap items-start justify-between gap-3 py-3 text-sm">
                 <div>
                   <p className="font-medium">{d.title}<PrivateLink kind="document" path={d.storage_path} label={tr("Open")} /></p>
-                  <p className="text-xs text-ink-500">{typeLabel[d.doc_type] ? tr(typeLabel[d.doc_type]) : d.doc_type}{d.expires_on && ` · ${tr("expires {date}", { date: formatDay(d.expires_on) })}`}</p>
-                  {d.reviewer_notes && <p className="text-xs text-ink-700">{tr("Note:")} {d.reviewer_notes}</p>}
+                  <p className="text-sm text-ink-500">{typeLabel[d.doc_type] ? tr(typeLabel[d.doc_type]) : d.doc_type}{d.expires_on && `, ${tr("expires {date}", { date: formatDay(d.expires_on) })}`}</p>
+                  {d.reviewer_notes && <p className="text-sm text-ink-700">{tr("Note:")} {d.reviewer_notes}</p>}
                 </div>
                 <div className="flex flex-wrap items-center gap-2">
                   <Badge tone={d.status === "verified" ? "green" : d.status === "rejected" ? "red" : "amber"}>{tr(documentStatusLabel[d.status])}</Badge>
                   {m.isAdmin && d.status === "submitted" && (
                     <form className="flex items-center gap-2">
-                      <input name="reviewer_notes" className="input h-8 w-36 py-1 text-xs" placeholder="Note" />
+                      <input name="reviewer_notes" className="input h-8 w-36 py-1 text-sm" placeholder="Note" />
                       <button formAction={reviewDocumentAction.bind(null, d.id, "verified")} className="btn btn-primary btn-sm">Verify</button>
                       <button formAction={reviewDocumentAction.bind(null, d.id, "rejected")} className="btn btn-danger btn-sm">Reject</button>
                     </form>
@@ -159,7 +160,7 @@ export default async function OperatorPage({ params, searchParams }: { params: P
             {Number(p.monthly_fee_thb) ? <> {tr("+ ฿{fee} a month", { fee: Number(p.monthly_fee_thb).toLocaleString() })}</> : <>{tr(", no monthly fee")}</>}.{" "}
             {tr("Bookings that come from BeyondStride's own advertising: {rate}%.", { rate: Number(p.growth_rate ?? GROWTH_RATE) })}
           </p>
-          <p className="mt-2 text-xs text-ink-500">{tr("Card and PromptPay processing fees are charged separately by the payment provider. You get one invoice a month.")} <Link href="/pricing" className="underline">{tr("See all plans")}</Link></p>
+          <p className="mt-2 text-sm text-ink-500">{tr("Card and PromptPay processing fees are charged separately by the payment provider. You get one invoice a month.")} <Link href="/pricing" className="underline">{tr("See all plans")}</Link></p>
         </section>
       )}
 
@@ -180,7 +181,7 @@ export default async function OperatorPage({ params, searchParams }: { params: P
                 </div>
                 <label className="flex items-center gap-2 text-sm"><input type="checkbox" className="checkbox" name="is_featured" defaultChecked={o.is_featured} /> Show on the platform homepage</label>
               </div>
-              <fieldset className="rounded-2xl border border-ink-100 p-4">
+              <fieldset className="rounded-lg border border-ink-100 p-4">
                 <legend className="px-2 text-sm font-semibold">Pricing plan</legend>
                 <div className="grid gap-4 sm:grid-cols-2">
                   <div className="sm:col-span-2">
@@ -197,7 +198,7 @@ export default async function OperatorPage({ params, searchParams }: { params: P
                   <div><label className="label" htmlFor="growth_rate">Rate on bookings from our ads (%)</label><input className="input" id="growth_rate" name="growth_rate" type="number" step="0.01" min="0" max="100" defaultValue={p.growth_rate ?? GROWTH_RATE} required /></div>
                   <label className="flex items-center gap-2 self-end text-sm"><input type="checkbox" className="checkbox" name="billing_hold_override" defaultChecked={!!p.billing_hold_override} /> Keep taking bookings even if invoices are overdue</label>
                 </div>
-                <p className="mt-3 text-xs text-ink-500">Currently: <strong>{planLabel[(p.plan ?? "starter") as PlanId]}</strong>, {Number(p.commission_rate)}% per booking{Number(p.monthly_fee_thb) ? ` + ฿${Number(p.monthly_fee_thb).toLocaleString()}/month` : ""}, {Number(p.growth_rate ?? GROWTH_RATE)}% on bookings from our ads. Changes apply to new bookings.</p>
+                <p className="mt-3 text-sm text-ink-500">Currently: <strong>{planLabel[(p.plan ?? "starter") as PlanId]}</strong>, {Number(p.commission_rate)}% per booking{Number(p.monthly_fee_thb) ? ` + ฿${Number(p.monthly_fee_thb).toLocaleString()}/month` : ""}, {Number(p.growth_rate ?? GROWTH_RATE)}% on bookings from our ads. Changes apply to new bookings.</p>
               </fieldset>
               <div><label className="label" htmlFor="admin_notes">Admin notes (private)</label><textarea className="input min-h-20" id="admin_notes" name="admin_notes" defaultValue={p.admin_notes ?? ""} /></div>
             </ActionForm>
@@ -205,7 +206,7 @@ export default async function OperatorPage({ params, searchParams }: { params: P
           <section className="card p-6">
             <h2 className="mb-1 text-xl">Ad links</h2>
             <p className="mb-3 text-sm text-ink-500">Use this link in Facebook or Google ads you run for this operator. Bookings made within {AD_WINDOW_DAYS} days of clicking it are marked &ldquo;from our ads&rdquo; and charged at {Number(p.growth_rate ?? GROWTH_RATE)}%. Change the end to name each campaign.</p>
-            <code className="block break-all rounded-xl bg-ink-100 p-3 text-sm">{`${siteConfig.url}/${o.slug}?${AD_PARAM}=campaign-name`}</code>
+            <code className="block break-all rounded-lg bg-ink-100 p-3 text-sm">{`${siteConfig.url}/${o.slug}?${AD_PARAM}=campaign-name`}</code>
           </section>
           <section className="card p-6">
             <h2 className="mb-1 text-xl">Operator login</h2>

@@ -9,7 +9,7 @@ import { getTranslator } from "@/lib/lang";
 import { LangSwitch } from "@/components/ui/lang-switch";
 import { createClient } from "@/lib/supabase/server";
 
-export const metadata: Metadata = { title: `Dashboard · ${siteConfig.name}`, robots: { index: false, follow: false } };
+export const metadata: Metadata = { title: `Dashboard, ${siteConfig.name}`, robots: { index: false, follow: false } };
 export const dynamic = "force-dynamic";
 
 export default async function ManageLayout({ children }: { children: React.ReactNode }) {
@@ -47,23 +47,23 @@ export default async function ManageLayout({ children }: { children: React.React
 
   return (
     <div className="min-h-dvh lg:grid lg:grid-cols-[240px_1fr]">
-      <aside className="bg-deep p-4 text-white lg:sticky lg:top-0 lg:h-dvh lg:overflow-y-auto">
+      <aside className="border-b border-ink-100 bg-porcelain p-4 lg:sticky lg:top-0 lg:h-dvh lg:overflow-y-auto lg:border-r lg:border-b-0 lg:p-5">
         <div className="mb-4 lg:mb-8">
-          <p className="font-display text-xl font-bold italic leading-tight">{op?.name ?? siteConfig.name}</p>
-          <p className="text-sm">{m.isAdmin ? "Administrator" : tr("Operator dashboard")}</p>
+          <p className="text-lg font-semibold leading-tight tracking-[-0.015em] text-ink-950">{op?.name ?? siteConfig.name}</p>
+          <p className="mt-1 text-[15px] text-ink-500">{m.isAdmin ? "Administrator" : tr("Operator dashboard")}</p>
         </div>
         <ManageNav items={items} />
-        <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-white/25 pt-4 text-sm lg:mt-6 lg:block lg:space-y-2 lg:pt-6">
+        <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-ink-300 pt-4 text-[15px] text-ink-700 lg:mt-6 lg:block lg:space-y-2 lg:pt-6">
           <LangSwitch lang={lang} />
           <p className="hidden truncate lg:block">{m.email}</p>
-          {op?.slug && <Link href={`/${op.slug}`} target="_blank" className="block hover:underline">{tr("View my booking page")} ↗</Link>}
+          {op?.slug && <Link href={`/${op.slug}`} target="_blank" className="block hover:underline">{tr("View my booking page")}</Link>}
           <form action="/auth/signout" method="post"><button className="hover:underline">{tr("Sign out")}</button></form>
         </div>
       </aside>
-      <main className="min-w-0 p-4 sm:p-8">
+      <main className="min-w-0 max-w-[1240px] px-4 py-8 sm:px-10 sm:py-10">
         {overdue.length > 0 && (
           <Link href={overdue.length === 1 ? `/manage/invoices/${overdue[0].id}` : "/manage/invoices"}
-            className={`mb-6 block rounded-2xl p-4 text-sm ${paused ? "bg-red-50 text-red-800" : "bg-amber-50 text-amber-900"}`}>
+            className={`note mb-6 block ${paused ? "note-bad" : "note-wait"}`}>
             <strong>{paused ? tr("Online booking is paused.") : tr("You have an overdue invoice.")}</strong>{" "}
             {paused
               ? tr("Customers can't book on your page until your BeyondStride invoice is paid. Tap here to pay. It reopens as soon as we confirm payment.")

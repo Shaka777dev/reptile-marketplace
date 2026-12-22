@@ -33,12 +33,12 @@ export default async function OperatorsPage() {
               const sm = s.get(o.id); const pm = p.get(o.id);
               return (
                 <tr key={o.id}>
-                  <td><Link href={`/manage/operators/${o.id}`} className="font-medium hover:text-sky-700">{o.name}</Link><div className="text-xs text-ink-500">/{o.slug} · {o.location}</div>{o.is_demo && <Badge tone="amber">Demo</Badge>}</td>
-                  <td className="space-y-1"><Badge tone={tone[o.status]}>{operatorStatusLabel[o.status]}</Badge><div className="text-xs text-ink-500">{verificationLabel[o.verification_status]}</div></td>
-                  <td className="text-xs">{pm?.stripe_key_hint ? "Card ✓" : "Card ✗"} · {pm?.promptpay_id ? "PromptPay ✓" : "PromptPay ✗"}</td>
+                  <td><Link href={`/manage/operators/${o.id}`} className="font-medium hover:text-cobalt">{o.name}</Link><div className="text-sm text-ink-500">/{o.slug}, {o.location}</div>{o.is_demo && <Badge tone="amber">Demo</Badge>}</td>
+                  <td className="space-y-1"><Badge tone={tone[o.status]}>{operatorStatusLabel[o.status]}</Badge><div className="text-sm text-ink-500">{verificationLabel[o.verification_status]}</div></td>
+                  <td className="text-sm">{pm?.stripe_key_hint ? "Card on" : "No card"}, {pm?.promptpay_id ? "PromptPay on" : "no PromptPay"}</td>
                   <td>{sm ? `${Number(sm.commission_rate)}%` : "—"}</td>
-                  <td>{sm?.bookings ?? 0} · {formatTHB(sm?.sales_total ?? 0)}</td>
-                  <td className={sm?.commission_outstanding ? "text-amber-600" : ""}>{formatTHB(sm?.commission_outstanding ?? 0)}</td>
+                  <td>{sm?.bookings ?? 0}, {formatTHB(sm?.sales_total ?? 0)}</td>
+                  <td className={sm?.commission_outstanding ? "text-amber-800" : ""}>{formatTHB(sm?.commission_outstanding ?? 0)}</td>
                 </tr>
               );
             })}

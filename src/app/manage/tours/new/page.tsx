@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { BackLink } from "@/components/ui/back-link";
 import { TourForm } from "@/components/manage/tour-form";
 import { PageHeader } from "@/components/manage/ui";
 import { requireManager } from "@/lib/auth";
@@ -12,7 +12,7 @@ export default async function NewTourPage() {
   const { data: operators } = await supabase.from("operators").select("id, name").order("name");
   return (
     <div className="max-w-4xl">
-      <Link href="/manage/tours" className="text-sm text-ink-500 hover:text-ink-950">{tr("← Tours")}</Link>
+      <BackLink href="/manage/tours">{tr("Tours")}</BackLink>
       <PageHeader title={tr("Add tour")} description={tr("Save it first, then add photos.")} />
       {(operators ?? []).length === 0 ? <p className="card p-6">Add an operator first.</p> : (
         <div className="card p-6"><TourForm lang={lang} operators={operators ?? []} fixedOperatorId={m.isAdmin ? null : m.operatorId} /></div>

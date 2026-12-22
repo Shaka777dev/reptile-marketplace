@@ -17,7 +17,7 @@ export function OperatorProfileFields({ op, lang = "en" }: { op?: Operator; lang
         {f("location", tr("Location"), { placeholder: "Phuket, Thailand" })}
         <div>
           <label className="label" htmlFor="brand_color">{tr("Brand colour")}</label>
-          <input className="h-11 w-full cursor-pointer rounded-xl border border-ink-300 bg-white p-1" type="color" id="brand_color" name="brand_color" defaultValue={op?.brand_color ?? "#0f766e"} />
+          <input className="h-11 w-full cursor-pointer rounded-lg border border-ink-300 bg-white p-1" type="color" id="brand_color" name="brand_color" defaultValue={op?.brand_color ?? "#0f766e"} />
         </div>
         {f("contact_phone", tr("Phone"), { type: "tel" })}
         {f("whatsapp", tr("WhatsApp number"), { type: "tel", placeholder: "+66…" })}

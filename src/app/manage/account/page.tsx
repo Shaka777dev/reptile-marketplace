@@ -22,14 +22,14 @@ export default async function AccountPage() {
           <div>
             <label className="label" htmlFor="password">{tr("New password")}</label>
             <input className="input" id="password" name="password" type="password" minLength={10} autoComplete="new-password" required />
-            <p className="mt-1 text-xs text-ink-500">{tr("At least 10 characters, with a letter and a number.")}</p>
+            <p className="mt-1 text-sm text-ink-500">{tr("At least 10 characters, with a letter and a number.")}</p>
           </div>
           <div>
             <label className="label" htmlFor="confirm">{tr("Repeat new password")}</label>
             <input className="input" id="confirm" name="confirm" type="password" minLength={10} autoComplete="new-password" required />
           </div>
         </ActionForm>
-        <p className="mt-4 text-xs text-ink-500">{tr("Forgot your current password? Sign out and use “Forgot password?” on the sign-in page.")}</p>
+        <p className="mt-4 text-sm text-ink-500">{tr("Forgot your current password? Sign out and use “Forgot password?” on the sign-in page.")}</p>
       </section>
     </div>
   );

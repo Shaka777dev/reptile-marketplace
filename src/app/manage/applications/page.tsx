@@ -25,7 +25,7 @@ export default async function ApplicationsPage({ searchParams }: { searchParams:
       <div className="flex flex-wrap gap-2 text-sm">
         {Object.entries(label).map(([v, l]) => (
           <Link key={v} href={`/manage/applications?status=${v}`}
-            className={`rounded-full px-3 py-1 ${status === v ? "bg-ink-950 text-white" : "bg-ink-100 text-ink-700 hover:bg-ink-300/60"}`}>{l}</Link>
+            className={`rounded-md px-3 py-2 ${status === v ? "bg-cobalt-soft font-semibold text-cobalt-deep" : "text-ink-700 hover:bg-ink-100"}`}>{l}</Link>
         ))}
       </div>
       {rows.length === 0 ? (
@@ -36,9 +36,9 @@ export default async function ApplicationsPage({ searchParams }: { searchParams:
             <Link key={r.id} href={`/manage/applications/${r.id}`} className="flex flex-wrap items-center justify-between gap-3 p-4 hover:bg-ink-100/50">
               <div>
                 <p className="font-medium">{r.business_name}</p>
-                <p className="text-sm text-ink-500">{r.contact_name} · {r.email}{r.location ? ` · ${r.location}` : ""}</p>
+                <p className="text-sm text-ink-500">{r.contact_name}, {r.email}{r.location ? `, ${r.location}` : ""}</p>
               </div>
-              <div className="text-right text-xs text-ink-500">
+              <div className="text-right text-sm text-ink-500">
                 <Badge tone={tone[r.status as keyof typeof tone]}>{label[r.status as keyof typeof label]}</Badge>
                 <p className="mt-1">{formatDateTime(r.created_at)}</p>
               </div>

@@ -43,8 +43,8 @@ export default async function BookingsPage({ searchParams }: { searchParams: SP 
         <a href={`/manage/reports/bookings?${exportQs}`} className="btn btn-secondary btn-sm">{tr("Export CSV")}</a>
       </PageHeader>
       <form className="mb-6 flex flex-wrap gap-2">
-        <input name="q" defaultValue={sp.q} placeholder={tr("Name, email, phone, reference")} className="input w-60" />
-        <select name="status" defaultValue={sp.status ?? ""} className="input w-48">
+        <input name="q" aria-label={tr("Name, email, phone, reference")} defaultValue={sp.q} placeholder={tr("Name, email, phone, reference")} className="input w-60" />
+        <select name="status" aria-label={tr("Status")} defaultValue={sp.status ?? ""} className="input w-48">
           <option value="">{tr("All statuses")}</option>
           <option value="active">{tr("Active")}</option>
           {(Object.keys(bookingStatusLabel) as BookingStatus[]).map((s) => <option key={s} value={s}>{tr(bookingStatusLabel[s])}</option>)}
@@ -52,7 +52,7 @@ export default async function BookingsPage({ searchParams }: { searchParams: SP 
         <input type="date" name="from" defaultValue={sp.from} className="input w-40" aria-label={tr("Tour date from")} />
         <input type="date" name="to" defaultValue={sp.to} className="input w-40" aria-label={tr("Tour date to")} />
         {m.isAdmin && (
-          <select name="operator" defaultValue={sp.operator ?? ""} className="input w-48">
+          <select name="operator" aria-label="Operator" defaultValue={sp.operator ?? ""} className="input w-48">
             <option value="">All operators</option>
             {(operators ?? []).map((o) => <option key={o.id} value={o.id}>{o.name}</option>)}
           </select>
@@ -67,15 +67,15 @@ export default async function BookingsPage({ searchParams }: { searchParams: SP 
             {rows.map((b) => (
               <tr key={b.id}>
                 <td className="whitespace-nowrap font-medium">{formatDay(b.tour_date)}</td>
-                <td>
-                  <Link href={`/manage/bookings/${b.id}`} className="font-mono text-sky-700 hover:underline">{b.reference}</Link>
-                  <div className="text-xs text-ink-500">{b.tour_title}{m.isAdmin && b.operator ? ` · ${b.operator.name}` : ""}</div>
-                  <div className="text-xs text-ink-500">{tr("Booked")} {formatDateTime(b.created_at)}</div>
+                <td className="min-w-60">
+                  <Link href={`/manage/bookings/${b.id}`} className="nums text-cobalt hover:underline">{b.reference}</Link>
+                  <div className="text-sm text-ink-500">{b.tour_title}{m.isAdmin && b.operator ? `, ${b.operator.name}` : ""}</div>
+                  <div className="text-sm text-ink-500">{tr("Booked")} {formatDateTime(b.created_at)}</div>
                 </td>
-                <td>{b.customer_name}<div className="text-xs text-ink-500">{b.customer_email}</div></td>
+                <td>{b.customer_name}<div className="text-sm text-ink-500">{b.customer_email}</div></td>
                 <td className="whitespace-nowrap">{guestsLabel(b.adults, b.children)}</td>
                 <td>{formatTHB(b.total_thb)}</td>
-                <td className="text-xs">{b.payment_method === "card" ? tr("Card") : "PromptPay"}</td>
+                <td className="text-sm">{b.payment_method === "card" ? tr("Card") : "PromptPay"}</td>
                 <td><BookingStatusBadge status={b.status} lang={lang} /></td>
               </tr>
             ))}

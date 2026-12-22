@@ -1,9 +1,18 @@
+/** A row of figures in one frame. Put <Stat> items inside. */
+export function Stats({ children, cols = 4 }: { children: React.ReactNode; cols?: 3 | 4 }) {
+  return (
+    <div className="overflow-hidden rounded-lg border border-ink-100">
+      <dl className={`-mr-px -mb-px grid grid-cols-2 ${cols === 3 ? "sm:grid-cols-3" : "xl:grid-cols-4"}`}>{children}</dl>
+    </div>
+  );
+}
+
 export function Stat({ label, value, hint, tone }: { label: string; value: React.ReactNode; hint?: string; tone?: "amber" | "green" }) {
   return (
-    <div className="card p-5">
-      <p className="text-sm text-ink-500">{label}</p>
-      <p className={`mt-2 font-display text-3xl font-semibold ${tone === "amber" ? "text-amber-600" : tone === "green" ? "text-emerald-700" : "text-ink-950"}`}>{value}</p>
-      {hint && <p className="mt-1 text-xs text-ink-500">{hint}</p>}
+    <div className="border-r border-b border-ink-100 p-4 sm:p-5">
+      <dt className="text-[15px] text-ink-700">{label}</dt>
+      <dd className={`nums mt-1 text-2xl font-semibold tracking-[-0.02em] sm:text-3xl ${tone === "amber" ? "text-amber-800" : tone === "green" ? "text-paid" : "text-ink-950"}`}>{value}</dd>
+      {hint && <dd className="mt-1 text-sm text-ink-500">{hint}</dd>}
     </div>
   );
 }
@@ -12,15 +21,14 @@ export function PageHeader({ title, description, children }: { title: string; de
   return (
     <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
       <div>
-        <h1 className="text-4xl">{title}</h1>
-        {description && <p className="mt-1 text-sm text-ink-500">{description}</p>}
+        <h1 className="text-3xl sm:text-4xl">{title}</h1>
+        {description && <p className="mt-2 text-ink-700">{description}</p>}
       </div>
-      {children && <div className="flex flex-wrap gap-2">{children}</div>}
+      {children && <div className="flex flex-wrap items-center gap-2">{children}</div>}
     </div>
   );
 }
 
 export function Notice({ tone = "green", children }: { tone?: "green" | "amber" | "red"; children: React.ReactNode }) {
-  const c = tone === "green" ? "bg-emerald-50 text-emerald-800" : tone === "amber" ? "bg-amber-50 text-amber-800" : "bg-red-50 text-red-700";
-  return <p className={`mb-4 rounded-xl p-3 text-sm ${c}`}>{children}</p>;
+  return <p className={`note mb-5 ${tone === "green" ? "note-paid" : tone === "amber" ? "note-wait" : "note-bad"}`}>{children}</p>;
 }

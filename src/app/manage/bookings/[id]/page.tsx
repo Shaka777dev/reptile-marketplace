@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { BackLink } from "@/components/ui/back-link";
 import { notFound } from "next/navigation";
 import { checkCardPaymentAction, confirmManualPaymentAction, saveBookingNotesAction, setBookingStatusAction } from "@/app/actions/manage";
 import { PrivateLink } from "@/components/manage/private-link";
@@ -43,8 +43,8 @@ export default async function BookingDetail({ params }: { params: Promise<{ id: 
   return (
     <div className="max-w-5xl space-y-6">
       <div>
-        <Link href="/manage/bookings" className="text-sm text-ink-500 hover:text-ink-950">{tr("← Bookings")}</Link>
-        <PageHeader title={`${b.reference}`} description={`${b.tour_title}${m.isAdmin ? ` · ${b.operator.name}` : ""}`}><BookingStatusBadge status={b.status} lang={lang} /></PageHeader>
+        <BackLink href="/manage/bookings">{tr("Bookings")}</BackLink>
+        <PageHeader title={`${b.reference}`} description={`${b.tour_title}${m.isAdmin ? `, ${b.operator.name}` : ""}`}><BookingStatusBadge status={b.status} lang={lang} /></PageHeader>
       </div>
 
       <div className="grid gap-6 lg:grid-cols-2">
@@ -53,21 +53,21 @@ export default async function BookingDetail({ params }: { params: Promise<{ id: 
           <p><span className="text-ink-500">{tr("Date")}:</span> <strong>{formatDay(b.tour_date, { weekday: "long", day: "numeric", month: "long", year: "numeric" })}</strong></p>
           <p><span className="text-ink-500">{tr("Guests")}:</span> {guestsLabel(b.adults, b.children)}</p>
           <p><span className="text-ink-500">{tr("Prices")}:</span> {formatTHB(b.adult_price_thb)} {tr("adult")}{b.children ? `, ${formatTHB(b.child_price_thb)} ${tr("child")}` : ""}</p>
-          <p><span className="text-ink-500">{tr("Total")}:</span> <strong>{formatTHB(b.total_thb)}</strong> · {b.payment_method === "card" ? tr("Card (Stripe)") : "PromptPay"}</p>
+          <p><span className="text-ink-500">{tr("Total")}:</span> <strong>{formatTHB(b.total_thb)}</strong>, {b.payment_method === "card" ? tr("Card (Stripe)") : "PromptPay"}</p>
           <p><span className="text-ink-500">{tr("Came from")}:</span> {b.source === "ads"
-            ? <span className="rounded-full bg-violet-50 px-2 py-0.5 text-violet-700">{tr("BeyondStride ads")}{b.source_detail ? ` · ${b.source_detail}` : ""}</span>
+            ? <span className="rounded bg-cobalt-soft px-2 py-0.5 text-cobalt-deep">{tr("BeyondStride ads")}{b.source_detail ? `, ${b.source_detail}` : ""}</span>
             : tr("Your own customers (direct)")}</p>
-          <p><span className="text-ink-500">{tr("Platform fee")} ({Number(b.commission_rate)}%):</span> {formatTHB(c?.commission_thb ?? Math.round(b.total_thb * b.commission_rate) / 100)}{c && <> · {tr(commissionStatusLabel[c.status])}</>}</p>
+          <p><span className="text-ink-500">{tr("Platform fee")} ({Number(b.commission_rate)}%):</span> {formatTHB(c?.commission_thb ?? Math.round(b.total_thb * b.commission_rate) / 100)}{c && <>, {tr(commissionStatusLabel[c.status])}</>}</p>
           {b.hold_expires_at && awaiting && <p className="text-amber-700">{tr("Spots held until")} {formatDateTime(b.hold_expires_at)}</p>}
         </section>
         <section className="card space-y-2 p-6 text-sm">
           <h2 className="mb-2 text-lg">{tr("Lead guest")}</h2>
           <p className="text-base font-medium">{b.customer_name}</p>
-          <p><a className="text-sky-700" href={`mailto:${b.customer_email}`}>{b.customer_email}</a></p>
-          {b.customer_phone && <p><a className="text-sky-700" href={`tel:${b.customer_phone}`}>{b.customer_phone}</a>{phoneDigits && <> · <a className="text-sky-700" href={`https://wa.me/${phoneDigits}`} target="_blank" rel="noopener noreferrer">WhatsApp</a></>}</p>}
+          <p><a className="text-cobalt" href={`mailto:${b.customer_email}`}>{b.customer_email}</a></p>
+          {b.customer_phone && <p><a className="text-cobalt" href={`tel:${b.customer_phone}`}>{b.customer_phone}</a>{phoneDigits && <>, <a className="text-cobalt" href={`https://wa.me/${phoneDigits}`} target="_blank" rel="noopener noreferrer">WhatsApp</a></>}</p>}
           {b.customer_country && <p><span className="text-ink-500">{tr("Country")}:</span> {b.customer_country}</p>}
           {b.pickup_location && <p><span className="text-ink-500">{tr("Pickup")}:</span> {b.pickup_location}</p>}
-          {b.customer_notes && <p className="whitespace-pre-line rounded-xl bg-sand-100 p-3">{b.customer_notes}</p>}
+          {b.customer_notes && <p className="whitespace-pre-line rounded-lg bg-porcelain p-3">{b.customer_notes}</p>}
         </section>
       </div>
 
@@ -79,15 +79,15 @@ export default async function BookingDetail({ params }: { params: Promise<{ id: 
               <li key={p.id} className="space-y-1 py-3">
                 <div className="flex flex-wrap items-center gap-2">
                   <Badge tone={p.status === "confirmed" ? "green" : p.status === "rejected" ? "red" : "blue"}>{p.status}</Badge>
-                  <span>{formatTHB(p.amount_thb)} · {p.provider === "stripe" ? "Stripe" : tr("Manual")}</span>
+                  <span>{formatTHB(p.amount_thb)}, {p.provider === "stripe" ? "Stripe" : tr("Manual")}</span>
                   {p.presentment_currency && p.presentment_currency !== "THB" && <span className="text-ink-500">({tr("customer paid")} {formatMoney(p.presentment_amount, p.presentment_currency)})</span>}
                   <span className="text-ink-500">{formatDateTime(p.created_at)}</span>
                 </div>
-                {p.external_id && <p className="font-mono text-xs text-ink-500">{p.external_id}</p>}
-                {p.customer_reference && <p>{tr("Transfer ref")}: <span className="font-mono">{p.customer_reference}</span></p>}
+                {p.external_id && <p className="nums text-sm text-ink-500">{p.external_id}</p>}
+                {p.customer_reference && <p>{tr("Transfer ref")}: <span className="nums">{p.customer_reference}</span></p>}
                 {p.customer_note && <p className="text-ink-700">{p.customer_note}</p>}
-                {p.evidence_path && <p>{tr("Slip")}:<PrivateLink kind="evidence" path={p.evidence_path} label={tr("View")} /> <span className="text-xs text-ink-500">({tr("supporting evidence only. Check your account")})</span></p>}
-                {p.verification_note && <p className="text-xs text-ink-500">{p.verification_note}</p>}
+                {p.evidence_path && <p>{tr("Slip")}:<PrivateLink kind="evidence" path={p.evidence_path} label={tr("View")} /> <span className="text-sm text-ink-500">({tr("supporting evidence only. Check your account")})</span></p>}
+                {p.verification_note && <p className="text-sm text-ink-500">{p.verification_note}</p>}
               </li>
             ))}
           </ul>
@@ -100,7 +100,7 @@ export default async function BookingDetail({ params }: { params: Promise<{ id: 
         )}
 
         {awaiting && (
-          <div className="mt-6 rounded-2xl bg-emerald-50/60 p-5 ring-1 ring-emerald-200">
+          <div className="mt-6 rounded-lg border border-ink-300 bg-porcelain p-5">
             <h3 className="mb-1 font-sans font-semibold">{tr("Confirm payment received")}</h3>
             <p className="mb-4 text-sm text-ink-700">{tr("Only confirm after you've seen the money in your account. A screenshot alone isn't proof.")}</p>
             <ActionForm action={confirmManualPaymentAction.bind(null, b.id)} submitLabel={tr("Confirm payment")} pendingText={tr("Confirming…")}
@@ -133,7 +133,7 @@ export default async function BookingDetail({ params }: { params: Promise<{ id: 
           <h2 className="mb-4 text-lg">{tr("History")}</h2>
           <ol className="space-y-3 border-l border-ink-100 pl-4 text-sm">
             {((history ?? []) as History[]).map((h) => (
-              <li key={h.id}><p>{tr(bookingStatusLabel[h.to_status])}{h.note && <span className="text-ink-500"> — {h.note}</span>}</p><p className="text-xs text-ink-500">{formatDateTime(h.created_at)}</p></li>
+              <li key={h.id}><p>{tr(bookingStatusLabel[h.to_status])}{h.note && <span className="text-ink-500">: {h.note}</span>}</p><p className="text-sm text-ink-500">{formatDateTime(h.created_at)}</p></li>
             ))}
           </ol>
         </section>

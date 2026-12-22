@@ -1,3 +1,4 @@
+import { BackLink } from "@/components/ui/back-link";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { deleteTourAction, setTourFeaturedAction } from "@/app/actions/manage";
@@ -31,10 +32,10 @@ export default async function EditTourPage({ params, searchParams }: Props) {
   return (
     <div className="max-w-4xl space-y-6">
       <div>
-        <Link href="/manage/tours" className="text-sm text-ink-500 hover:text-ink-950">{tr("← Tours")}</Link>
+        <BackLink href="/manage/tours">{tr("Tours")}</BackLink>
         <PageHeader title={t.title} description={m.isAdmin ? t.operator.name : undefined}>
           <TourStatusBadge status={t.status} lang={lang} />
-          {t.status === "active" && <Link href={publicUrl} target="_blank" className="btn btn-secondary btn-sm">{tr("View live")} ↗</Link>}
+          {t.status === "active" && <Link href={publicUrl} target="_blank" className="btn btn-secondary btn-sm">{tr("View live")}</Link>}
         </PageHeader>
         {sp.created && <Notice>{tr("Tour created. Add photos, then set it to Live.")}</Notice>}
         {sp.notice === "archived" && <Notice tone="amber">{tr("This tour has bookings, so it was archived instead of deleted.")}</Notice>}
@@ -54,7 +55,7 @@ export default async function EditTourPage({ params, searchParams }: Props) {
         </form>
       )}
 
-      <section className="rounded-2xl border border-red-200 p-6">
+      <section className="rounded-lg border border-red-200 p-6">
         <h2 className="mb-2 text-lg">{tr("Delete tour")}</h2>
         <p className="mb-4 text-sm text-ink-500">{tr("Tours with bookings are archived instead, so booking history is kept.")}</p>
         <form action={deleteTourAction.bind(null, t.id)}><SubmitButton className="btn btn-danger" confirm={tr("Delete this tour?")} pendingText={tr("Deleting…")}>{tr("Delete tour")}</SubmitButton></form>

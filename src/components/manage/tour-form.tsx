@@ -24,7 +24,7 @@ export function TourForm({ tour, operators, fixedOperatorId, lang = "en" }: { to
   return (
     <ActionForm action={saveTourAction.bind(null, t?.id ?? null)} submitLabel={t ? tr("Save tour") : tr("Create tour")} className="space-y-8">
       <fieldset className="grid gap-5 sm:grid-cols-2">
-        <legend className="mb-3 text-lg font-display">{tr("Basics")}</legend>
+        <legend className="mb-4 text-xl font-semibold text-ink-950">{tr("Basics")}</legend>
         {fixedOperatorId ? <input type="hidden" name="operator_id" value={fixedOperatorId} /> : (
           <div className="sm:col-span-2">
             <label className="label" htmlFor="operator_id">{tr("Operator")}</label>
@@ -41,14 +41,14 @@ export function TourForm({ tour, operators, fixedOperatorId, lang = "en" }: { to
       </fieldset>
 
       <fieldset className="grid gap-5 sm:grid-cols-3">
-        <legend className="mb-3 text-lg font-display">{tr("Prices (THB)")}</legend>
+        <legend className="mb-4 text-xl font-semibold text-ink-950">{tr("Prices (THB)")}</legend>
         {txt("price_thb", tr("Adult price"), { type: "number", min: 1, step: 1, required: true })}
         {txt("child_price_thb", tr("Child price (optional)"), { type: "number", min: 0, step: 1 })}
         {txt("child_age_note", tr("Child ages"), { placeholder: "4–11 years" })}
       </fieldset>
 
       <fieldset className="grid gap-5 sm:grid-cols-3">
-        <legend className="mb-3 text-lg font-display">{tr("Availability")}</legend>
+        <legend className="mb-4 text-xl font-semibold text-ink-950">{tr("Availability")}</legend>
         {txt("daily_capacity", tr("Spots per day"), { type: "number", min: 1, required: true, defaultValue: t?.daily_capacity ?? 10 })}
         {txt("max_guests_per_booking", tr("Max guests per booking"), { type: "number", min: 1, required: true, defaultValue: t?.max_guests_per_booking ?? 10 })}
         {txt("min_guests", tr("Min guests per booking"), { type: "number", min: 1, required: true, defaultValue: t?.min_guests ?? 1 })}
@@ -61,7 +61,7 @@ export function TourForm({ tour, operators, fixedOperatorId, lang = "en" }: { to
           <span className="label">{tr("Runs on")}</span>
           <div className="flex flex-wrap gap-2">
             {[1, 2, 3, 4, 5, 6, 0].map((d) => (
-              <label key={d} className="flex cursor-pointer items-center gap-1.5 rounded-full border border-ink-300 px-3 py-1.5 text-sm has-[:checked]:border-ink-950 has-[:checked]:bg-ink-950 has-[:checked]:text-white">
+              <label key={d} className="flex cursor-pointer items-center gap-2 rounded-md border border-ink-300 px-3 py-2 text-[15px] hover:border-ink-500 has-[:checked]:border-cobalt has-[:checked]:bg-cobalt-soft">
                 <input type="checkbox" name="operating_days" value={d} defaultChecked={days.includes(d)} className="sr-only" />
                 {tr(weekdayShort[d])}
               </label>
@@ -72,14 +72,14 @@ export function TourForm({ tour, operators, fixedOperatorId, lang = "en" }: { to
       </fieldset>
 
       <fieldset className="grid gap-5 sm:grid-cols-3">
-        <legend className="mb-3 text-lg font-display">{tr("Details")}</legend>
+        <legend className="mb-4 text-xl font-semibold text-ink-950">{tr("Details")}</legend>
         {area("included", tr("Included"), tr("One item per line."), "Hotel pickup\nLunch\nEquipment")}
         {area("not_included", tr("Not included"), tr("One item per line."), "National park fee")}
         {area("what_to_bring", tr("What to bring"), tr("One item per line."), "Swimwear\nSunscreen")}
       </fieldset>
 
       <fieldset className="grid gap-5 sm:grid-cols-3">
-        <legend className="mb-3 text-lg font-display">{tr("Publishing")}</legend>
+        <legend className="mb-4 text-xl font-semibold text-ink-950">{tr("Publishing")}</legend>
         <div>
           <label className="label" htmlFor="status">{tr("Status")}</label>
           <select className="input" id="status" name="status" defaultValue={t?.status ?? "draft"}>

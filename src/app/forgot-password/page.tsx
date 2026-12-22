@@ -9,7 +9,7 @@ export const metadata: Metadata = { title: "Reset password", robots: { index: fa
 export default async function ForgotPasswordPage() {
     const { lang, tr } = await getTranslator();
     return <CardShell name={siteConfig.name} lang={lang} activity="trek">
-    <h1 className="mb-4 text-4xl">{tr("Reset your password")}</h1>
+    <h1 className="mb-6 text-4xl">{tr("Reset your password")}</h1>
     <ResetForm lang={lang} />
   </CardShell>;
 }

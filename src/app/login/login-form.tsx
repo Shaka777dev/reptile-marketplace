@@ -12,7 +12,7 @@ export function LoginForm({ next, lang = "en", door }: { next?: string; lang?: L
   const [state, action] = useActionState(signInAction, null);
   const { formRef, onSubmit } = useKeepFormValues(state);
   return (
-    <form ref={formRef} onSubmit={onSubmit} action={action} className="space-y-4">
+    <form ref={formRef} onSubmit={onSubmit} action={action} className="space-y-5">
       <input type="hidden" name="next" value={next ?? ""} />
       {door && <input type="hidden" name="door" value={door} />}
       <div>
@@ -22,7 +22,7 @@ export function LoginForm({ next, lang = "en", door }: { next?: string; lang?: L
       <div>
         <div className="flex items-baseline justify-between">
           <label className="label" htmlFor="password">{tr("Password")}</label>
-          <Link href="/forgot-password" className="text-sm text-ink-500 underline hover:text-ink-950">{tr("Forgot password?")}</Link>
+          <Link href="/forgot-password" className="text-[15px] text-ink-700 underline underline-offset-[3px] hover:text-ink-950">{tr("Forgot password?")}</Link>
         </div>
         <input className="input" id="password" name="password" type="password" autoComplete="current-password" required />
       </div>

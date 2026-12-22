@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { PageHeader, Stat } from "@/components/manage/ui";
+import { PageHeader, Stat, Stats } from "@/components/manage/ui";
 import { BookingStatusBadge } from "@/components/ui/badge";
 import { requireManager } from "@/lib/auth";
 import { getTranslator } from "@/lib/lang";
@@ -32,12 +32,12 @@ export default async function Overview() {
       </PageHeader>
 
       {(reported?.length ?? 0) > 0 && (
-        <Link href="/manage/bookings?status=payment_reported" className="mb-6 block rounded-2xl bg-sky-50 p-4 text-sm text-sky-800 ring-1 ring-sky-200">
-          {tr("{n} PromptPay payment(s) reported. Check your bank account and confirm", { n: reported!.length })} →
+        <Link href="/manage/bookings?status=payment_reported" className="note mb-6 block bg-cobalt-soft font-medium text-cobalt-deep hover:underline">
+          {tr("{n} PromptPay payment(s) reported. Check your bank account and confirm", { n: reported!.length })}
         </Link>
       )}
 
-      <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+      <Stats>
         <Stat label={tr("Upcoming bookings")} value={s.bookings_upcoming ?? 0} hint={tr("{n} guests", { n: s.guests_upcoming ?? 0 })} />
         <Stat label={tr("Sales this month")} value={formatTHB(s.sales_this_month)} tone="green" />
         <Stat label={tr("Total sales")} value={formatTHB(s.sales_value)} hint={tr("{n} paid bookings", { n: s.bookings_paid ?? 0 })} />
@@ -45,10 +45,10 @@ export default async function Overview() {
         {m.isAdmin && <Stat label="Operators" value={s.operators_total ?? 0} hint={`${s.operators_active ?? 0} active`} />}
         {m.isAdmin && <Stat label="Live tours" value={s.tours_active ?? 0} />}
         {m.isAdmin && <Stat label="Commission earned" value={formatTHB(s.commission_earned)} />}
-      </div>
+      </Stats>
 
       <section className="mt-10">
-        <h2 className="mb-4 text-xl">{tr("Next 14 days")}</h2>
+        <h2 className="mb-4 text-2xl">{tr("Next 14 days")}</h2>
         <div className="card overflow-x-auto">
           <table className="table">
             <thead><tr><th>{tr("Date")}</th><th>{tr("Tour")}</th><th>{tr("Lead guest")}</th><th>{tr("Guests")}</th><th>{tr("Pickup")}</th><th>{tr("Status")}</th></tr></thead>
@@ -58,9 +58,9 @@ export default async function Overview() {
                 <tr key={b.id}>
                   <td className="whitespace-nowrap font-medium">{formatDay(b.tour_date)}</td>
                   <td>{b.tour_title}</td>
-                  <td><Link href={`/manage/bookings/${b.id}`} className="text-sky-700 hover:underline">{b.customer_name}</Link><div className="text-xs text-ink-500">{b.customer_country}</div></td>
+                  <td><Link href={`/manage/bookings/${b.id}`} className="text-cobalt hover:underline">{b.customer_name}</Link><div className="text-sm text-ink-500">{b.customer_country}</div></td>
                   <td>{guestsLabel(b.adults, b.children)}</td>
-                  <td className="text-ink-500">{b.pickup_location ?? "—"}</td>
+                  <td className="text-ink-500">{b.pickup_location ?? ""}</td>
                   <td><BookingStatusBadge status={b.status} lang={lang} /></td>
                 </tr>
               ))}

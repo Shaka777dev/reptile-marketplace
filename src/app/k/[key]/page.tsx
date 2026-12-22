@@ -13,8 +13,8 @@ export default async function AdminDoor({ params }: { params: Promise<{ key: str
   const { key } = await params;
   if (!isAdminDoor(key)) notFound();
   return (
-    <CardShell name={siteConfig.name} activity="show" bare>
-      <h1 className="mb-6 text-4xl">Sign in</h1>
+    <CardShell name={siteConfig.name} activity="temple" bare>
+      <h1 className="mb-8 text-4xl">Sign in</h1>
       <LoginForm door={key} />
     </CardShell>
   );

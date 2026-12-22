@@ -62,15 +62,15 @@ export function BookingWidget(props: {
   const canGoBack = month > monthStart(props.today);
 
   return (
-    <div className="card p-5 sm:p-6">
-      <p className="mb-4"><span className="text-2xl font-semibold text-ink-950">{fmtTHB(props.price)}</span> <span className="text-sm text-ink-500">per adult</span></p>
+    <div className="rounded-lg border border-ink-300 bg-white p-5 sm:p-6">
+      <p className="mb-4"><span className="nums text-3xl font-semibold tracking-[-0.02em] text-ink-950">{fmtTHB(props.price)}</span> <span className="ml-1 text-ink-700">per adult</span></p>
 
       <div className="mb-2 flex items-center justify-between">
-        <button type="button" className="btn btn-ghost btn-sm" disabled={!canGoBack || loading} onClick={() => loadMonth(addMonths(month, -1))} aria-label="Previous month">‹</button>
-        <span className="text-sm font-semibold">{monthLabel}</span>
-        <button type="button" className="btn btn-ghost btn-sm" disabled={loading} onClick={() => loadMonth(addMonths(month, 1))} aria-label="Next month">›</button>
+        <button type="button" className="btn btn-ghost size-11 px-0" disabled={!canGoBack || loading} onClick={() => loadMonth(addMonths(month, -1))} aria-label="Previous month"><Chevron left /></button>
+        <span className="font-semibold text-ink-950">{monthLabel}</span>
+        <button type="button" className="btn btn-ghost size-11 px-0" disabled={loading} onClick={() => loadMonth(addMonths(month, 1))} aria-label="Next month"><Chevron /></button>
       </div>
-      <div className="grid grid-cols-7 gap-1 text-center text-[11px] font-medium text-ink-500">
+      <div className="grid grid-cols-7 gap-1 text-center text-sm text-ink-500">
         {["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"].map((d) => <span key={d} className="py-1">{d}</span>)}
       </div>
       <div className={`grid grid-cols-7 gap-1 ${loading ? "opacity-50" : ""}`}>
@@ -83,48 +83,52 @@ export function BookingWidget(props: {
           return (
             <button key={iso} type="button" disabled={!ok} onClick={() => setSelected(iso)}
               aria-pressed={isSel} aria-label={`${iso}${ok ? `, ${info.spots_left} spots left` : ", unavailable"}`}
-              className={`relative aspect-square rounded-lg text-sm transition ${isSel ? "bg-brand font-semibold text-white" : ok ? "bg-brand-soft font-medium text-ink-950 hover:ring-2 hover:ring-brand" : "text-ink-300 line-through decoration-ink-300/60"}`}>
+              className={`nums relative aspect-square rounded-md text-[15px] ${isSel ? "bg-brand font-semibold text-white" : ok ? "bg-brand-soft font-medium text-ink-950 hover:ring-2 hover:ring-brand hover:ring-inset" : "text-ink-300"}`}>
               {Number(iso.slice(8))}
-              {low && !isSel && <span className="absolute bottom-1 left-1/2 size-1 -translate-x-1/2 rounded-full bg-amber-500" />}
+              {low && !isSel && <span className="absolute bottom-1 left-1/2 size-1.5 -translate-x-1/2 rounded-full bg-amber-600" />}
             </button>
           );
         })}
       </div>
-      <p className="mt-2 text-xs text-ink-500"><span className="mr-1 inline-block size-2 rounded-full bg-amber-500" /> Only a few spots left</p>
+      <p className="mt-3 text-sm text-ink-500"><span className="mr-1.5 inline-block size-1.5 rounded-full bg-amber-600 align-middle" /> Only a few spots left</p>
 
       <div className="mt-5 space-y-3 border-t border-ink-100 pt-5">
         <Counter label="Adults" value={adults} min={1} onChange={setAdults} />
         <Counter label={props.childPrice != null ? `Children${props.childAgeNote ? ` (${props.childAgeNote})` : ""}` : "Children"}
           sub={props.childPrice != null ? fmtTHB(props.childPrice) + " each" : "same price as adults"} value={children} min={0} onChange={setChildren} />
-        {selected && <p className="text-xs text-ink-500">{days[selected]?.spots_left} spots left on this date</p>}
-        {tooMany && <p className="text-xs text-red-600">Too many guests — maximum {Math.min(props.maxGuests, spots)} for this booking.</p>}
-        {tooFew && <p className="text-xs text-red-600">This tour needs at least {props.minGuests} guests.</p>}
+        {selected && <p className="text-[15px] text-ink-700">{days[selected]?.spots_left} spots left on this date</p>}
+        {tooMany && <p className="text-[15px] text-danger">Too many guests. The maximum is {Math.min(props.maxGuests, spots)} for this booking.</p>}
+        {tooFew && <p className="text-[15px] text-danger">This tour needs at least {props.minGuests} guests.</p>}
       </div>
 
       <div className="mt-5 flex items-center justify-between border-t border-ink-100 pt-5">
-        <span className="text-sm text-ink-500">Total</span>
-        <span className="text-xl font-semibold">{fmtTHB(total)}</span>
+        <span className="text-ink-700">Total</span>
+        <span className="nums text-2xl font-semibold tracking-[-0.02em] text-ink-950">{fmtTHB(total)}</span>
       </div>
-      <button type="button" className="btn btn-primary mt-4 w-full py-3 text-base" disabled={!selected || tooMany || tooFew}
+      <button type="button" className="btn btn-primary mt-4 w-full py-3.5 text-base" disabled={!selected || tooMany || tooFew}
         onClick={() => router.push(`${props.bookUrl}?date=${selected}&adults=${adults}&children=${children}`)}>
         {selected ? "Continue" : "Choose a date"}
       </button>
-      <p className="mt-3 text-center text-xs text-ink-500">{props.payNote ?? "Secure payment on the next step"}</p>
+      <p className="mt-3 text-sm text-ink-500">{props.payNote ?? "Secure payment on the next step"}</p>
     </div>
   );
+}
+
+function Chevron({ left }: { left?: boolean }) {
+  return <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.75" className="size-4" aria-hidden="true"><path d={left ? "M10 3.5 5.5 8l4.5 4.5" : "M6 3.5 10.5 8 6 12.5"} /></svg>;
 }
 
 function Counter({ label, sub, value, min, onChange }: { label: string; sub?: string; value: number; min: number; onChange: (n: number) => void }) {
   return (
     <div className="flex items-center justify-between">
       <div>
-        <p className="text-sm font-medium">{label}</p>
-        {sub && <p className="text-xs text-ink-500">{sub}</p>}
+        <p className="font-medium text-ink-950">{label}</p>
+        {sub && <p className="text-sm text-ink-500">{sub}</p>}
       </div>
-      <div className="flex items-center gap-3">
-        <button type="button" className="flex size-8 items-center justify-center rounded-full border border-ink-300 text-lg disabled:opacity-30" disabled={value <= min} onClick={() => onChange(value - 1)} aria-label={`Fewer ${label}`}>−</button>
-        <span className="w-5 text-center font-semibold" aria-live="polite">{value}</span>
-        <button type="button" className="flex size-8 items-center justify-center rounded-full border border-ink-300 text-lg" onClick={() => onChange(value + 1)} aria-label={`More ${label}`}>+</button>
+      <div className="flex items-center gap-1">
+        <button type="button" className="flex size-11 items-center justify-center rounded-md border border-ink-300 text-xl hover:border-ink-500 disabled:opacity-30" disabled={value <= min} onClick={() => onChange(value - 1)} aria-label={`Fewer ${label}`}>−</button>
+        <span className="nums w-9 text-center text-lg font-semibold" aria-live="polite">{value}</span>
+        <button type="button" className="flex size-11 items-center justify-center rounded-md border border-ink-300 text-xl hover:border-ink-500" onClick={() => onChange(value + 1)} aria-label={`More ${label}`}>+</button>
       </div>
     </div>
   );

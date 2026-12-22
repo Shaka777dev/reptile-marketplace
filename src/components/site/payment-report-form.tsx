@@ -10,7 +10,7 @@ export function PaymentReportForm({ reference, token }: { reference: string; tok
   const { formRef, onSubmit } = useKeepFormValues(state, { keepOnSuccess: false });
   if (state?.ok) return <FormMessage state={state} />;
   return (
-    <form ref={formRef} onSubmit={onSubmit} action={action} className="space-y-4">
+    <form ref={formRef} onSubmit={onSubmit} action={action} className="space-y-5">
       <input type="hidden" name="reference" value={reference} />
       <input type="hidden" name="token" value={token} />
       <div>
@@ -19,15 +19,15 @@ export function PaymentReportForm({ reference, token }: { reference: string; tok
       </div>
       <div>
         <label className="label" htmlFor="evidence">Payment slip screenshot <span className="text-ink-500">(optional)</span></label>
-        <input className="input file:mr-3 file:rounded-full file:border-0 file:bg-ink-100 file:px-3 file:py-1 file:text-xs" id="evidence" name="evidence" type="file" accept="image/jpeg,image/png,image/webp,application/pdf" />
+        <input className="input file:mr-3 file:rounded file:border-0 file:bg-ink-100 file:px-3 file:py-1.5 file:text-sm" id="evidence" name="evidence" type="file" accept="image/jpeg,image/png,image/webp,application/pdf" />
         <p className="hint">Helps the operator find your payment. It doesn&apos;t confirm payment by itself.</p>
       </div>
       <div>
         <label className="label" htmlFor="note">Note <span className="text-ink-500">(optional)</span></label>
-        <textarea className="input min-h-20" id="note" name="note" maxLength={1000} />
+        <textarea className="input min-h-24" id="note" name="note" maxLength={1000} />
       </div>
       <FormMessage state={state} />
-      <SubmitButton className="btn btn-primary w-full py-3" pendingText="Sending…">I have paid</SubmitButton>
+      <SubmitButton className="btn btn-primary w-full py-3.5 text-base" pendingText="Sending…">I have paid</SubmitButton>
     </form>
   );
 }

@@ -14,8 +14,8 @@ export default async function LegalPage({ params }: { params: Params }) {
   const page = legalPages[(await params).slug];
   if (!page) notFound();
   return (
-    <PageShell name={siteConfig.name} title={page.title} lead={`Last updated ${page.updated}`} activity="island" switcher={false}>
-      <article className="mx-auto w-full max-w-[1320px] px-[max(5vw,16px)] pb-20 pt-6"><div className="prose-legal text-[17px]">{page.body}</div></article>
+    <PageShell name={siteConfig.name} title={page.title} lead={`Last updated ${page.updated}`} switcher={false}>
+      <article className="container-page pt-8 pb-24"><div className="prose-legal text-[17px]">{page.body}</div></article>
     </PageShell>
   );
 }

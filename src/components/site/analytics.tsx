@@ -122,7 +122,7 @@ export function Analytics() {
   if (!reopened && (!enabled || consent !== null)) return null;
   const current = consent === "yes" ? " You chose: Accept." : consent === "no" ? " You chose: No thanks." : "";
   return (
-    <div ref={box} tabIndex={-1} role="dialog" aria-label="Cookie choice" className="fixed inset-x-3 bottom-3 z-50 mx-auto max-w-xl rounded-2xl border border-ink-100 bg-white p-4 text-sm shadow-lg sm:flex sm:items-center sm:gap-4">
+    <div ref={box} tabIndex={-1} role="dialog" aria-label="Cookie choice" className="fixed inset-x-3 bottom-3 z-50 mx-auto max-w-2xl rounded-lg border border-ink-300 bg-white p-4 text-[15px] shadow-[0_10px_40px_-8px_rgba(16,26,51,0.35)] sm:flex sm:items-center sm:gap-4">
       <p className="text-ink-700">{configured ? "We use cookies to measure our advertising." : "Advertising cookies are switched off on this site right now. We will follow your choice if that changes."} Your booking works either way.{reopened && current} <Link href="/legal/privacy" className="underline">Privacy</Link></p>
       <div className="mt-3 flex shrink-0 gap-2 sm:mt-0">
         <button type="button" className="btn btn-secondary btn-sm" onClick={() => choose("no")}>No thanks</button>
